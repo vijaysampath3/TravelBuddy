@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
+import '../models/wishlist_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/reels_icon.dart';
 
 class _ChatMessage {
   final String text;
@@ -178,13 +180,36 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
   }
 
   void _toggleWishlist(String placeName) {
+    final imagePath = placeName.contains('Kursura')
+        ? 'assets/images/booking_submarine.png'
+        : 'assets/images/booking_rushikonda.png';
+    final added = WishlistStore.instance.toggle(
+      WishlistDestination(
+        title: placeName,
+        subtitle: 'Popular • Visakhapatnam',
+        imagePath: imagePath,
+      ),
+    );
     setState(() {
-      if (_wishlistItems.contains(placeName)) {
-        _wishlistItems.remove(placeName);
-      } else {
+      if (added) {
         _wishlistItems.add(placeName);
+      } else {
+        _wishlistItems.remove(placeName);
       }
     });
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          added
+              ? 'Added $placeName to Wishlist!'
+              : 'Removed $placeName from Wishlist',
+          style: AppTheme.sans(color: Colors.white),
+        ),
+        backgroundColor: AppTheme.darkNavy,
+        duration: const Duration(milliseconds: 1200),
+      ),
+    );
   }
 
   void _openLocationSelector() {
@@ -1403,9 +1428,9 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                       Expanded(
                         child: _buildNavItem(
                           index: 3,
-                          icon: Icons.people_outline_rounded,
-                          activeIcon: Icons.people_rounded,
-                          label: 'Buddies',
+                          icon: Icons.smart_display_outlined,
+                          activeIcon: Icons.smart_display_rounded,
+                          label: 'Reels',
                         ),
                       ),
                       Expanded(
@@ -1425,7 +1450,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
               Positioned(
                 top: -14,
                 child: GestureDetector(
-                  onTap: _showSafetySheet,
+                  onTap: () => Navigator.pop(context, 2),
                   child: Container(
                     width: 56,
                     height: 56,
@@ -1501,8 +1526,8 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        if (index == 0) {
-          Navigator.pop(context);
+        if (index == 0 || index == 1 || index == 3 || index == 4) {
+          Navigator.pop(context, index);
         } else {
           setState(() => _selectedNavIndex = index);
           ScaffoldMessenger.of(context).showSnackBar(
@@ -1518,11 +1543,17 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            isSelected ? activeIcon : icon,
-            color: isSelected ? AppTheme.darkNavy : AppTheme.slateText,
-            size: 22,
-          ),
+          index == 3
+              ? ReelsShortsIcon(
+                  color: isSelected ? AppTheme.darkNavy : AppTheme.slateText,
+                  filled: isSelected,
+                  size: 22,
+                )
+              : Icon(
+                  isSelected ? activeIcon : icon,
+                  color: isSelected ? AppTheme.darkNavy : AppTheme.slateText,
+                  size: 22,
+                ),
           const SizedBox(height: 3),
           Text(
             label,

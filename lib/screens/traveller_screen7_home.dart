@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
+import '../models/trip_cart_item.dart';
+import '../models/wishlist_store.dart';
 import '../theme/app_theme.dart';
-import 'screen1_login.dart';
+import '../widgets/reels_icon.dart';
 import 'traveller_ai_assistant.dart';
+import 'traveller_booking_step1_complete.dart';
+import 'traveller_place_options_screen.dart';
+import 'traveller_reels_view.dart';
+import 'traveller_screen_profile.dart';
+import 'traveller_screen_sos.dart';
+import 'traveller_screen_wishlist.dart';
 
 class TravellerHomeScreen extends StatefulWidget {
   final TravellerRegistrationData data;
@@ -14,7 +22,8 @@ class TravellerHomeScreen extends StatefulWidget {
 
 class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
   int _selectedCategoryIndex = 0;
-  int _selectedNavIndex = 0;
+  // Open straight into Reels (index 3) when Traveller page loads
+  int _selectedNavIndex = 3;
   late TextEditingController _searchCtrl;
   PageController? _bannerController;
   PageController get _featuredBannerController =>
@@ -96,364 +105,336 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
     super.dispose();
   }
 
-  void _showAiAssistantDialog() {
-    Navigator.of(context).push(
+  Future<void> _showAiAssistantDialog() async {
+    final result = await Navigator.of(context).push<int>(
       MaterialPageRoute(
         builder: (_) => TravellerAiAssistantScreen(data: widget.data),
       ),
     );
+    if (result != null && mounted) {
+      _onBottomNavTapped(result);
+    }
   }
 
   void _showCartSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Trip Bookings Cart', style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold)),
-                IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.pop(ctx)),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFAF7F3),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFEDE5DC)),
-              ),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.asset('assets/images/booking_rushikonda.png', width: 50, height: 50, fit: BoxFit.cover),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Rushikonda Beach Tour', style: AppTheme.sans(fontSize: 13, fontWeight: FontWeight.bold)),
-                        Text('Full Day • ₹2,499', style: AppTheme.sans(fontSize: 12, color: AppTheme.primaryOrange)),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.check_circle_rounded, color: AppTheme.successGreen, size: 20),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryOrange,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                ),
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Proceeding to checkout...', style: AppTheme.sans(color: Colors.white)),
-                      backgroundColor: AppTheme.darkNavy,
-                    ),
-                  );
-                },
-                child: Text('Checkout (1 Item)', style: AppTheme.sans(color: Colors.white, fontWeight: FontWeight.bold)),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showItemDetails({required String title, required String subtitle, String? price}) {
-    showModalBottomSheet(
-      context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(color: const Color(0xFFE5DDD5), borderRadius: BorderRadius.circular(2)),
-              ),
-            ),
-            Text(title, style: AppTheme.serif(fontSize: 20, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 6),
-            Text(subtitle, style: AppTheme.sans(fontSize: 13, color: AppTheme.slateText)),
-            if (price != null) ...[
-              const SizedBox(height: 12),
-              Text(price, style: AppTheme.sans(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.primaryOrange)),
-            ],
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                      side: const BorderSide(color: AppTheme.primaryOrange),
-                    ),
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Added to Wishlist!', style: AppTheme.sans(color: Colors.white)),
-                          backgroundColor: AppTheme.darkNavy,
-                        ),
-                      );
-                    },
-                    child: Text('Save to Wishlist', style: AppTheme.sans(color: AppTheme.primaryOrange, fontWeight: FontWeight.bold)),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      backgroundColor: AppTheme.primaryOrange,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                    ),
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Booking confirmed for $title!', style: AppTheme.sans(color: Colors.white)),
-                          backgroundColor: AppTheme.darkNavy,
-                        ),
-                      );
-                    },
-                    child: Text('Book Now', style: AppTheme.sans(color: Colors.white, fontWeight: FontWeight.bold)),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+      backgroundColor: const Color(0xFFFFFBF7),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-    );
-  }
-
-  void _onBottomNavTapped(int index) {
-    setState(() => _selectedNavIndex = index);
-    if (index == 0) return;
-
-    final titles = ['Home', 'Wishlist', 'Safety & SOS', 'Buddies', 'Profile'];
-    final title = titles[index];
-
-    if (index == 2) {
-      // Safety SOS Bottom Sheet
-      showModalBottomSheet(
-        context: context,
-        backgroundColor: Colors.white,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-        builder: (ctx) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 36),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: const BoxDecoration(
-                  gradient: AppTheme.primaryGradient,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.shield_rounded, color: Colors.white, size: 32),
-              ),
-              const SizedBox(height: 14),
-              Text('Travel Buddy Safety SOS', style: AppTheme.serif(fontSize: 20, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 6),
-              Text(
-                '24/7 verified traveller safety assistance, local emergency helplines & live tracking support.',
-                textAlign: TextAlign.center,
-                style: AppTheme.sans(fontSize: 12.5, color: AppTheme.slateText),
-              ),
-              const SizedBox(height: 20),
-              Row(
+      builder: (ctx) => ValueListenableBuilder<List<TripCartItem>>(
+        valueListenable: TripCartStore.instance.itemsNotifier,
+        builder: (ctx, cartItems, _) {
+          final total = TripCartStore.instance.totalAmount;
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        side: const BorderSide(color: AppTheme.primaryRed),
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: AppTheme.softBorder,
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Connecting to Emergency Services: 112...'), backgroundColor: AppTheme.primaryRed),
-                        );
-                      },
-                      icon: const Icon(Icons.call_rounded, color: AppTheme.primaryRed, size: 18),
-                      label: Text('Call 112', style: AppTheme.sans(color: AppTheme.primaryRed, fontWeight: FontWeight.bold)),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryOrange,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Trip Bookings Cart',
+                        style: AppTheme.serif(fontSize: 19, fontWeight: FontWeight.bold),
                       ),
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Live location broadcast to verified emergency buddies!'), backgroundColor: AppTheme.darkNavy),
-                        );
-                      },
-                      icon: const Icon(Icons.share_location_rounded, color: Colors.white, size: 18),
-                      label: Text('Share SOS', style: AppTheme.sans(color: Colors.white, fontWeight: FontWeight.bold)),
-                    ),
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-    } else if (index == 4) {
-      // Profile Sheet
-      showModalBottomSheet(
-        context: context,
-        backgroundColor: Colors.white,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-        builder: (ctx) => Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircleAvatar(
-                radius: 36,
-                backgroundColor: AppTheme.iconBoxBg,
-                child: Text(
-                  widget.data.fullName.isNotEmpty ? widget.data.fullName[0].toUpperCase() : 'T',
-                  style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: AppTheme.primaryOrange),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                widget.data.fullName.isNotEmpty ? widget.data.fullName : 'Guest Explorer',
-                style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              Text(
-                widget.data.email.isNotEmpty ? widget.data.email : 'traveller@travelbuddy.com',
-                style: AppTheme.sans(fontSize: 12, color: AppTheme.slateText),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFA7F3D0)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.verified_rounded, size: 14, color: AppTheme.successGreen),
-                    const SizedBox(width: 4),
-                    Text(
-                      widget.data.isPassportVerified ? 'Verified Explorer' : 'Explorer Profile',
-                      style: AppTheme.sans(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF047857)),
+                  const SizedBox(height: 10),
+                  if (cartItems.isEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: AppTheme.inputBg,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppTheme.softBorder),
+                      ),
+                      child: Column(
+                        children: [
+                          const Icon(
+                            Icons.shopping_cart_outlined,
+                            color: AppTheme.primaryOrange,
+                            size: 38,
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'Your Trip Cart is Empty',
+                            style: AppTheme.serif(fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Tap any destination on the home screen to select a date, timeslot & add it to your cart.',
+                            textAlign: TextAlign.center,
+                            style: AppTheme.sans(fontSize: 12, color: AppTheme.slateText),
+                          ),
+                        ],
+                      ),
+                    )
+                  else ...[
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(ctx).size.height * 0.42,
+                      ),
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: cartItems.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (_, index) {
+                          final item = cartItems[index];
+                          return GestureDetector(
+                            onTap: () {
+                              Navigator.pop(ctx);
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => TravellerCompleteBookingScreen(
+                                    item: item,
+                                    registrationData: widget.data,
+                                  ),
+                                ),
+                              );
+                            },
+                            child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppTheme.inputBg,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: AppTheme.softBorder),
+                            ),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Image.asset(
+                                    item.imagePath,
+                                    width: 58,
+                                    height: 58,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTheme.sans(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppTheme.darkNavy,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${item.dateLabel} • ${item.timeslot}',
+                                        style: AppTheme.sans(
+                                          fontSize: 11.5,
+                                          color: AppTheme.slateText,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${item.guestSummary} • ₹${item.totalPrice}',
+                                        style: AppTheme.sans(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppTheme.primaryOrange,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    color: AppTheme.primaryRed,
+                                    size: 20,
+                                  ),
+                                  onPressed: () =>
+                                      TripCartStore.instance.removeItem(item.id),
+                                ),
+                              ],
+                            ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.primaryOrange,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                        ),
+                        onPressed: () {
+                          final firstItem = cartItems.first;
+                          Navigator.pop(ctx);
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => TravellerCompleteBookingScreen(
+                                item: firstItem,
+                                registrationData: widget.data,
+                              ),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          'Proceed to Booking (${cartItems.length} Item${cartItems.length > 1 ? 's' : ''} • ₹$total)',
+                          style: AppTheme.sans(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
-                ),
+                ],
               ),
-              const SizedBox(height: 20),
-              ListTile(
-                leading: const Icon(Icons.logout_rounded, color: AppTheme.primaryRed),
-                title: Text('Sign Out', style: AppTheme.sans(color: AppTheme.primaryRed, fontWeight: FontWeight.w600)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (_) => const Screen1Login()),
-                    (route) => false,
-                  );
-                },
-              ),
-            ],
-          ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _openPlaceOptions({
+    required String title,
+    required String categorySubtitle,
+    required String imagePath,
+    int adultPrice = 499,
+    int childPrice = 299,
+    String duration = '2 – 3 hours',
+    String rating = '4.8 (2.1K)',
+  }) async {
+    final added = await Navigator.of(context).push<TripCartItem>(
+      MaterialPageRoute(
+        builder: (_) => TravellerPlaceOptionsScreen(
+          title: title,
+          categorySubtitle: categorySubtitle,
+          imagePath: imagePath,
+          adultPrice: adultPrice,
+          childPrice: childPrice,
+          duration: duration,
+          rating: rating,
         ),
-      );
-    } else {
-      // General Placeholder
-      showModalBottomSheet(
-        context: context,
-        backgroundColor: Colors.white,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-        builder: (ctx) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 36),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(color: AppTheme.iconBoxBg, shape: BoxShape.circle),
-                child: Icon(
-                  index == 1
-                      ? Icons.favorite_rounded
-                      : index == 2
-                          ? Icons.explore_rounded
-                          : Icons.people_alt_rounded,
-                  color: AppTheme.primaryOrange,
-                  size: 32,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(title, style: AppTheme.serif(fontSize: 20, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 6),
-              Text(
-                'This section will be expanded in the next update.',
-                textAlign: TextAlign.center,
-                style: AppTheme.sans(fontSize: 13, color: AppTheme.slateText),
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryOrange,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  ),
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text('Close', style: AppTheme.sans(color: Colors.white, fontWeight: FontWeight.bold)),
-                ),
-              ),
-            ],
+      ),
+    );
+
+    if (added != null && mounted) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Added ${added.title} (${added.dateLabel}) to Cart!',
+            style: AppTheme.sans(color: Colors.white, fontWeight: FontWeight.w500),
+          ),
+          backgroundColor: AppTheme.darkNavy,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          action: SnackBarAction(
+            label: 'View Cart',
+            textColor: AppTheme.primaryOrange,
+            onPressed: _showCartSheet,
           ),
         ),
       );
     }
   }
 
+  void _toggleWishlistPlace({
+    required String title,
+    required String subtitle,
+    required String imagePath,
+    int adultPrice = 499,
+    int childPrice = 299,
+    String duration = '2 – 3 hours',
+    String rating = '4.8 (2.1K)',
+  }) {
+    final added = WishlistStore.instance.toggle(
+      WishlistDestination(
+        title: title,
+        subtitle: subtitle,
+        imagePath: imagePath,
+        adultPrice: adultPrice,
+        childPrice: childPrice,
+        duration: duration,
+        rating: rating,
+      ),
+    );
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          added ? 'Added $title to Wishlist!' : 'Removed $title from Wishlist',
+          style: AppTheme.sans(color: Colors.white),
+        ),
+        backgroundColor: AppTheme.darkNavy,
+        duration: const Duration(milliseconds: 1400),
+      ),
+    );
+  }
+
+  void _onBottomNavTapped(int index) {
+    setState(() => _selectedNavIndex = index);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isWishlist = _selectedNavIndex == 1;
+    final isReels = _selectedNavIndex == 3;
+    final isSos = _selectedNavIndex == 2;
+    final isProfile = _selectedNavIndex == 4;
     return Scaffold(
-      backgroundColor: const Color(0xFFFAEEE2),
-      body: SafeArea(
+      extendBody: true,
+      backgroundColor: isReels ? const Color(0xFF0C0A09) : const Color(0xFFFAEEE2),
+      body: isReels
+          ? TravellerReelsView(
+              onBackToHome: () => setState(() => _selectedNavIndex = 0),
+            )
+          : isWishlist
+              ? TravellerWishlistScreen(
+                  onBackToHome: () => setState(() => _selectedNavIndex = 0),
+                )
+          : isSos
+              ? TravellerSosScreen(
+                  data: widget.data,
+                  onBackToHome: () => setState(() => _selectedNavIndex = 0),
+                )
+              : isProfile
+                  ? TravellerProfileScreen(
+                      data: widget.data,
+                      onBackToHome: () => setState(() => _selectedNavIndex = 0),
+                      onGoToReels: () => setState(() => _selectedNavIndex = 3),
+                    )
+                  : SafeArea(
         bottom: false,
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -553,20 +534,34 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
                             ),
                           ],
                         ),
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            const Icon(Icons.shopping_cart_outlined, color: Color(0xFF2563EB), size: 20),
-                            Positioned(
-                              top: 9,
-                              right: 9,
-                              child: Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(color: AppTheme.primaryOrange, shape: BoxShape.circle),
-                              ),
-                            ),
-                          ],
+                        child: ValueListenableBuilder<List<TripCartItem>>(
+                          valueListenable: TripCartStore.instance.itemsNotifier,
+                          builder: (_, cartItems, __) => Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              const Icon(Icons.shopping_cart_outlined, color: Color(0xFF2563EB), size: 20),
+                              if (cartItems.isNotEmpty)
+                                Positioned(
+                                  top: 6,
+                                  right: 6,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(3.5),
+                                    decoration: const BoxDecoration(
+                                      color: AppTheme.primaryOrange,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Text(
+                                      '${cartItems.length}',
+                                      style: AppTheme.sans(
+                                        fontSize: 8.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -707,6 +702,49 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
                                 ),
                               ),
 
+                              // Wishlist Heart on Featured Banner
+                              Positioned(
+                                top: 12,
+                                right: 12,
+                                child: ValueListenableBuilder<List<WishlistDestination>>(
+                                  valueListenable: WishlistStore.instance.itemsNotifier,
+                                  builder: (_, __, ___) {
+                                    final cleanTitle = item.title.replaceAll('\n', ' ');
+                                    final saved = WishlistStore.instance.contains(cleanTitle);
+                                    return GestureDetector(
+                                      onTap: () => _toggleWishlistPlace(
+                                        title: cleanTitle,
+                                        subtitle: '${item.categoryTag} • Visakhapatnam',
+                                        imagePath: item.imagePath,
+                                        adultPrice: 499,
+                                        childPrice: 299,
+                                        rating: item.rating,
+                                      ),
+                                      child: Container(
+                                        width: 34,
+                                        height: 34,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.90),
+                                          shape: BoxShape.circle,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black.withValues(alpha: 0.14),
+                                              blurRadius: 6,
+                                              offset: const Offset(0, 2),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Icon(
+                                          saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                          color: saved ? AppTheme.primaryRed : AppTheme.darkNavy,
+                                          size: 18,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+
                               // Slogan script on the right side
                               Positioned(
                                 bottom: 16,
@@ -804,10 +842,13 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
 
                                     // Explore Now button
                                     GestureDetector(
-                                      onTap: () => _showItemDetails(
+                                      onTap: () => _openPlaceOptions(
                                         title: item.title.replaceAll('\n', ' '),
-                                        subtitle: '${item.subtitle} • Visakhapatnam',
-                                        price: item.priceInfo,
+                                        categorySubtitle: '${item.categoryTag} • Visakhapatnam',
+                                        imagePath: item.imagePath,
+                                        adultPrice: 499,
+                                        childPrice: 299,
+                                        rating: item.rating,
                                       ),
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -918,10 +959,13 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
                         title: 'Visakhapatnam Getaway',
                         subtitle: '3 Days • Beach • Food • Culture',
                         price: '₹6,999',
-                        onTap: () => _showItemDetails(
+                        onTap: () => _openPlaceOptions(
                           title: 'Visakhapatnam Getaway',
-                          subtitle: '3 Days • Beach • Food • Culture',
-                          price: 'From ₹6,999',
+                          categorySubtitle: 'Beaches & Culture • Visakhapatnam',
+                          imagePath: 'assets/images/booking_rk_beach.png',
+                          adultPrice: 6999,
+                          childPrice: 4499,
+                          duration: '3 Days',
                         ),
                       ),
                     ),
@@ -934,10 +978,13 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
                         title: 'Araku Valley Escape',
                         subtitle: '2 Days • Nature • Waterfalls • Hills',
                         price: '₹4,999',
-                        onTap: () => _showItemDetails(
+                        onTap: () => _openPlaceOptions(
                           title: 'Araku Valley Escape',
-                          subtitle: '2 Days • Nature • Waterfalls • Hills',
-                          price: 'From ₹4,999',
+                          categorySubtitle: 'Nature & Hills • Visakhapatnam',
+                          imagePath: 'assets/images/booking_araku_hq.png',
+                          adultPrice: 4999,
+                          childPrice: 2999,
+                          duration: '2 Days',
                         ),
                       ),
                     ),
@@ -1057,10 +1104,13 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GestureDetector(
-                  onTap: () => _showItemDetails(
+                  onTap: () => _openPlaceOptions(
                     title: '7-Day Vizag & Araku Explorer',
-                    subtitle: 'Beaches, Hills, Culture & Heritage • Complete guided circuit',
-                    price: '₹14,999 / person',
+                    categorySubtitle: 'Heritage & Hills • Visakhapatnam',
+                    imagePath: 'assets/images/booking_simhachalam.png',
+                    adultPrice: 14999,
+                    childPrice: 9999,
+                    duration: '7 Days',
                   ),
                   child: Container(
                     padding: const EdgeInsets.all(12),
@@ -1204,9 +1254,9 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
                     Expanded(
                       child: _buildNavItem(
                         index: 3,
-                        icon: Icons.people_outline_rounded,
-                        activeIcon: Icons.people_rounded,
-                        label: 'Buddies',
+                        icon: Icons.smart_display_outlined,
+                        activeIcon: Icons.smart_display_rounded,
+                        label: 'Reels',
                       ),
                     ),
                     Expanded(
@@ -1305,12 +1355,18 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            isSelected ? activeIcon : icon,
-            color: isSelected ? AppTheme.darkNavy : AppTheme.slateText,
-            size: 22,
-          ),
-          const SizedBox(height: 3),
+          index == 3
+              ? ReelsShortsIcon(
+                  color: isSelected ? AppTheme.darkNavy : AppTheme.slateText,
+                  filled: isSelected,
+                  size: 22,
+                )
+              : Icon(
+                  isSelected ? activeIcon : icon,
+                  color: isSelected ? AppTheme.darkNavy : AppTheme.slateText,
+                  size: 22,
+                ),
+                                                                const SizedBox(height: 3),
           Text(
             label,
             style: AppTheme.sans(
@@ -1358,20 +1414,63 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(17)),
-              child: Image.asset(
-                imagePath,
-                height: 100,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  height: 100,
-                  color: const Color(0xFFE5DDD5),
-                  child: const Center(child: Icon(Icons.landscape_rounded, color: AppTheme.slateText)),
+            // Image with Wishlist Heart
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(17)),
+                  child: Image.asset(
+                    imagePath,
+                    height: 100,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      height: 100,
+                      color: const Color(0xFFE5DDD5),
+                      child: const Center(child: Icon(Icons.landscape_rounded, color: AppTheme.slateText)),
+                    ),
+                  ),
                 ),
-              ),
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: ValueListenableBuilder<List<WishlistDestination>>(
+                    valueListenable: WishlistStore.instance.itemsNotifier,
+                    builder: (_, __, ___) {
+                      final saved = WishlistStore.instance.contains(title);
+                      final parsedPrice = int.tryParse(price.replaceAll(RegExp(r'[^0-9]'), '')) ?? 499;
+                      return GestureDetector(
+                        onTap: () => _toggleWishlistPlace(
+                          title: title,
+                          subtitle: '$subtitle • Visakhapatnam',
+                          imagePath: imagePath,
+                          adultPrice: parsedPrice,
+                          childPrice: (parsedPrice * 0.65).round(),
+                        ),
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.90),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.12),
+                                blurRadius: 4,
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                            color: saved ? AppTheme.primaryRed : AppTheme.slateText,
+                            size: 16,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
             // Text Details
             Padding(
@@ -1433,7 +1532,14 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
     required String category,
   }) {
     return GestureDetector(
-      onTap: () => _showItemDetails(title: name, subtitle: category),
+      onTap: () => _openPlaceOptions(
+        title: name,
+        categorySubtitle: '$category • Visakhapatnam',
+        imagePath: imagePath,
+        adultPrice: 499,
+        childPrice: 299,
+        duration: '2 – 3 hours',
+      ),
       child: Container(
         decoration: BoxDecoration(
           color: AppTheme.offWhite,
@@ -1450,19 +1556,53 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
-              child: Image.asset(
-                imagePath,
-                height: 60,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  height: 60,
-                  color: const Color(0xFFE5DDD5),
-                  child: const Center(child: Icon(Icons.image_outlined, color: AppTheme.slateText)),
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+                  child: Image.asset(
+                    imagePath,
+                    height: 60,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      height: 60,
+                      color: const Color(0xFFE5DDD5),
+                      child: const Center(child: Icon(Icons.image_outlined, color: AppTheme.slateText)),
+                    ),
+                  ),
                 ),
-              ),
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: ValueListenableBuilder<List<WishlistDestination>>(
+                    valueListenable: WishlistStore.instance.itemsNotifier,
+                    builder: (_, __, ___) {
+                      final saved = WishlistStore.instance.contains(name);
+                      return GestureDetector(
+                        onTap: () => _toggleWishlistPlace(
+                          title: name,
+                          subtitle: '$category • Visakhapatnam',
+                          imagePath: imagePath,
+                        ),
+                        child: Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.90),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                            color: saved ? AppTheme.primaryRed : AppTheme.slateText,
+                            size: 13,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
