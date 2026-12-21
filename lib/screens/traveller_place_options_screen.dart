@@ -757,11 +757,15 @@ class _TravellerPlaceOptionsScreenState
                 ),
               ),
               const SizedBox(width: 6),
-              Text(
-                '(Max $_maxGuests per booking)',
-                style: AppTheme.sans(
-                  fontSize: 11.5,
-                  color: AppTheme.slateText,
+              Flexible(
+                child: Text(
+                  '(Max $_maxGuests per booking)',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.sans(
+                    fontSize: 11.5,
+                    color: AppTheme.slateText,
+                  ),
                 ),
               ),
             ],
@@ -1060,19 +1064,27 @@ class _TravellerPlaceOptionsScreenState
           ),
           const SizedBox(height: 4),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                Icons.location_on_rounded,
-                color: AppTheme.primaryOrange,
-                size: 15,
+              const Padding(
+                padding: EdgeInsets.only(top: 1.5),
+                child: Icon(
+                  Icons.location_on_rounded,
+                  color: AppTheme.primaryOrange,
+                  size: 15,
+                ),
               ),
               const SizedBox(width: 4),
-              Text(
-                widget.categorySubtitle,
-                style: AppTheme.sans(
-                  fontSize: 12.5,
-                  color: AppTheme.slateText,
-                  fontWeight: FontWeight.w500,
+              Expanded(
+                child: Text(
+                  widget.categorySubtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTheme.sans(
+                    fontSize: 12.5,
+                    color: AppTheme.slateText,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],

@@ -16,12 +16,12 @@ class TravellerWishlistScreen extends StatelessWidget {
     if (imagePath.startsWith('http')) {
       return Image.network(
         imagePath,
-        width: 96,
-        height: 92,
+        width: 88,
+        height: 88,
         fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => Container(
-          width: 96,
-          height: 92,
+          width: 88,
+          height: 88,
           color: AppTheme.iconBoxBg,
           child: const Icon(Icons.landscape_rounded,
               color: AppTheme.primaryOrange),
@@ -30,12 +30,12 @@ class TravellerWishlistScreen extends StatelessWidget {
     }
     return Image.asset(
       imagePath,
-      width: 96,
-      height: 92,
+      width: 88,
+      height: 88,
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => Container(
-        width: 96,
-        height: 92,
+        width: 88,
+        height: 88,
         color: AppTheme.iconBoxBg,
         child: const Icon(Icons.landscape_rounded,
             color: AppTheme.primaryOrange),
@@ -122,12 +122,17 @@ class TravellerWishlistScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Text(
-                        'My Wishlist',
-                        style: AppTheme.serif(
-                          fontSize: 21,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.darkNavy,
+                      Expanded(
+                        child: Text(
+                          'My Wishlist',
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.serif(
+                            fontSize: 21,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.darkNavy,
+                          ),
                         ),
                       ),
                       Container(
@@ -334,18 +339,29 @@ class TravellerWishlistScreen extends StatelessWidget {
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Text(
-                                                'From ₹${dest.adultPrice}',
-                                                style: AppTheme.sans(
-                                                  fontSize: 13.5,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: AppTheme.primaryOrange,
+                                              Flexible(
+                                                child: FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  alignment:
+                                                      Alignment.centerLeft,
+                                                  child: Text(
+                                                    'From ₹${dest.adultPrice}',
+                                                    maxLines: 1,
+                                                    style: AppTheme.sans(
+                                                      fontSize: 13,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: AppTheme
+                                                          .primaryOrange,
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
+                                              const SizedBox(width: 8),
                                               Container(
                                                 padding:
                                                     const EdgeInsets.symmetric(
-                                                        horizontal: 11,
+                                                        horizontal: 10,
                                                         vertical: 5),
                                                 decoration: BoxDecoration(
                                                   gradient:
@@ -354,7 +370,8 @@ class TravellerWishlistScreen extends StatelessWidget {
                                                       BorderRadius.circular(14),
                                                 ),
                                                 child: Text(
-                                                  'Select Options →',
+                                                  'Options →',
+                                                  maxLines: 1,
                                                   style: AppTheme.sans(
                                                     fontSize: 10.5,
                                                     fontWeight: FontWeight.bold,

@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../widgets/reels_icon.dart';
 import 'traveller_ai_assistant.dart';
 import 'traveller_booking_step1_complete.dart';
+import 'traveller_explore_map_screen.dart';
 import 'traveller_place_options_screen.dart';
 import 'traveller_reels_view.dart';
 import 'traveller_screen_profile.dart';
@@ -580,6 +581,14 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
                     return GestureDetector(
                       onTap: () {
                         setState(() => _selectedCategoryIndex = i);
+                        if (i == 0) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const TravellerExploreMapScreen(),
+                            ),
+                          );
+                          return;
+                        }
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text('Selected category: ${item.label}', style: AppTheme.sans(color: Colors.white)),
