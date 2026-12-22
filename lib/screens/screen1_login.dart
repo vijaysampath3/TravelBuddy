@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/buddy_registration_data.dart';
 import '../models/traveller_registration_data.dart';
+import '../services/auth_scope.dart';
+import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_button.dart';
 import 'screen0_onboarding.dart';
@@ -24,6 +26,16 @@ class _Screen1LoginState extends State<Screen1Login> {
   bool _obscurePassword = true;
   bool _rememberMe = true;
   bool _isBuddyPortal = false;
+  bool _isSigningIn = false;
+  bool _isGoogleSigningIn = false;
+  bool _didSyncInitialFields = false;
+
+  UserRole get _selectedRole =>
+      _isBuddyPortal ? UserRole.buddy : UserRole.traveller;
+
+  bool _isValidEmail(String value) {
+    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim());
+  }
 
   @override
   void initState() {
@@ -37,6 +49,8 @@ class _Screen1LoginState extends State<Screen1Login> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (_didSyncInitialFields) return;
+    _didSyncInitialFields = true;
     final data = RegistrationScope.of(context);
     _emailController.text = data.loginEmail;
     _phoneController.text = data.loginPhone;
@@ -56,34 +70,127 @@ class _Screen1LoginState extends State<Screen1Login> {
     super.dispose();
   }
 
-  // Clicking "Login as Buddy" goes directly to Dashboard (Screen 5)
-  void _onLoginPressed() {
-    final data = RegistrationScope.of(context);
-    data.loginEmail = _emailController.text;
-    data.loginPhone = _phoneController.text;
-    data.rememberMe = _rememberMe;
-    data.isBuddyPortalActive = _isBuddyPortal;
-
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (context) => const Screen5BuddyDashboard(),
-      ),
-      (route) => false,
-    );
+  void _showAuthError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(
+                Icons.error_outline_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: AppTheme.sans(color: Colors.white, fontSize: 12.5),
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: AppTheme.darkNavy,
+          duration: const Duration(seconds: 4),
+        ),
+      );
   }
 
-  // Clicking "Login as Traveller" goes directly to Traveller Home Page
-  void _onTravellerLoginPressed() {
+  void _showAuthSuccess(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: AppTheme.sans(color: Colors.white, fontSize: 12.5),
+          ),
+          backgroundColor: AppTheme.successGreen,
+          duration: const Duration(seconds: 4),
+        ),
+      );
+  }
+
+  void _navigateToHome(UserRole role, AuthUser user) {
+    final data = RegistrationScope.of(context);
+    data.loginEmail = _emailController.text.trim();
+    data.loginPhone = _phoneController.text.trim();
+    data.rememberMe = _rememberMe;
+    data.isBuddyPortalActive = role == UserRole.buddy;
+
+    if (role == UserRole.buddy) {
+      final displayName = user.displayName?.trim();
+      final email = user.email?.trim();
+      if (displayName != null && displayName.isNotEmpty) {
+        data.fullName = displayName;
+      }
+      if (email != null && email.isNotEmpty) {
+        data.emailAddress = email;
+      }
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => const Screen5BuddyDashboard(),
+        ),
+        (route) => false,
+      );
+      return;
+    }
+
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
         builder: (context) => TravellerHomeScreen(
           data: TravellerRegistrationData(
-            email: _emailController.text,
+            fullName: user.displayName?.trim() ?? '',
+            email: user.email?.trim() ?? _emailController.text.trim(),
           ),
         ),
       ),
       (route) => false,
     );
+  }
+
+  // Real Firebase email/password sign-in for the selected portal.
+  Future<void> _onLoginPressed() => _signInWithEmailPassword();
+
+  Future<void> _onTravellerLoginPressed() => _signInWithEmailPassword();
+
+  Future<void> _signInWithEmailPassword() async {
+    if (_isSigningIn) return;
+    FocusScope.of(context).unfocus();
+
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    if (!_isValidEmail(email)) {
+      _showAuthError('Enter a valid email address.');
+      return;
+    }
+    if (password.isEmpty) {
+      _showAuthError('Enter your password, or continue with Google.');
+      return;
+    }
+
+    final role = _selectedRole;
+    final auth = AuthScope.of(context);
+    setState(() => _isSigningIn = true);
+    try {
+      final user = await auth.signInWithEmailPassword(
+        email: email,
+        password: password,
+        role: role,
+        rememberMe: _rememberMe,
+      );
+      if (!mounted) return;
+      _navigateToHome(role, user);
+    } on AuthException catch (error) {
+      if (!error.isCancellation) _showAuthError(error.message);
+    } catch (_) {
+      _showAuthError('Sign-in failed. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isSigningIn = false);
+    }
   }
 
   // Clicking "New Traveller?" navigates to Registration / Verification Flow (Screen 2)
@@ -108,10 +215,10 @@ class _Screen1LoginState extends State<Screen1Login> {
     );
   }
 
-  // Forgot Password Dialog
-  void _showForgotPasswordDialog() {
+  // Sends a real Firebase password reset email.
+  Future<void> _showForgotPasswordDialog() async {
     final resetController = TextEditingController(text: _emailController.text);
-    showDialog(
+    final email = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -125,16 +232,23 @@ class _Screen1LoginState extends State<Screen1Login> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Enter your email address to receive password reset link:',
+                'Enter your email address to receive a password reset link:',
                 style: AppTheme.sans(fontSize: 12.5, color: AppTheme.slateText),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: resetController,
+                keyboardType: TextInputType.emailAddress,
                 style: AppTheme.sans(fontSize: 13.5),
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.mail_outline_rounded, color: AppTheme.primaryOrange, size: 20),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  prefixIcon: const Icon(
+                    Icons.mail_outline_rounded,
+                    color: AppTheme.primaryOrange,
+                    size: 20,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ],
@@ -143,90 +257,80 @@ class _Screen1LoginState extends State<Screen1Login> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: AppTheme.sans(color: AppTheme.slateText)),
+            child: Text(
+              'Cancel',
+              style: AppTheme.sans(color: AppTheme.slateText),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryOrange,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             onPressed: () {
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Password reset instructions sent to ${resetController.text}', style: AppTheme.sans(color: Colors.white)),
-                  backgroundColor: AppTheme.darkNavy,
-                  duration: const Duration(seconds: 3),
-                ),
-              );
+              Navigator.pop(ctx, resetController.text.trim());
             },
-            child: const Text('Send Link', style: TextStyle(color: Colors.white)),
+            child: const Text(
+              'Send Link',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
     );
+
+    if (email == null || email.isEmpty || !mounted) return;
+    if (!_isValidEmail(email)) {
+      _showAuthError('Enter a valid email address.');
+      return;
+    }
+
+    try {
+      await AuthScope.of(context).sendPasswordResetEmail(email);
+      if (!mounted) return;
+      _showAuthSuccess(
+        'Password reset link sent to $email. Check your inbox and spam folder.',
+      );
+    } on AuthException catch (error) {
+      _showAuthError(error.message);
+    } catch (_) {
+      _showAuthError('Could not send the reset email. Please try again.');
+    }
   }
 
-  // Google Sign-In Simulation
-  void _showGoogleSignInModal() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Image.asset('assets/images/google_icon.png', width: 24, height: 24),
-                const SizedBox(width: 12),
-                Text(
-                  'Sign in with Google',
-                  style: AppTheme.sans(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Choose an account to continue to Travel Buddy',
-              style: AppTheme.sans(fontSize: 12, color: AppTheme.slateText),
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(
-                backgroundColor: Color(0xFFFF5E36),
-                child: Text('P', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              ),
-              title: Text('Priya Sharma', style: AppTheme.sans(fontSize: 14, fontWeight: FontWeight.bold)),
-              subtitle: Text('priya.sharma.guide@travelbuddy.com', style: AppTheme.sans(fontSize: 12, color: AppTheme.slateText)),
-              onTap: () {
-                Navigator.pop(ctx);
-                _onLoginPressed();
-              },
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(
-                backgroundColor: Color(0xFF64748B),
-                child: Icon(Icons.add, color: Colors.white),
-              ),
-              title: Text('Use another account', style: AppTheme.sans(fontSize: 14)),
-              onTap: () {
-                Navigator.pop(ctx);
-                _onLoginPressed();
-              },
-            ),
-          ],
-        ),
-      ),
-    );
+  // Opens the real Google account picker, then signs the chosen Google email
+  // into Firebase and enters the selected portal.
+  Future<void> _onGoogleSignInPressed() async {
+    if (_isSigningIn) return;
+    FocusScope.of(context).unfocus();
+
+    final role = _selectedRole;
+    final auth = AuthScope.of(context);
+    setState(() {
+      _isSigningIn = true;
+      _isGoogleSigningIn = true;
+    });
+    try {
+      final user = await auth.signInWithGoogle(
+        role: role,
+        rememberMe: _rememberMe,
+      );
+      if (!mounted) return;
+      _navigateToHome(role, user);
+    } on AuthException catch (error) {
+      if (!error.isCancellation) _showAuthError(error.message);
+    } catch (_) {
+      _showAuthError('Google sign-in failed. Please try again.');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSigningIn = false;
+          _isGoogleSigningIn = false;
+        });
+      }
+    }
   }
 
   // Contact Support Modal
@@ -507,11 +611,13 @@ class _Screen1LoginState extends State<Screen1Login> {
                         // Traveller Login
                         Expanded(
                           child: GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _isBuddyPortal = false;
-                              });
-                            },
+                            onTap: _isSigningIn
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _isBuddyPortal = false;
+                                    });
+                                  },
                             child: Container(
                               height: 44,
                               decoration: BoxDecoration(
@@ -560,11 +666,13 @@ class _Screen1LoginState extends State<Screen1Login> {
                         // Buddy Portal
                         Expanded(
                           child: GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _isBuddyPortal = true;
-                              });
-                            },
+                            onTap: _isSigningIn
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _isBuddyPortal = true;
+                                    });
+                                  },
                             child: Container(
                               height: 44,
                               decoration: BoxDecoration(
@@ -649,11 +757,13 @@ class _Screen1LoginState extends State<Screen1Login> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _rememberMe = !_rememberMe;
-                          });
-                        },
+                        onTap: _isSigningIn
+                            ? null
+                            : () {
+                                setState(() {
+                                  _rememberMe = !_rememberMe;
+                                });
+                              },
                         child: Row(
                           children: [
                             Container(
@@ -718,8 +828,16 @@ class _Screen1LoginState extends State<Screen1Login> {
 
                   // Login CTA Button (Dynamic: Buddy Dashboard or Traveller Setup)
                   GradientButton(
-                    text: _isBuddyPortal ? 'Login as Buddy' : 'Login as Traveller',
-                    onPressed: _isBuddyPortal ? _onLoginPressed : _onTravellerLoginPressed,
+                    text: _isBuddyPortal
+                        ? 'Login as Buddy'
+                        : 'Login as Traveller',
+                    isLoading:
+                        _isSigningIn && !_isGoogleSigningIn,
+                    onPressed: _isSigningIn
+                        ? null
+                        : (_isBuddyPortal
+                            ? _onLoginPressed
+                            : _onTravellerLoginPressed),
                   ),
                   const SizedBox(height: 20),
 
@@ -773,18 +891,30 @@ class _Screen1LoginState extends State<Screen1Login> {
                       color: Colors.transparent,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(30),
-                        onTap: _showGoogleSignInModal,
+                        onTap: _isSigningIn ? null : _onGoogleSignInPressed,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Image.asset(
-                              'assets/images/google_icon.png',
-                              width: 20,
-                              height: 20,
-                            ),
+                            if (_isGoogleSigningIn)
+                              const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: AppTheme.primaryOrange,
+                                ),
+                              )
+                            else
+                              Image.asset(
+                                'assets/images/google_icon.png',
+                                width: 20,
+                                height: 20,
+                              ),
                             const SizedBox(width: 10),
                             Text(
-                              'Continue with Google',
+                              _isGoogleSigningIn
+                                  ? 'Signing in...'
+                                  : 'Continue with Google',
                               style: AppTheme.sans(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,

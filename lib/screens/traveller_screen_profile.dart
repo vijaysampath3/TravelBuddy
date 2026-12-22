@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../models/traveller_registration_data.dart';
+import '../services/auth_scope.dart';
 import '../theme/app_theme.dart';
 import 'screen1_login.dart';
 
@@ -1789,7 +1790,9 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                       borderRadius: BorderRadius.circular(24),
                     ),
                   ),
-                  onPressed: () {
+                  onPressed: () async {
+                    await AuthScope.of(context).signOut();
+                    if (!context.mounted) return;
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(builder: (_) => const Screen1Login()),
                       (route) => false,

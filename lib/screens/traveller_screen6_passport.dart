@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
+import '../services/auth_scope.dart';
+import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import 'traveller_screen7_home.dart';
 
@@ -15,6 +17,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
   late TextEditingController _passportCtrl;
   String _issuingCountry = 'India';
   DateTime _expiryDate = DateTime(2030, 12, 31);
+  bool _isSubmitting = false;
 
   final List<Map<String, String>> _countries = [
     {'name': 'India', 'flag': '🇮🇳'},
@@ -33,9 +36,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
   void initState() {
     super.initState();
     _passportCtrl = TextEditingController(
-      text: widget.data.passportNumber.isNotEmpty
-          ? widget.data.passportNumber
-          : 'ESP-9844210-A',
+      text: widget.data.passportNumber,
     );
     if (widget.data.issuingCountry.isNotEmpty) {
       _issuingCountry = widget.data.issuingCountry;
@@ -52,14 +53,77 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
   }
 
   void _saveData() {
-    widget.data.passportNumber = _passportCtrl.text.trim();
-    widget.data.issuingCountry = _issuingCountry;
-    widget.data.passportExpiryDate = _expiryDate;
-    widget.data.isPassportVerified = true;
+    final trimmed = _passportCtrl.text.trim();
+    widget.data.passportNumber = trimmed;
+    widget.data.issuingCountry = trimmed.isNotEmpty ? _issuingCountry : '';
+    widget.data.passportExpiryDate = trimmed.isNotEmpty ? _expiryDate : null;
+    widget.data.isPassportVerified = trimmed.isNotEmpty;
   }
 
-  void _onComplete() {
-    _saveData();
+  Future<void> _onComplete() => _finishRegistration(savePassport: true);
+
+  Future<void> _onSkip() => _finishRegistration(savePassport: false);
+
+  Future<void> _finishRegistration({required bool savePassport}) async {
+    if (_isSubmitting) return;
+    if (savePassport) {
+      _saveData();
+    } else {
+      widget.data.passportNumber = '';
+      widget.data.passportExpiryDate = null;
+      widget.data.isPassportVerified = false;
+    }
+
+    final auth = AuthScope.of(context);
+    if (auth.currentUser != null) {
+      if (auth.role == UserRole.traveller) {
+        _goToTravellerHome();
+      } else {
+        _showAuthError(
+          'You are signed in to the Buddy portal. '
+          'Sign out before registering as a Traveller.',
+        );
+      }
+      return;
+    }
+
+    final email = widget.data.email.trim();
+    final password = widget.data.password;
+    if (email.isEmpty || !email.contains('@')) {
+      _showAuthError(
+        'A valid email is required to create your account. '
+        'Go back to your profile and add it.',
+      );
+      return;
+    }
+    if (password.length < 6) {
+      _showAuthError(
+        'A password with at least 6 characters is required. '
+        'Go back to your profile and add it.',
+      );
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    try {
+      await auth.registerWithEmailPassword(
+        email: email,
+        password: password,
+        role: UserRole.traveller,
+        displayName: widget.data.fullName.trim(),
+      );
+      if (!mounted) return;
+      _goToTravellerHome();
+    } on AuthException catch (error) {
+      _showAuthError(error.message);
+    } catch (_) {
+      _showAuthError('Could not create your account. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  void _goToTravellerHome() {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
         builder: (_) => TravellerHomeScreen(data: widget.data),
@@ -68,13 +132,20 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
     );
   }
 
-  void _onSkip() {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (_) => TravellerHomeScreen(data: widget.data),
-      ),
-      (route) => false,
-    );
+  void _showAuthError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: AppTheme.sans(color: Colors.white, fontSize: 12.5),
+          ),
+          backgroundColor: AppTheme.darkNavy,
+          duration: const Duration(seconds: 4),
+        ),
+      );
   }
 
   Future<void> _pickDate() async {
@@ -570,17 +641,26 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                   color: Colors.transparent,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(30),
-                    onTap: _onComplete,
+                    onTap: _isSubmitting ? null : _onComplete,
                     child: Center(
-                      child: Text(
-                        'SUBMIT',
-                        style: AppTheme.sans(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 1.0,
-                        ),
-                      ),
+                      child: _isSubmitting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.3,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(
+                              'SUBMIT',
+                              style: AppTheme.sans(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
                     ),
                   ),
                 ),
@@ -694,7 +774,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                       ),
                       // Skip pill
                       GestureDetector(
-                        onTap: _onSkip,
+                        onTap: _isSubmitting ? null : _onSkip,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 8),

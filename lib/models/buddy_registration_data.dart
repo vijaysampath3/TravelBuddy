@@ -17,7 +17,7 @@ class BuddyRegistrationData extends ChangeNotifier {
   String loginEmail = '';
   String loginPhone = '';
   String loginPassword = '';
-  bool rememberMe = false;
+  bool rememberMe = true;
   bool isBuddyPortalActive = false;
 
   // Screen 2: Identity Verification

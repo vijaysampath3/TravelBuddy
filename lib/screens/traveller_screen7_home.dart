@@ -8,6 +8,7 @@ import 'traveller_ai_assistant.dart';
 import 'traveller_booking_step1_complete.dart';
 import 'traveller_explore_map_screen.dart';
 import 'traveller_place_options_screen.dart';
+import 'traveller_plan_trip_screen.dart';
 import 'traveller_reels_view.dart';
 import 'traveller_screen_profile.dart';
 import 'traveller_screen_sos.dart';
@@ -1206,6 +1207,238 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 20),
+
+              // 7. PLAN MY TRIP SECTION
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.route_rounded, color: AppTheme.primaryOrange, size: 18),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Plan My Trip',
+                          style: AppTheme.serif(fontSize: 17, fontWeight: FontWeight.bold, color: AppTheme.darkNavy),
+                        ),
+                      ],
+                    ),
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => TravellerPlanTripScreen(data: widget.data),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Text(
+                            'Customize',
+                            style: AppTheme.sans(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryOrange),
+                          ),
+                          const SizedBox(width: 2),
+                          const Icon(Icons.arrow_forward_rounded, size: 12, color: AppTheme.primaryOrange),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => TravellerPlanTripScreen(data: widget.data),
+                    ),
+                  ),
+                  child: Container(
+                    height: 196,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF162544).withValues(alpha: 0.18),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          // Full-bleed scenic photo background
+                          Image.asset(
+                            'assets/images/booking_rushikonda.png',
+                            fit: BoxFit.cover,
+                            alignment: Alignment.center,
+                            errorBuilder: (_, __, ___) => Container(
+                              decoration: const BoxDecoration(
+                                gradient: AppTheme.warmHeaderGradient,
+                              ),
+                            ),
+                          ),
+                          // Deep navy to warm sunset gradient overlay
+                          Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  const Color(0xFF0F1B33).withValues(alpha: 0.88),
+                                  const Color(0xFF162544).withValues(alpha: 0.68),
+                                  const Color(0xFFB45309).withValues(alpha: 0.42),
+                                ],
+                              ),
+                            ),
+                          ),
+                          // Foreground content
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Top badge row
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.18),
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: Colors.white.withValues(alpha: 0.28),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.auto_awesome_rounded,
+                                            color: Color(0xFFFFD180),
+                                            size: 12,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            'CUSTOM ITINERARY',
+                                            style: AppTheme.sans(
+                                              fontSize: 9.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.white,
+                                              letterSpacing: 0.8,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Container(
+                                      width: 34,
+                                      height: 34,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.18),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.white.withValues(alpha: 0.28),
+                                        ),
+                                      ),
+                                      child: const Icon(
+                                        Icons.explore_rounded,
+                                        color: Colors.white,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const Spacer(),
+                                // Title & subtitle
+                                Text(
+                                  'Design Your Dream Trip',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTheme.serif(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  'Choose destinations, dates & categories in seconds.',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTheme.sans(
+                                    fontSize: 11.5,
+                                    color: Colors.white.withValues(alpha: 0.86),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                // Bottom quick duration chips + Start CTA
+                                Row(
+                                  children: [
+                                    _buildBannerDayPill('1D', 1),
+                                    const SizedBox(width: 6),
+                                    _buildBannerDayPill('2D', 2),
+                                    const SizedBox(width: 6),
+                                    _buildBannerDayPill('3D', 3),
+                                    const SizedBox(width: 6),
+                                    _buildBannerDayPill('5D', 5),
+                                    const Spacer(),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 9,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        gradient: AppTheme.primaryGradient,
+                                        borderRadius: BorderRadius.circular(20),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: AppTheme.primaryRed.withValues(alpha: 0.35),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            'Plan Now',
+                                            style: AppTheme.sans(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          const Icon(
+                                            Icons.arrow_forward_rounded,
+                                            color: Colors.white,
+                                            size: 14,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -1344,6 +1577,37 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBannerDayPill(String label, int days) {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => TravellerPlanTripScreen(
+            data: widget.data,
+            initialDays: days,
+          ),
+        ),
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.18),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.30),
+          ),
+        ),
+        child: Text(
+          label,
+          style: AppTheme.sans(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
           ),
         ),
       ),

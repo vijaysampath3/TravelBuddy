@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/buddy_registration_data.dart';
+import '../services/auth_scope.dart';
 import '../theme/app_theme.dart';
 import 'screen1_login.dart';
 import 'screen2_identity.dart';
@@ -1270,7 +1271,9 @@ class _Screen5BuddyDashboardState extends State<Screen5BuddyDashboard> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               side: const BorderSide(color: Color(0xFFE53935)),
             ),
-            onPressed: () {
+            onPressed: () async {
+              await AuthScope.of(context).signOut();
+              if (!mounted) return;
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(builder: (c) => const Screen1Login()),
                 (r) => false,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/buddy_registration_data.dart';
+import '../services/auth_scope.dart';
+import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_header.dart';
 import '../widgets/gradient_button.dart';
@@ -17,6 +19,7 @@ class Screen4ProfessionalDetails extends StatefulWidget {
 class _Screen4ProfessionalDetailsState
     extends State<Screen4ProfessionalDetails> {
   late TextEditingController _aboutMeController;
+  bool _isSubmitting = false;
 
   final List<String> _cities = [
     'Visakhapatnam',
@@ -447,16 +450,83 @@ class _Screen4ProfessionalDetailsState
     );
   }
 
-  void _onContinuePressed() {
+  Future<void> _onContinuePressed() async {
+    if (_isSubmitting) return;
     final data = RegistrationScope.of(context);
     data.aboutMe = _aboutMeController.text;
 
+    final auth = AuthScope.of(context);
+    if (auth.currentUser != null) {
+      if (auth.role == UserRole.buddy) {
+        _goToBuddyDashboard();
+      } else {
+        _showAuthError(
+          'You are signed in to the Traveller portal. '
+          'Sign out before registering as a Buddy.',
+        );
+      }
+      return;
+    }
+
+    final email = data.emailAddress.trim();
+    final password = data.password;
+    if (email.isEmpty || !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      _showAuthError(
+        'A valid email is required to create your Buddy account. '
+        'Go back to Personal Details and add it.',
+      );
+      return;
+    }
+    if (password.length < 6) {
+      _showAuthError(
+        'A password with at least 6 characters is required. '
+        'Go back to Personal Details and add it.',
+      );
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    try {
+      await auth.registerWithEmailPassword(
+        email: email,
+        password: password,
+        role: UserRole.buddy,
+        displayName: data.fullName.trim(),
+      );
+      if (!mounted) return;
+      _goToBuddyDashboard();
+    } on AuthException catch (error) {
+      _showAuthError(error.message);
+    } catch (_) {
+      _showAuthError('Could not create your account. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  void _goToBuddyDashboard() {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
         builder: (context) => const Screen5BuddyDashboard(),
       ),
       (route) => false,
     );
+  }
+
+  void _showAuthError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: AppTheme.sans(color: Colors.white, fontSize: 12.5),
+          ),
+          backgroundColor: AppTheme.darkNavy,
+          duration: const Duration(seconds: 4),
+        ),
+      );
   }
 
   @override
@@ -902,7 +972,8 @@ class _Screen4ProfessionalDetailsState
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GradientButton(
                   text: 'Continue',
-                  onPressed: _onContinuePressed,
+                  isLoading: _isSubmitting,
+                  onPressed: _isSubmitting ? null : _onContinuePressed,
                 ),
               ),
               const SizedBox(height: 32),

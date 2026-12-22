@@ -72,11 +72,42 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
 
   void _onContinue() {
     _saveToData();
+
+    final name = widget.data.fullName.trim();
+    final email = widget.data.email.trim();
+    final password = widget.data.password;
+    if (name.isEmpty) {
+      _showFormError('Enter your full name to continue.');
+      return;
+    }
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      _showFormError('Enter a valid email address.');
+      return;
+    }
+    if (password.length < 6) {
+      _showFormError('Create a password with at least 6 characters.');
+      return;
+    }
+
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => TravellerPreferencesScreen(data: widget.data),
       ),
     );
+  }
+
+  void _showFormError(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: AppTheme.sans(color: Colors.white, fontSize: 12.5),
+          ),
+          backgroundColor: AppTheme.darkNavy,
+        ),
+      );
   }
 
   Future<void> _pickDate() async {
