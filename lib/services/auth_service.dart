@@ -7,6 +7,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../firebase/firebase_config.dart';
+import 'supabase_service.dart';
 
 /// The two portals that a Firebase account can enter.
 enum UserRole {
@@ -34,15 +35,17 @@ class AuthUser {
     this.displayName,
     this.photoUrl,
     this.emailVerified = false,
+    this.isNewUser = false,
   });
 
-  factory AuthUser.fromFirebase(User user) {
+  factory AuthUser.fromFirebase(User user, {bool isNewUser = false}) {
     return AuthUser(
       uid: user.uid,
       email: user.email,
       displayName: user.displayName,
       photoUrl: user.photoURL,
       emailVerified: user.emailVerified,
+      isNewUser: isNewUser,
     );
   }
 
@@ -51,6 +54,7 @@ class AuthUser {
   final String? displayName;
   final String? photoUrl;
   final bool emailVerified;
+  final bool isNewUser;
 }
 
 /// A user-safe authentication error. Cancellation is separated so the UI can
@@ -81,6 +85,17 @@ abstract class AuthController extends ChangeNotifier {
   String? get configurationError;
 
   bool get isSignedIn => currentUser != null && role != null;
+
+  /// True while a new Google traveller is signed in but has not finished the
+  /// profile setup flow yet.
+  bool get needsProfileSetup;
+
+  /// Marks the current user's profile setup as finished.
+  Future<void> completeProfileSetup();
+
+  /// Abandons profile setup: deletes the just-created account and signs out,
+  /// so the person is a new user again the next time they sign in.
+  Future<void> cancelProfileSetup();
 
   Future<void> initialize();
 
@@ -124,6 +139,7 @@ class AuthService extends AuthController {
   static const String _roleKey = 'auth.role';
   static const String _roleUidKey = 'auth.roleUid';
   static const String _rememberMeKey = 'auth.rememberMe';
+  static const String _pendingSetupUidKey = 'auth.pendingSetupUid';
 
   final FirebaseAuth? _firebaseAuth;
   final GoogleSignIn _googleSignIn;
@@ -141,6 +157,14 @@ class AuthService extends AuthController {
   bool _googleInitialized = false;
   bool _rememberMe = true;
   String? _configurationError;
+
+  /// Uid of the Google account whose profile setup is unfinished. It survives
+  /// restarts and sign-outs so that account is still treated as new.
+  String? _pendingSetupUid;
+
+  /// Kept in memory only, to re-authenticate if Firebase asks for a recent
+  /// login before deleting an abandoned account.
+  AuthCredential? _googleCredential;
 
   @override
   bool get isInitialized => _initialized;
@@ -162,6 +186,12 @@ class AuthService extends AuthController {
   String? get configurationError => _configurationError;
 
   @override
+  bool get needsProfileSetup =>
+      _role == UserRole.traveller &&
+      _currentUser != null &&
+      _currentUser!.uid == _pendingSetupUid;
+
+  @override
   Future<void> initialize() {
     if (_initialized) return Future<void>.value();
     return _initialization ??= _initialize();
@@ -171,6 +201,7 @@ class AuthService extends AuthController {
     try {
       _preferences = await _preferencesLoader();
       _rememberMe = _preferences?.getBool(_rememberMeKey) ?? true;
+      _pendingSetupUid = _preferences?.getString(_pendingSetupUidKey);
     } catch (_) {
       // Auth can still work if local preferences are unavailable.
       _preferences = null;
@@ -292,6 +323,19 @@ class AuthService extends AuthController {
     }
   }
 
+  Future<void> _setPendingSetupUid(String? uid) async {
+    _pendingSetupUid = uid;
+    try {
+      if (uid == null) {
+        await _preferences?.remove(_pendingSetupUidKey);
+      } else {
+        await _preferences?.setString(_pendingSetupUidKey, uid);
+      }
+    } catch (error) {
+      debugPrint('Could not persist profile setup state: $error');
+    }
+  }
+
   Future<void> _ensureReady() async {
     if (!_initialized) await initialize();
     if (_configurationError != null) {
@@ -384,9 +428,19 @@ class AuthService extends AuthController {
       }
 
       await _updateProfileFromGoogle(user, account);
+      final isNewUser =
+          (userCredential.additionalUserInfo?.isNewUser ?? false) ||
+              user.uid == _pendingSetupUid;
+      if (isNewUser && role == UserRole.traveller) {
+        _googleCredential = credential;
+        await _setPendingSetupUid(user.uid);
+      } else if (user.uid == _pendingSetupUid) {
+        // The account is now in use through the Buddy portal.
+        await _setPendingSetupUid(null);
+      }
       await _persistRole(user, role, rememberMe);
       _applyUser(user, role);
-      return AuthUser.fromFirebase(user);
+      return AuthUser.fromFirebase(user, isNewUser: isNewUser);
     } on AuthException {
       rethrow;
     } on GoogleSignInException catch (error) {
@@ -470,6 +524,7 @@ class AuthService extends AuthController {
           'Firebase did not return a user account. Please try again.',
         );
       }
+      if (user.uid == _pendingSetupUid) await _setPendingSetupUid(null);
       await _persistRole(user, role, rememberMe);
       _applyUser(user, role);
       return AuthUser.fromFirebase(user);
@@ -584,6 +639,49 @@ class AuthService extends AuthController {
   }
 
   @override
+  Future<void> completeProfileSetup() async {
+    if (!needsProfileSetup) return;
+    _googleCredential = null;
+    await _setPendingSetupUid(null);
+  }
+
+  @override
+  Future<void> cancelProfileSetup() async {
+    if (_busy) return;
+    final user = _auth?.currentUser;
+    // Only ever delete an account that never finished setup.
+    final shouldDelete =
+        needsProfileSetup && user != null && user.uid == _pendingSetupUid;
+
+    _setBusy(true);
+    var deleted = false;
+    if (shouldDelete) {
+      try {
+        await _deleteAccount(user).timeout(const Duration(seconds: 10));
+        deleted = true;
+      } catch (error) {
+        // Still sign out. The pending marker is kept, so signing in again on
+        // this device goes back to profile setup.
+        debugPrint('Could not delete the unfinished account: $error');
+      }
+    }
+    _googleCredential = null;
+    await signOut();
+    if (deleted) await _setPendingSetupUid(null);
+  }
+
+  Future<void> _deleteAccount(User user) async {
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (error) {
+      final credential = _googleCredential;
+      if (error.code != 'requires-recent-login' || credential == null) rethrow;
+      await user.reauthenticateWithCredential(credential);
+      await user.delete();
+    }
+  }
+
+  @override
   Future<void> signOut() async {
     if (!_initialized) await initialize();
     _setBusy(true);
@@ -598,6 +696,7 @@ class AuthService extends AuthController {
       debugPrint('Google sign-out error: $error');
     }
     await _clearStoredRole();
+    await SupabaseService.instance.signOut();
     _currentUser = null;
     _role = null;
     _setBusy(false);

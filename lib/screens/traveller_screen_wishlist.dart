@@ -73,6 +73,7 @@ class TravellerWishlistScreen extends StatelessWidget {
           backgroundColor: AppTheme.darkNavy,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          duration: const Duration(seconds: 5),
         ),
       );
     }

@@ -281,7 +281,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
   Widget build(BuildContext context) {
     final userName = widget.data.fullName.isNotEmpty
         ? widget.data.fullName
-        : 'Elena Rostova';
+        : 'Traveller';
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return ColoredBox(

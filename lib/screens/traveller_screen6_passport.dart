@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
 import '../services/auth_scope.dart';
 import '../services/auth_service.dart';
+import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import 'traveller_screen7_home.dart';
 
@@ -77,6 +78,9 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
     final auth = AuthScope.of(context);
     if (auth.currentUser != null) {
       if (auth.role == UserRole.traveller) {
+        setState(() => _isSubmitting = true);
+        await auth.completeProfileSetup();
+        if (!mounted) return;
         _goToTravellerHome();
       } else {
         _showAuthError(
@@ -112,6 +116,19 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
         role: UserRole.traveller,
         displayName: widget.data.fullName.trim(),
       );
+
+      // Post profile, buddy preferences & travel plan to Supabase DB.
+      if (SupabaseService.instance.isConfigured) {
+        final hasSession = await SupabaseService.instance.ensureAuthSession(
+          email: email,
+          password: password,
+          fullName: widget.data.fullName.trim(),
+        );
+        if (hasSession) {
+          await SupabaseService.instance.saveTravellerData(widget.data);
+        }
+      }
+
       if (!mounted) return;
       _goToTravellerHome();
     } on AuthException catch (error) {
@@ -240,7 +257,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
   Widget build(BuildContext context) {
     final displayName = widget.data.fullName.isNotEmpty
         ? widget.data.fullName
-        : 'Elena Rostova';
+        : 'Traveller';
 
     return Scaffold(
       backgroundColor: AppTheme.creamBg,

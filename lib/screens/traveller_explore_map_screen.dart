@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import '../models/trip_cart_item.dart';
+import '../models/vizag_hotels.dart';
 import '../models/wishlist_store.dart';
 import '../theme/app_theme.dart';
 import 'traveller_place_options_screen.dart';
@@ -32,10 +33,31 @@ class _MapPlace {
     required this.adultPrice,
     required this.childPrice,
   });
+
+  /// Hotels have no photo, rating or price data, so those are left empty.
+  _MapPlace.hotel(VizagHotel hotel, {required this.distance})
+      : id = hotel.id,
+        name = hotel.name,
+        category = hotelCategory,
+        subtitle =
+            hotel.street.isEmpty ? 'Hotel • Visakhapatnam' : hotel.street,
+        imagePath = '',
+        position = hotel.position,
+        rating = '',
+        duration = '',
+        adultPrice = 0,
+        childPrice = 0;
+
+  static const String hotelCategory = 'Hotels';
+
+  bool get isHotel => category == hotelCategory;
 }
 
 class TravellerExploreMapScreen extends StatefulWidget {
-  const TravellerExploreMapScreen({super.key});
+  /// The filter chip selected when the map opens, e.g. 'Hotels'.
+  final String initialFilter;
+
+  const TravellerExploreMapScreen({super.key, this.initialFilter = 'All'});
 
   @override
   State<TravellerExploreMapScreen> createState() =>
@@ -57,13 +79,17 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
   final Map<String, _MapPlace> _circleToPlace = {};
   final Map<String, Circle> _placeIdToCircle = {};
 
-  String _selectedFilter = 'All';
+  late String _selectedFilter = widget.initialFilter;
+  String? _highlightedId;
+  bool _syncRunning = false;
+  bool _syncRequested = false;
   int _selectedIndex = 0;
   bool _mapReady = false;
   double _currentZoom = 12.2;
 
   final List<String> _filters = const [
     'All',
+    _MapPlace.hotelCategory,
     'Beaches',
     'Viewpoints',
     'Heritage',
@@ -177,11 +203,31 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     ),
   ];
 
+  static final List<_MapPlace> _hotels = [
+    for (final hotel in vizagHotels)
+      _MapPlace.hotel(hotel, distance: _distanceFromCenter(hotel.position)),
+  ];
+
+  static String _distanceFromCenter(LatLng p) {
+    const degToRad = pi / 180;
+    final dLat = (p.latitude - _vizagCenter.latitude) * degToRad;
+    final dLng = (p.longitude - _vizagCenter.longitude) * degToRad;
+    final a = pow(sin(dLat / 2), 2) +
+        cos(_vizagCenter.latitude * degToRad) *
+            cos(p.latitude * degToRad) *
+            pow(sin(dLng / 2), 2);
+    final km = 2 * 6371 * asin(sqrt(a));
+    return '${km.toStringAsFixed(1)} km from centre';
+  }
+
   List<_MapPlace> get _filteredPlaces {
     final query = _searchCtrl.text.trim().toLowerCase();
-    return _allPlaces.where((place) {
-      final matchesFilter =
-          _selectedFilter == 'All' || place.category == _selectedFilter;
+    return [..._allPlaces, ..._hotels].where((place) {
+      // Hotels would crowd out the sights under 'All', so there they only
+      // appear when searched for.
+      final matchesFilter = _selectedFilter == 'All'
+          ? !place.isHotel || query.isNotEmpty
+          : place.category == _selectedFilter;
       final matchesQuery = query.isEmpty ||
           place.name.toLowerCase().contains(query) ||
           place.subtitle.toLowerCase().contains(query) ||
@@ -207,51 +253,84 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     await _syncMarkers();
   }
 
+  /// Redraws all markers. Runs one at a time, so quick filter or search
+  /// changes cannot leave markers from an older result on the map.
   Future<void> _syncMarkers() async {
-    final controller = _mapController;
-    if (controller == null) return;
+    _syncRequested = true;
+    if (_syncRunning) return;
+    _syncRunning = true;
+    try {
+      while (_syncRequested && mounted) {
+        _syncRequested = false;
+        await _drawMarkers();
+      }
+    } finally {
+      _syncRunning = false;
+    }
+  }
 
-    await controller.clearCircles();
+  Future<void> _drawMarkers() async {
+    final controller = _mapController;
+    if (controller == null || !_mapReady) return;
+
+    // Forget the markers first, so nothing updates one that is being removed.
     _circleToPlace.clear();
     _placeIdToCircle.clear();
+    _highlightedId = null;
+    await controller.clearCircles();
 
     final places = _filteredPlaces;
-    for (int i = 0; i < places.length; i++) {
-      final place = places[i];
-      final isSelected = i == _selectedIndex;
-      final circle = await controller.addCircle(
-        CircleOptions(
-          geometry: place.position,
-          circleRadius: isSelected ? 12.0 : 9.0,
-          circleColor: isSelected ? '#E53935' : '#FF5E36',
-          circleStrokeWidth: isSelected ? 3.5 : 2.5,
-          circleStrokeColor: '#FFFFFF',
-          circleOpacity: 0.96,
-        ),
-      );
-      _circleToPlace[circle.id] = place;
-      _placeIdToCircle[place.id] = circle;
+    if (places.isEmpty) return;
+    final circles = await controller.addCircles([
+      for (final place in places) _markerOptions(place, false),
+    ]);
+    for (int i = 0; i < circles.length; i++) {
+      _circleToPlace[circles[i].id] = places[i];
+      _placeIdToCircle[places[i].id] = circles[i];
     }
+    if (!_syncRequested) await _highlightMarker(_selectedIndex);
+  }
+
+  CircleOptions _markerOptions(_MapPlace place, bool isSelected) {
+    return CircleOptions(
+      geometry: place.position,
+      circleRadius: isSelected ? 12.5 : (place.isHotel ? 7.5 : 9.0),
+      circleColor: isSelected
+          ? '#E53935'
+          : (place.isHotel ? '#3B82F6' : '#FF5E36'),
+      circleStrokeWidth: isSelected ? 3.5 : 2.5,
+      circleStrokeColor: '#FFFFFF',
+      circleOpacity: 0.96,
+    );
   }
 
   Future<void> _highlightMarker(int index) async {
     final controller = _mapController;
-    if (controller == null || !_mapReady) return;
     final places = _filteredPlaces;
-    for (int i = 0; i < places.length; i++) {
-      final circle = _placeIdToCircle[places[i].id];
-      if (circle == null) continue;
-      final isSelected = i == index;
+    if (controller == null || !_mapReady || index >= places.length) return;
+    final previousId = _highlightedId;
+    final place = places[index];
+    if (previousId == place.id || _placeIdToCircle[place.id] == null) return;
+    _highlightedId = place.id;
+
+    final previous = _placeIdToCircle[previousId];
+    final previousPlace = _circleToPlace[previous?.id];
+    if (previous != null && previousPlace != null) {
       await controller.updateCircle(
-        circle,
-        CircleOptions(
-          circleRadius: isSelected ? 12.5 : 9.0,
-          circleColor: isSelected ? '#E53935' : '#FF5E36',
-          circleStrokeWidth: isSelected ? 3.5 : 2.5,
-          circleStrokeColor: '#FFFFFF',
-        ),
+        previous,
+        _markerOptions(previousPlace, false),
       );
     }
+    // Skip if the markers were redrawn or another one was selected meanwhile.
+    final circle = _placeIdToCircle[place.id];
+    if (circle == null || _highlightedId != place.id) return;
+    await controller.updateCircle(circle, _markerOptions(place, true));
+  }
+
+  void _onSearchChanged() {
+    setState(() => _selectedIndex = 0);
+    if (_cardPageCtrl.hasClients) _cardPageCtrl.jumpToPage(0);
+    _syncMarkers();
   }
 
   void _onCircleTapped(Circle circle) {
@@ -263,18 +342,19 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     _highlightMarker(idx);
     _focusOnPlace(place);
     if (_cardPageCtrl.hasClients) {
-      _cardPageCtrl.animateToPage(
-        idx,
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOutCubic,
-      );
+      // Jump: animating would visit every card, and map stop, in between.
+      _cardPageCtrl.jumpToPage(idx);
     }
   }
 
   Future<void> _focusOnPlace(_MapPlace place) async {
     final controller = _mapController;
     if (controller == null) return;
-    final targetZoom = place.id == 'araku' ? 10.0 : 13.4;
+    final targetZoom = place.id == 'araku'
+        ? 10.0
+        : place.isHotel
+            ? 15.5
+            : 13.4;
     _currentZoom = targetZoom;
     await controller.animateCamera(
       CameraUpdate.newLatLngZoom(place.position, targetZoom),
@@ -310,14 +390,23 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     _syncMarkers();
     final places = _filteredPlaces;
     if (places.isNotEmpty) {
-      _focusOnPlace(places.first);
       if (_cardPageCtrl.hasClients) {
         _cardPageCtrl.jumpToPage(0);
+      }
+      if (filter == _MapPlace.hotelCategory) {
+        _recenterVizag(); // Show the hotels across the city.
+      } else {
+        _focusOnPlace(places.first);
       }
     }
   }
 
   Future<void> _openPlaceOptions(_MapPlace place) async {
+    if (place.isHotel) {
+      // The options screen sells timed activity tickets, not rooms.
+      await _focusOnPlace(place);
+      return;
+    }
     final added = await Navigator.of(context).push<TripCartItem>(
       MaterialPageRoute(
         builder: (_) => TravellerPlaceOptionsScreen(
@@ -342,6 +431,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
           backgroundColor: AppTheme.darkNavy,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -464,10 +554,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                             Expanded(
                               child: TextField(
                                 controller: _searchCtrl,
-                                onChanged: (_) {
-                                  setState(() => _selectedIndex = 0);
-                                  _syncMarkers();
-                                },
+                                onChanged: (_) => _onSearchChanged(),
                                 style: AppTheme.sans(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -488,8 +575,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                               GestureDetector(
                                 onTap: () {
                                   _searchCtrl.clear();
-                                  setState(() => _selectedIndex = 0);
-                                  _syncMarkers();
+                                  _onSearchChanged();
                                 },
                                 child: const Icon(
                                   Icons.close_rounded,
@@ -588,9 +674,12 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                   physics: const BouncingScrollPhysics(),
                   itemCount: places.length,
                   onPageChanged: (index) {
+                    // Read the list again: the filter may have just changed.
+                    final current = _filteredPlaces;
+                    if (index >= current.length) return;
                     setState(() => _selectedIndex = index);
                     _highlightMarker(index);
-                    _focusOnPlace(places[index]);
+                    _focusOnPlace(current[index]);
                   },
                   itemBuilder: (context, index) {
                     final place = places[index];
@@ -690,72 +779,83 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  child: Image.asset(
-                    place.imagePath,
-                    width: 102,
-                    height: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      width: 102,
-                      color: AppTheme.iconBoxBg,
+                  child: place.isHotel
+                      ? Container(
+                          width: 102,
+                          color: const Color(0xFFE8F0FE),
+                          child: const Icon(
+                            Icons.apartment_rounded,
+                            size: 40,
+                            color: Color(0xFF3B82F6),
+                          ),
+                        )
+                      : Image.asset(
+                        place.imagePath,
+                        width: 102,
+                        height: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 102,
+                          color: AppTheme.iconBoxBg,
+                        ),
+                      ),
+                ),
+                if (!place.isHotel)
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: ValueListenableBuilder<List<WishlistDestination>>(
+                      valueListenable: WishlistStore.instance.itemsNotifier,
+                      builder: (_, __, ___) {
+                        final saved = WishlistStore.instance.contains(place.name);
+                        return GestureDetector(
+                          onTap: () {
+                            final added = WishlistStore.instance.toggle(
+                              WishlistDestination(
+                                title: place.name,
+                                subtitle: '${place.category} • Visakhapatnam',
+                                imagePath: place.imagePath,
+                                adultPrice: place.adultPrice,
+                                childPrice: place.childPrice,
+                                duration: place.duration,
+                                rating: place.rating,
+                              ),
+                            );
+                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  added
+                                      ? 'Saved ${place.name} to Wishlist!'
+                                      : 'Removed from Wishlist',
+                                  style: AppTheme.sans(color: Colors.white),
+                                ),
+                                backgroundColor: AppTheme.darkNavy,
+                                duration: const Duration(milliseconds: 1100),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.92),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              saved
+                                  ? Icons.favorite_rounded
+                                  : Icons.favorite_border_rounded,
+                              size: 14,
+                              color: saved
+                                  ? AppTheme.primaryRed
+                                  : AppTheme.darkNavy,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
-                ),
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: ValueListenableBuilder<List<WishlistDestination>>(
-                    valueListenable: WishlistStore.instance.itemsNotifier,
-                    builder: (_, __, ___) {
-                      final saved = WishlistStore.instance.contains(place.name);
-                      return GestureDetector(
-                        onTap: () {
-                          final added = WishlistStore.instance.toggle(
-                            WishlistDestination(
-                              title: place.name,
-                              subtitle: '${place.category} • Visakhapatnam',
-                              imagePath: place.imagePath,
-                              adultPrice: place.adultPrice,
-                              childPrice: place.childPrice,
-                              duration: place.duration,
-                              rating: place.rating,
-                            ),
-                          );
-                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                added
-                                    ? 'Saved ${place.name} to Wishlist!'
-                                    : 'Removed from Wishlist',
-                                style: AppTheme.sans(color: Colors.white),
-                              ),
-                              backgroundColor: AppTheme.darkNavy,
-                              duration: const Duration(milliseconds: 1100),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          width: 26,
-                          height: 26,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.92),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            saved
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            size: 14,
-                            color: saved
-                                ? AppTheme.primaryRed
-                                : AppTheme.darkNavy,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
               ],
             ),
             const SizedBox(width: 12),
@@ -789,18 +889,20 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      const Icon(Icons.star_rounded,
-                          size: 14, color: Color(0xFFF59E0B)),
-                      const SizedBox(width: 2),
-                      Text(
-                        place.rating,
-                        style: AppTheme.sans(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.darkNavy,
+                      if (!place.isHotel) ...[
+                        const Icon(Icons.star_rounded,
+                            size: 14, color: Color(0xFFF59E0B)),
+                        const SizedBox(width: 2),
+                        Text(
+                          place.rating,
+                          style: AppTheme.sans(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.darkNavy,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
+                        const SizedBox(width: 8),
+                      ],
                       const Icon(Icons.near_me_rounded,
                           size: 12, color: AppTheme.primaryOrange),
                       const SizedBox(width: 2),
@@ -822,7 +924,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'From ₹${place.adultPrice}',
+                        place.isHotel ? 'Hotel' : 'From ₹${place.adultPrice}',
                         style: AppTheme.sans(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
@@ -837,7 +939,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Text(
-                          'View →',
+                          place.isHotel ? 'Locate' : 'View →',
                           style: AppTheme.sans(
                             fontSize: 10.5,
                             fontWeight: FontWeight.bold,

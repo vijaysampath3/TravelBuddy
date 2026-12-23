@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
 import '../models/trip_cart_item.dart';
 import '../models/wishlist_store.dart';
+import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/reels_icon.dart';
 import 'traveller_ai_assistant.dart';
@@ -98,6 +99,18 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
     super.initState();
     _searchCtrl = TextEditingController(text: 'Visakhapatnam');
     _bannerController = PageController();
+    _hydrateFromSupabase();
+  }
+
+  Future<void> _hydrateFromSupabase() async {
+    if (!SupabaseService.instance.isConfigured) return;
+    final loaded = await SupabaseService.instance.loadTravellerDataInto(
+      widget.data,
+      emailHint: widget.data.email,
+    );
+    if (loaded && mounted) {
+      setState(() {});
+    }
   }
 
   @override
@@ -361,6 +374,9 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
           backgroundColor: AppTheme.darkNavy,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          duration: const Duration(seconds: 5),
+          // Popups with an action stay open until tapped unless this is false.
+          persist: false,
           action: SnackBarAction(
             label: 'View Cart',
             textColor: AppTheme.primaryOrange,
@@ -582,10 +598,13 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
                     return GestureDetector(
                       onTap: () {
                         setState(() => _selectedCategoryIndex = i);
-                        if (i == 0) {
+                        if (item.label == 'Explore' || item.label == 'Hotels') {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (_) => const TravellerExploreMapScreen(),
+                              builder: (_) => TravellerExploreMapScreen(
+                                initialFilter:
+                                    item.label == 'Hotels' ? 'Hotels' : 'All',
+                              ),
                             ),
                           );
                           return;

@@ -216,6 +216,9 @@ class _TravellerPlanTripResultsScreenState
         backgroundColor: AppTheme.darkNavy,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        duration: const Duration(seconds: 5),
+        // Popups with an action stay open until tapped unless this is false.
+        persist: false,
         action: SnackBarAction(
           label: 'Book Now',
           textColor: AppTheme.primaryOrange,

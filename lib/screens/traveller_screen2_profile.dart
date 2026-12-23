@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
+import '../services/auth_scope.dart';
 import '../theme/app_theme.dart';
+import 'screen1_login.dart';
 import 'traveller_screen3_preferences.dart';
 
 class TravellerProfileScreen extends StatefulWidget {
@@ -17,6 +19,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
   late TextEditingController _passwordCtrl;
   late TextEditingController _phoneCtrl;
   bool _obscurePassword = true;
+  bool _isCancelling = false;
   String _gender = '';
   bool _acceptedTerms = false;
   String _nationality = '';
@@ -73,6 +76,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
   void _onContinue() {
     _saveToData();
 
+    final isGoogleSignedIn = AuthScope.of(context).currentUser != null;
     final name = widget.data.fullName.trim();
     final email = widget.data.email.trim();
     final password = widget.data.password;
@@ -84,7 +88,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
       _showFormError('Enter a valid email address.');
       return;
     }
-    if (password.length < 6) {
+    if (!isGoogleSignedIn && password.length < 6) {
       _showFormError('Create a password with at least 6 characters.');
       return;
     }
@@ -93,6 +97,31 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
       MaterialPageRoute(
         builder: (_) => TravellerPreferencesScreen(data: widget.data),
       ),
+    );
+  }
+
+  /// Leaves profile setup. A signed-in (Google) user has no screen underneath
+  /// this one and an account that was only just created, so the account is
+  /// discarded and the login page is shown again.
+  Future<void> _onBack() async {
+    if (_isCancelling) return;
+    final auth = AuthScope.of(context);
+    final navigator = Navigator.of(context);
+    if (auth.currentUser == null) {
+      navigator.pop();
+      return;
+    }
+
+    setState(() => _isCancelling = true);
+    await auth.cancelProfileSetup();
+    // Signing out can already have replaced this screen (see AuthGate), so use
+    // the navigator captured above instead of checking `mounted`.
+    if (!navigator.mounted) return;
+    navigator.pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => const Screen1Login(isBuddyPortal: false),
+      ),
+      (route) => false,
     );
   }
 
@@ -243,6 +272,24 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Also covers the system/browser back button and back gesture.
+    return PopScope(
+      canPop: !_isCancelling && AuthScope.of(context).currentUser == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
+      child: _isCancelling
+          ? const Scaffold(
+              backgroundColor: AppTheme.creamBg,
+              body: Center(
+                child: CircularProgressIndicator(color: AppTheme.primaryOrange),
+              ),
+            )
+          : _buildForm(context),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
     final topPad = MediaQuery.of(context).padding.top;
     return Scaffold(
       backgroundColor: const Color(0xFFFAEEE2),
@@ -303,7 +350,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                   top: topPad + 12,
                   left: 16,
                   child: GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
+                    onTap: _onBack,
                     child: Container(
                       width: 38, height: 38,
                       decoration: BoxDecoration(
@@ -435,22 +482,23 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                     keyboardType: TextInputType.emailAddress,
                   ),
 
-                  // Password
-                  _buildField(
-                    label: 'Create Password',
-                    controller: _passwordCtrl,
-                    icon: Icons.lock_outline_rounded,
-                    hint: 'Create a password',
-                    isPassword: true,
-                    suffix: IconButton(
-                      icon: Icon(
-                        _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                        color: AppTheme.slateText,
-                        size: 20,
+                  // Password (not required when already authenticated via Google)
+                  if (AuthScope.of(context).currentUser == null)
+                    _buildField(
+                      label: 'Create Password',
+                      controller: _passwordCtrl,
+                      icon: Icons.lock_outline_rounded,
+                      hint: 'Create a password',
+                      isPassword: true,
+                      suffix: IconButton(
+                        icon: Icon(
+                          _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                          color: AppTheme.slateText,
+                          size: 20,
+                        ),
+                        onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                       ),
-                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                     ),
-                  ),
 
                   // Nationality
                   Column(

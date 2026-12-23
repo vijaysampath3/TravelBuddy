@@ -1,11 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:travelbuddy/main.dart';
+import 'package:travelbuddy/models/traveller_registration_data.dart';
+import 'package:travelbuddy/screens/screen1_login.dart';
 import 'package:travelbuddy/screens/screen5_dashboard.dart';
+import 'package:travelbuddy/screens/traveller_screen2_profile.dart';
 import 'package:travelbuddy/services/auth_service.dart';
 
 class FakeAuthService extends AuthController {
-  FakeAuthService({bool initialized = true}) : _initialized = initialized;
+  FakeAuthService({bool initialized = true, this.newGoogleUser = false})
+      : _initialized = initialized;
+
+  final bool newGoogleUser;
+  bool _pendingSetup = false;
+  int cancelCount = 0;
+
+  @override
+  bool get needsProfileSetup => _user != null && _pendingSetup;
+
+  @override
+  Future<void> completeProfileSetup() async => _pendingSetup = false;
+
+  @override
+  Future<void> cancelProfileSetup() async {
+    cancelCount++;
+    await signOut();
+    _pendingSetup = false;
+  }
 
   bool _initialized;
   AuthUser? _user;
@@ -47,7 +68,9 @@ class FakeAuthService extends AuthController {
       uid: 'google-user-1',
       email: 'priya.sharma@example.com',
       displayName: 'Priya Sharma',
+      isNewUser: newGoogleUser,
     );
+    _pendingSetup = newGoogleUser && role == UserRole.traveller;
     _user = user;
     _role = role;
     notifyListeners();
@@ -153,6 +176,82 @@ void main() {
     expect(auth.lastGoogleRole, UserRole.buddy);
     expect(auth.role, UserRole.buddy);
     expect(find.byType(Screen5BuddyDashboard), findsOneWidget);
+  });
+
+  Future<void> signInAsNewTraveller(WidgetTester tester) async {
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Continue with Google'));
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TravellerProfileScreen), findsOneWidget);
+  }
+
+  void expectBackAtLogin(FakeAuthService auth) {
+    expect(auth.cancelCount, 1);
+    expect(auth.currentUser, isNull);
+    expect(find.byType(TravellerProfileScreen), findsNothing);
+    expect(find.byType(Screen1Login), findsOneWidget);
+    expect(find.text('priya.sharma@example.com'), findsNothing);
+  }
+
+  testWidgets('back button in new Google profile setup returns to login',
+      (WidgetTester tester) async {
+    final auth = FakeAuthService(newGoogleUser: true);
+    await tester.pumpWidget(TravelBuddyApp(authService: auth));
+    await tester.pumpAndSettle();
+    await signInAsNewTraveller(tester);
+
+    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+    await tester.pumpAndSettle();
+    expectBackAtLogin(auth);
+  });
+
+  testWidgets('system back in new Google profile setup returns to login',
+      (WidgetTester tester) async {
+    final auth = FakeAuthService(newGoogleUser: true);
+    await tester.pumpWidget(TravelBuddyApp(authService: auth));
+    await tester.pumpAndSettle();
+    await signInAsNewTraveller(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expectBackAtLogin(auth);
+  });
+
+  testWidgets('restart during setup resumes it and back returns to login',
+      (WidgetTester tester) async {
+    final auth = FakeAuthService(newGoogleUser: true);
+    await auth.signInWithGoogle(role: UserRole.traveller);
+    await tester.pumpWidget(TravelBuddyApp(authService: auth));
+    await tester.pumpAndSettle();
+    expect(find.byType(TravellerProfileScreen), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+    await tester.pumpAndSettle();
+    expectBackAtLogin(auth);
+  });
+
+  testWidgets('back from email registration just pops to login',
+      (WidgetTester tester) async {
+    final auth = FakeAuthService();
+    await tester.pumpWidget(TravelBuddyApp(authService: auth));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(Screen1Login));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            TravellerProfileScreen(data: TravellerRegistrationData()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+    await tester.pumpAndSettle();
+    expect(auth.cancelCount, 0);
+    expect(find.byType(Screen1Login), findsOneWidget);
   });
 
   test('UserRole storage values round-trip', () {

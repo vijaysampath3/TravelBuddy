@@ -279,7 +279,11 @@ class SupabaseService {
     }
 
     await _upsertTable('buddy_preferences', prefsPayload, onConflict: 'user_id');
-    await _saveTravelPlan(uid, planPayload);
+    // Do not store a made-up plan when the user has not chosen anything.
+    if (data.stayDuration.trim().isNotEmpty ||
+        data.travelPurpose.trim().isNotEmpty) {
+      await _saveTravelPlan(uid, planPayload);
+    }
     return ok;
   }
 

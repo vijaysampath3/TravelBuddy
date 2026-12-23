@@ -4,8 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../models/traveller_registration_data.dart';
+import '../models/wishlist_store.dart';
 import '../services/auth_scope.dart';
+import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
+import 'profile_photo_screens.dart';
 import 'screen1_login.dart';
 
 class TravellerProfileScreen extends StatefulWidget {
@@ -29,42 +32,23 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
   bool _notificationsEnabled = true;
   bool _locationSharingEnabled = true;
 
-  final List<Map<String, String>> _coTravellers = [
-    {'name': 'Ananya Rao', 'relation': 'Family', 'age': '26 • Female'},
-    {'name': 'Rohan Verma', 'relation': 'Friend', 'age': '29 • Male'},
-  ];
+  final List<Map<String, String>> _coTravellers = [];
 
   @override
   void initState() {
     super.initState();
-    // Ensure sensible defaults if fields are empty during quick login
-    if (widget.data.fullName.isEmpty) {
-      widget.data.fullName = 'Elena Rostova';
+    // Do not pre-fill dummy data; leave unset fields blank until entered or fetched.
+  }
+
+  /// The current photo: a Google account photo (URL) or a local file.
+  ImageProvider? get _profileImage {
+    final path = widget.data.profileImagePath;
+    if (path.isEmpty) return null;
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      return NetworkImage(path);
     }
-    if (widget.data.email.isEmpty) {
-      widget.data.email = 'elena.rostova@travelbuddy.com';
-    }
-    if (widget.data.phoneNumber.isEmpty) {
-      widget.data.phoneNumber = '98765 43210';
-    }
-    if (widget.data.nationality.isEmpty) {
-      widget.data.nationality = 'Indian';
-    }
-    if (widget.data.gender.isEmpty) {
-      widget.data.gender = 'Female';
-    }
-    if (widget.data.dateOfBirth == null) {
-      widget.data.dateOfBirth = DateTime(1998, 5, 14);
-    }
-    if (widget.data.passportExpiryDate == null) {
-      widget.data.passportExpiryDate = DateTime(2031, 8, 22);
-    }
-    if (widget.data.languagesKnown.isEmpty) {
-      widget.data.languagesKnown = ['English', 'Hindi', 'Telugu'];
-    }
-    if (widget.data.interests.isEmpty) {
-      widget.data.interests = ['Beaches', 'Photography', 'Local Food'];
-    }
+    final file = File(path);
+    return file.existsSync() ? FileImage(file) : null;
   }
 
   double get _completionPercent {
@@ -119,6 +103,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
   // ==================== IMAGE PICKER (GALLERY & SELFIE CAMERA) ====================
 
   void _showImagePickerSheet() {
+    final currentImage = _profileImage;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -187,8 +172,35 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                   ),
                 ],
               ),
-              if (widget.data.profileImagePath.isNotEmpty) ...[
+              if (currentImage != null) ...[
                 const SizedBox(height: 14),
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            ProfilePhotoViewScreen(image: currentImage),
+                      ),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.visibility_outlined,
+                    color: AppTheme.darkNavy,
+                    size: 18,
+                  ),
+                  label: Text(
+                    'View Photo',
+                    style: AppTheme.sans(
+                      color: AppTheme.darkNavy,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+              if (widget.data.profileImagePath.isNotEmpty) ...[
+                const SizedBox(height: 4),
                 TextButton.icon(
                   onPressed: () {
                     Navigator.pop(ctx);
@@ -335,14 +347,33 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
       final XFile? picked = await _picker.pickImage(
         source: source,
         preferredCameraDevice: preferredCamera,
-        maxWidth: 1024,
-        maxHeight: 1024,
-        imageQuality: 85,
+        // Leaves enough detail to zoom in while cropping.
+        maxWidth: 2048,
+        maxHeight: 2048,
+        imageQuality: 90,
       );
       if (picked == null) return;
+      final image = await decodeImageFromList(await picked.readAsBytes());
+      if (!mounted) {
+        image.dispose();
+        return;
+      }
+      final cropped = await Navigator.of(context).push<Uint8List>(
+        MaterialPageRoute(
+          builder: (_) => ProfilePhotoCropScreen(image: image),
+        ),
+      );
+      if (cropped == null) return; // Cancelled: keep the current photo.
+
+      // A new name each time, so Flutter's image cache cannot show an old crop.
+      final file = File(
+        '${File(picked.path).parent.path}/'
+        'profile_${DateTime.now().millisecondsSinceEpoch}.png',
+      );
+      await file.writeAsBytes(cropped, flush: true);
       if (!mounted) return;
       setState(() {
-        widget.data.profileImagePath = picked.path;
+        widget.data.profileImagePath = file.path;
       });
       _showSnack(
         source == ImageSource.camera
@@ -381,7 +412,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
     final nationalityCtrl = TextEditingController(text: widget.data.nationality);
     final cityCtrl = TextEditingController(text: widget.data.homeCity);
     final bioCtrl = TextEditingController(text: widget.data.bio);
-    String gender = widget.data.gender.isNotEmpty ? widget.data.gender : 'Female';
+    String gender = widget.data.gender;
     DateTime? dob = widget.data.dateOfBirth;
 
     showModalBottomSheet(
@@ -459,7 +490,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                           onTap: () async {
                             final picked = await showDatePicker(
                               context: ctx,
-                              initialDate: dob ?? DateTime(1998, 5, 14),
+                              initialDate: dob ?? DateTime(DateTime.now().year - 25),
                               firstDate: DateTime(1930),
                               lastDate: DateTime.now(),
                             );
@@ -572,6 +603,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                                 widget.data.dateOfBirth = dob;
                               });
                               Navigator.pop(ctx);
+                              SupabaseService.instance.saveTravellerData(widget.data);
                               _showSnack('Personal details saved!');
                             },
                             child: Text(
@@ -653,7 +685,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                   onTap: () async {
                     final picked = await showDatePicker(
                       context: ctx,
-                      initialDate: expiry ?? DateTime(2031, 8, 22),
+                      initialDate: expiry ?? DateTime.now(),
                       firstDate: DateTime.now(),
                       lastDate: DateTime(2045),
                     );
@@ -929,6 +961,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                       widget.data.mealPreference = meal;
                     });
                     Navigator.pop(ctx);
+                    SupabaseService.instance.saveTravellerData(widget.data);
                     _showSnack('Travel preferences updated!');
                   },
                   child: Text(
@@ -950,7 +983,6 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
 
   void _openCoTravellersSheet() {
     final nameCtrl = TextEditingController();
-    final relCtrl = TextEditingController(text: 'Friend');
     final ageCtrl = TextEditingController();
 
     showModalBottomSheet(
@@ -1027,13 +1059,14 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                                   color: AppTheme.darkNavy,
                                 ),
                               ),
-                              Text(
-                                '${person['relation']} • ${person['age']}',
-                                style: AppTheme.sans(
-                                  fontSize: 11.5,
-                                  color: AppTheme.slateText,
+                              if (person['age']!.isNotEmpty)
+                                Text(
+                                  person['age']!,
+                                  style: AppTheme.sans(
+                                    fontSize: 11.5,
+                                    color: AppTheme.slateText,
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                         ),
@@ -1088,11 +1121,8 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                       setState(() {
                         _coTravellers.add({
                           'name': nameCtrl.text.trim(),
-                          'relation': relCtrl.text.trim().isEmpty
-                              ? 'Companion'
-                              : relCtrl.text.trim(),
                           'age': ageCtrl.text.trim().isEmpty
-                              ? 'Adult'
+                              ? ''
                               : '${ageCtrl.text.trim()} yrs',
                         });
                       });
@@ -1152,95 +1182,12 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            _buildBookingTile(
-              title: 'Araku Valley Day Tour',
-              date: '24 Dec 2026 • 2 Travellers',
-              status: 'Upcoming',
-              statusColor: const Color(0xFF15803D),
-              icon: Icons.terrain_rounded,
-            ),
-            _buildBookingTile(
-              title: 'Rushikonda Water Sports Pass',
-              date: '26 Dec 2026 • Confirmed',
-              status: 'Booked',
-              statusColor: AppTheme.primaryOrange,
-              icon: Icons.surfing_rounded,
-            ),
-            _buildBookingTile(
-              title: 'The Park Beachfront Stay',
-              date: 'Completed • Nov 2026',
-              status: 'Completed',
-              statusColor: AppTheme.slateText,
-              icon: Icons.hotel_rounded,
+            Text(
+              'No trips yet. Your bookings will appear here.',
+              style: AppTheme.sans(fontSize: 12.5, color: AppTheme.slateText),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildBookingTile({
-    required String title,
-    required String date,
-    required String status,
-    required Color statusColor,
-    required IconData icon,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.inputBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.softBorder),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppTheme.iconBoxBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: AppTheme.primaryOrange, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppTheme.sans(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.darkNavy,
-                  ),
-                ),
-                Text(
-                  date,
-                  style: AppTheme.sans(fontSize: 11.5, color: AppTheme.slateText),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            decoration: BoxDecoration(
-              color: statusColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              status,
-              style: AppTheme.sans(
-                fontSize: 10.5,
-                fontWeight: FontWeight.bold,
-                color: statusColor,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -1250,9 +1197,8 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
-    final hasImage = widget.data.profileImagePath.isNotEmpty &&
-        File(widget.data.profileImagePath).existsSync();
     final percent = _completionPercent;
+    final hasPassport = widget.data.passportNumber.trim().isNotEmpty;
     final percentInt = (percent * 100).round();
 
     return ColoredBox(
@@ -1264,7 +1210,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. SCENIC HEADER + AVATAR + BADGES
-            _buildHeader(hasImage),
+            _buildHeader(_profileImage),
 
             const SizedBox(height: 14),
 
@@ -1348,7 +1294,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                 children: [
                   Expanded(
                     child: _buildStatCard(
-                      value: '4',
+                      value: '0',
                       label: 'My Trips',
                       icon: Icons.luggage_rounded,
                       onTap: _openBookingsSheet,
@@ -1356,11 +1302,18 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _buildStatCard(
-                      value: '7',
-                      label: 'Wishlist',
-                      icon: Icons.favorite_rounded,
-                      onTap: () => _showSnack('7 saved destinations in Wishlist'),
+                    child: ValueListenableBuilder(
+                      valueListenable: WishlistStore.instance.itemsNotifier,
+                      builder: (context, items, _) => _buildStatCard(
+                        value: '${items.length}',
+                        label: 'Wishlist',
+                        icon: Icons.favorite_rounded,
+                        onTap: () => _showSnack(
+                          items.isEmpty
+                              ? 'Your wishlist is empty'
+                              : '${items.length} saved in Wishlist',
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1370,7 +1323,9 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                       label: 'TB Points',
                       icon: Icons.stars_rounded,
                       onTap: () => _showSnack(
-                        '${widget.data.membershipTier} • Redeem points on tours & cabs!',
+                        widget.data.rewardPoints > 0
+                            ? 'Redeem points on tours & cabs!'
+                            : 'No TB Points yet',
                       ),
                     ),
                   ),
@@ -1408,7 +1363,9 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                     _buildInfoRow(
                       Icons.phone_outlined,
                       'Mobile',
-                      '${widget.data.countryCode} ${widget.data.phoneNumber}',
+                      widget.data.phoneNumber.trim().isEmpty
+                          ? ''
+                          : '${widget.data.countryCode} ${widget.data.phoneNumber}',
                     ),
                     _divider(),
                     _buildInfoRow(
@@ -1420,15 +1377,15 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                     _buildInfoRow(
                       Icons.wc_rounded,
                       'Gender & Nationality',
-                      '${widget.data.gender} • ${widget.data.nationality}',
+                      [widget.data.gender, widget.data.nationality]
+                          .where((v) => v.trim().isNotEmpty)
+                          .join(' • '),
                     ),
                     _divider(),
                     _buildInfoRow(
                       Icons.location_city_rounded,
                       'Home City',
-                      widget.data.homeCity.isNotEmpty
-                          ? widget.data.homeCity
-                          : 'Not set',
+                      widget.data.homeCity,
                     ),
                     if (widget.data.bio.isNotEmpty) ...[
                       _divider(),
@@ -1479,7 +1436,9 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                widget.data.passportNumber,
+                                hasPassport
+                                    ? widget.data.passportNumber
+                                    : 'No passport added',
                                 style: AppTheme.sans(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.bold,
@@ -1487,7 +1446,13 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                                 ),
                               ),
                               Text(
-                                '${widget.data.issuingCountry} • Exp: ${_formatDate(widget.data.passportExpiryDate)}',
+                                hasPassport
+                                    ? [
+                                        if (widget.data.issuingCountry.isNotEmpty)
+                                          widget.data.issuingCountry,
+                                        'Exp: ${_formatDate(widget.data.passportExpiryDate)}',
+                                      ].join(' • ')
+                                    : 'Tap Update to add your details',
                                 style: AppTheme.sans(
                                   fontSize: 11.5,
                                   color: AppTheme.slateText,
@@ -1506,9 +1471,11 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            widget.data.isPassportVerified
-                                ? 'Verified'
-                                : 'Pending',
+                            !hasPassport
+                                ? 'Not added'
+                                : widget.data.isPassportVerified
+                                    ? 'Verified'
+                                    : 'Pending',
                             style: AppTheme.sans(
                               fontSize: 10.5,
                               fontWeight: FontWeight.bold,
@@ -1688,7 +1655,9 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                     _buildMenuTile(
                       icon: Icons.group_add_outlined,
                       title: 'Saved Co-Travellers',
-                      subtitle: '${_coTravellers.length} travellers saved',
+                      subtitle: _coTravellers.isEmpty
+                          ? 'No travellers saved'
+                          : '${_coTravellers.length} saved',
                       onTap: _openCoTravellersSheet,
                     ),
                     _menuDivider(),
@@ -1819,7 +1788,19 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
 
   // ==================== HEADER ====================
 
-  Widget _buildHeader(bool hasImage) {
+  Widget _buildHeader(ImageProvider? profileImage) {
+    final initial = Center(
+      child: Text(
+        widget.data.fullName.isNotEmpty
+            ? widget.data.fullName[0].toUpperCase()
+            : 'T',
+        style: AppTheme.serif(
+          fontSize: 38,
+          fontWeight: FontWeight.bold,
+          color: AppTheme.primaryOrange,
+        ),
+      ),
+    );
     final topPad = MediaQuery.of(context).padding.top;
     return Stack(
       children: [
@@ -1918,25 +1899,16 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                         ],
                       ),
                       child: ClipOval(
-                        child: hasImage
-                            ? Image.file(
-                                File(widget.data.profileImagePath),
+                        child: profileImage != null
+                            ? Image(
+                                image: profileImage,
                                 fit: BoxFit.cover,
                                 width: 98,
                                 height: 98,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    initial,
                               )
-                            : Center(
-                                child: Text(
-                                  widget.data.fullName.isNotEmpty
-                                      ? widget.data.fullName[0].toUpperCase()
-                                      : 'T',
-                                  style: AppTheme.serif(
-                                    fontSize: 38,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppTheme.primaryOrange,
-                                  ),
-                                ),
-                              ),
+                            : initial,
                       ),
                     ),
                     Positioned(
@@ -2023,7 +1995,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                       ],
                     ),
                   ),
-                  Container(
+                  if (widget.data.membershipTier.isNotEmpty) Container(
                     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFF5EB),
@@ -2193,7 +2165,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
           ),
           Expanded(
             child: Text(
-              value,
+              value.trim().isEmpty ? 'Not set' : value,
               textAlign: TextAlign.end,
               style: AppTheme.sans(
                 fontSize: 12.5,
@@ -2231,7 +2203,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                   ),
                 ),
                 Text(
-                  value,
+                  value.trim().isEmpty ? 'Not set' : value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTheme.sans(

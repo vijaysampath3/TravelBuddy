@@ -1,0 +1,95 @@
+import 'package:maplibre_gl/maplibre_gl.dart';
+
+class VizagHotel {
+  final String id;
+  final String name;
+
+  /// Street, or empty when OpenStreetMap does not have it.
+  final String street;
+  final LatLng position;
+
+  const VizagHotel(this.id, this.name, this.street, this.position);
+}
+
+/// Hotels in and around Visakhapatnam, nearest to the city centre first.
+///
+/// Names and locations are from OpenStreetMap (December 2026),
+/// © OpenStreetMap contributors, available under the ODbL.
+const List<VizagHotel> vizagHotels = [
+  VizagHotel('n13179727729', 'Hotel Lata Grand', '', LatLng(17.72444, 83.31349)),
+  VizagHotel('n8318460386', 'Four Points by Sheraton', 'Uplands, Waltair Main Road', LatLng(17.72089, 83.3124)),
+  VizagHotel('n8319434582', 'Hotel Meghalaya', 'Ramnagar, Asilmetta Junction', LatLng(17.72337, 83.30971)),
+  VizagHotel('n8318894344', 'Hotel Royal Fort', 'Asilmetta Junction', LatLng(17.72313, 83.30937)),
+  VizagHotel('w1423850508', 'Hotel Athidi Inn', '', LatLng(17.73194, 83.31736)),
+  VizagHotel('w1423850509', 'Hotel Sudha Inn', '', LatLng(17.73194, 83.31725)),
+  VizagHotel('n14508982401', 'Elegant Hotel', '', LatLng(17.7177, 83.30903)),
+  VizagHotel('w389325705', 'Gupta Residency', '', LatLng(17.71718, 83.3093)),
+  VizagHotel('w396824115', 'Daspalla Executive Court', '', LatLng(17.71748, 83.30872)),
+  VizagHotel('n7065039085', 'Budhil Hotel', '', LatLng(17.7258, 83.30685)),
+  VizagHotel('w874659917', 'Hotel Grand Bay', '', LatLng(17.7119, 83.3154)),
+  VizagHotel('n8318371134', 'Hotel Rockdale', 'Waltair Main Road', LatLng(17.71636, 83.30835)),
+  VizagHotel('n13162997837', 'Hotel Ambica Grand', '', LatLng(17.73478, 83.31554)),
+  VizagHotel('n13703071988', 'OYO Flagship Hotel Gayatri', '', LatLng(17.71516, 83.30856)),
+  VizagHotel('n13162997833', 'Keerthi Residency', '', LatLng(17.73536, 83.32072)),
+  VizagHotel('n12531568517', 'Hotel Sowbhagya', '', LatLng(17.71896, 83.3061)),
+  VizagHotel('w495594803', 'Lodge Viswa Bhavan', '', LatLng(17.71553, 83.30798)),
+  VizagHotel('w1357997852', 'Novotel Varun Beach', 'Beach Road', LatLng(17.71062, 83.31592)),
+  VizagHotel('n8319509627', 'Ambica Sea Green', 'Beach Road', LatLng(17.7187, 83.33122)),
+  VizagHotel('n8318854765', 'Hotel GreenPark', 'Waltair Main Road', LatLng(17.71538, 83.30626)),
+  VizagHotel('w389829355', 'Sanpra Bay View Hotel', '', LatLng(17.71967, 83.33321)),
+  VizagHotel('w1424978960', 'Quality Inn Bez Krishna', '3rd Lane Dwaraka Nagar', LatLng(17.72795, 83.30344)),
+  VizagHotel('w1424978961', 'Hotel Diamond Pearl', 'Sankara Matam Road', LatLng(17.72849, 83.30349)),
+  VizagHotel('n13085046820', 'Hotel Golden Tulip', '', LatLng(17.71978, 83.3027)),
+  VizagHotel('n13388162296', 'Sri Srinivasa Guest House', '', LatLng(17.71623, 83.30398)),
+  VizagHotel('w389828296', 'Fortune Inn Sree Kanya', '', LatLng(17.72669, 83.30225)),
+  VizagHotel('n13085046846', 'North Way Hotel', '', LatLng(17.71828, 83.30244)),
+  VizagHotel('n13313009609', 'Lakshmi Residency', '', LatLng(17.72655, 83.30167)),
+  VizagHotel('n13312902006', 'Hotel Simhadri Lodge', '', LatLng(17.72592, 83.30141)),
+  VizagHotel('n13312857697', 'Hotel Geetha Inn', '', LatLng(17.72618, 83.30141)),
+  VizagHotel('n13705932180', 'The Royal Comforts', '', LatLng(17.73763, 83.32788)),
+  VizagHotel('w1452266073', 'Palm Beach Hotel', 'Beach Road', LatLng(17.72063, 83.33623)),
+  VizagHotel('w1337015269', 'The Park Hotel', '', LatLng(17.72134, 83.3368)),
+  VizagHotel('w430692462', 'Hotel KGB Legend Grand', '', LatLng(17.7154, 83.30098)),
+  VizagHotel('n13429892342', 'Hotel Sai Central', '', LatLng(17.71521, 83.30069)),
+  VizagHotel('n13316889160', 'RR Inn Lodge', '', LatLng(17.72641, 83.29902)),
+  VizagHotel('n13429886341', 'Hotel New Prince', '', LatLng(17.71524, 83.29979)),
+  VizagHotel('n13429886345', 'Hotel Rajdhani', '', LatLng(17.71532, 83.29956)),
+  VizagHotel('n13429886347', 'Sree Surya Residency', '', LatLng(17.71565, 83.29931)),
+  VizagHotel('n12953215230', 'My Room Luxury Stay', '', LatLng(17.74112, 83.32719)),
+  VizagHotel('n13429886360', 'Hotel Orange', '', LatLng(17.71432, 83.29983)),
+  VizagHotel('n13429886348', 'Jai Krishna Residency', '', LatLng(17.71521, 83.29923)),
+  VizagHotel('n13429886359', 'Hotel Rajdhani Grand', '', LatLng(17.71401, 83.29974)),
+  VizagHotel('n13429886349', 'Ashoka Residency', '', LatLng(17.71506, 83.29918)),
+  VizagHotel('w1126525694', 'Hotel Ocean Vista Bay', '', LatLng(17.72765, 83.33919)),
+  VizagHotel('n11688050172', 'OYO Sindhura Guest House', '', LatLng(17.73919, 83.3049)),
+  VizagHotel('n4691977419', 'Hotel Blue Moon', 'Chitralaya Road', LatLng(17.71305, 83.29945)),
+  VizagHotel('n13484148501', 'Hotel Sinka Grand', 'Jaganadhapuram', LatLng(17.72785, 83.2969)),
+  VizagHotel('w430692544', 'Hotel Daspalla', '', LatLng(17.7107, 83.30045)),
+  VizagHotel('n12894983191', 'Hotel Taj Mahal', '', LatLng(17.71251, 83.29816)),
+  VizagHotel('w389325781', 'Dolphin Hotel', '', LatLng(17.71305, 83.29753)),
+  VizagHotel('w1340222989', 'Sarada Residency', '', LatLng(17.71986, 83.2952)),
+  VizagHotel('n12894983186', 'Vani Lodge', '', LatLng(17.71231, 83.29735)),
+  VizagHotel('n12894983187', 'Hotel Wonderful Inn', '', LatLng(17.71261, 83.29707)),
+  VizagHotel('n13084988884', 'KNR Residency', '', LatLng(17.71961, 83.29388)),
+  VizagHotel('w477827253', '55 Lawsons Bay', '', LatLng(17.73458, 83.34071)),
+  VizagHotel('n11664738369', 'Hotel Harita', '', LatLng(17.71914, 83.293)),
+  VizagHotel('n13096777774', 'Hotel Akshara', '', LatLng(17.72802, 83.29312)),
+  VizagHotel('n13084988863', 'Sai Jutika Grand Lodge', '', LatLng(17.71614, 83.2935)),
+  VizagHotel('n13084988864', 'Sree Kanya Lodge', '', LatLng(17.71608, 83.29349)),
+  VizagHotel('n13084988857', 'Hotel Morya', '', LatLng(17.71788, 83.29298)),
+  VizagHotel('w396126092', 'The Beach Royale', '', LatLng(17.73704, 83.34143)),
+  VizagHotel('w1348165106', 'Hotel Simhagiri', '', LatLng(17.72807, 83.29167)),
+  VizagHotel('n12992712278', 'Hotel Square Inn', '', LatLng(17.74674, 83.33167)),
+  VizagHotel('w389138742', 'Haritha Hotel Yatri Nivas', '', LatLng(17.74141, 83.34321)),
+  VizagHotel('n13410448979', 'Hotel Ocean Spice', '', LatLng(17.74328, 83.3443)),
+  VizagHotel('w1126724813', 'Radisson Blu Resort Visakhapatnam', '', LatLng(17.77101, 83.37269)),
+  VizagHotel('w1161967565', 'Fairfield by Marriott', '', LatLng(17.74796, 83.24592)),
+  VizagHotel('n11610201184', 'Sri Lakshmi Lodge', '', LatLng(17.74316, 83.23513)),
+  VizagHotel('w1161965902', 'A1 Grand', '', LatLng(17.7875, 83.38453)),
+  VizagHotel('n12837274562', 'Signature Hotels', '', LatLng(17.71626, 83.20355)),
+  VizagHotel('n12959403118', 'Sri SNK Grand', '', LatLng(17.80832, 83.20864)),
+  VizagHotel('n10892732501', 'OYO V3 Comforts', 'Pendurthi', LatLng(17.80786, 83.2081)),
+  VizagHotel('n11830210676', 'Royal Stay Inn', '', LatLng(17.81698, 83.20684)),
+  VizagHotel('n4150869071', 'Hotel Beach Paradise', 'Uppada', LatLng(17.84696, 83.40954)),
+  VizagHotel('w1252870141', 'Novotel Bheemili', '', LatLng(17.88959, 83.45498)),
+];

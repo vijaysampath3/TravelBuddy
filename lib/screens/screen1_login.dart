@@ -3,6 +3,7 @@ import '../models/buddy_registration_data.dart';
 import '../models/traveller_registration_data.dart';
 import '../services/auth_scope.dart';
 import '../services/auth_service.dart';
+import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_button.dart';
 import 'screen0_onboarding.dart';
@@ -139,12 +140,21 @@ class _Screen1LoginState extends State<Screen1Login> {
       return;
     }
 
+    // Populate Traveller profile with real data from the Google account.
+    // Google Sign-In does not provide a phone number, so phoneNumber is left
+    // empty — the user can add it later from their profile.
+    final googlePhotoUrl = user.photoUrl;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
         builder: (context) => TravellerHomeScreen(
           data: TravellerRegistrationData(
             fullName: user.displayName?.trim() ?? '',
             email: user.email?.trim() ?? _emailController.text.trim(),
+            phoneNumber: '',
+            countryCode: '+91',
+            profileImagePath: googlePhotoUrl?.isNotEmpty == true
+                ? googlePhotoUrl!
+                : '',
           ),
         ),
       ),
@@ -183,6 +193,34 @@ class _Screen1LoginState extends State<Screen1Login> {
         rememberMe: _rememberMe,
       );
       if (!mounted) return;
+
+      // Sync Supabase Auth session & retrieve saved profile/preferences/plans.
+      if (role == UserRole.traveller && SupabaseService.instance.isConfigured) {
+        final hasSupabase = await SupabaseService.instance.ensureAuthSession(
+          email: email,
+          password: password,
+          fullName: user.displayName,
+        );
+        if (hasSupabase) {
+          final loadedData = TravellerRegistrationData(
+            fullName: user.displayName?.trim() ?? '',
+            email: user.email?.trim() ?? email,
+          );
+          await SupabaseService.instance.loadTravellerDataInto(
+            loadedData,
+            emailHint: email,
+          );
+          if (!mounted) return;
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (_) => TravellerHomeScreen(data: loadedData),
+            ),
+            (route) => false,
+          );
+          return;
+        }
+      }
+
       _navigateToHome(role, user);
     } on AuthException catch (error) {
       if (!error.isCancellation) _showAuthError(error.message);
@@ -318,11 +356,27 @@ class _Screen1LoginState extends State<Screen1Login> {
         rememberMe: _rememberMe,
       );
       if (!mounted) return;
+      if (role == UserRole.traveller && user.isNewUser) {
+        final newUserData = TravellerRegistrationData(
+          fullName: user.displayName?.trim() ?? '',
+          email: user.email?.trim() ?? '',
+          profileImagePath: user.photoUrl?.trim() ?? '',
+        );
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (_) => TravellerProfileScreen(data: newUserData),
+          ),
+          (route) => false,
+        );
+        return;
+      }
       _navigateToHome(role, user);
     } on AuthException catch (error) {
-      if (!error.isCancellation) _showAuthError(error.message);
-    } catch (_) {
-      _showAuthError('Google sign-in failed. Please try again.');
+      if (!error.isCancellation) {
+        _showAuthError('${error.code}: ${error.message}');
+      }
+    } catch (error) {
+      _showAuthError('Google sign-in failed: $error');
     } finally {
       if (mounted) {
         setState(() {
