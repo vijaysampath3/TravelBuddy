@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import '../models/trip_cart_item.dart';
 import '../models/vizag_hotels.dart';
+import '../models/vizag_reels.dart';
 import '../models/wishlist_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/reel_details_sheet.dart';
 import 'traveller_place_options_screen.dart';
 
 class _MapPlace {
@@ -34,6 +36,21 @@ class _MapPlace {
     required this.childPrice,
   });
 
+  /// A place we have a reel for but sell no tickets to, so it has no rating or
+  /// price. [name] must match the reel's title.
+  const _MapPlace.guide({
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.subtitle,
+    required this.imagePath,
+    required this.position,
+    required this.distance,
+  })  : rating = '',
+        duration = '',
+        adultPrice = 0,
+        childPrice = 0;
+
   /// Hotels have no photo, rating or price data, so those are left empty.
   _MapPlace.hotel(VizagHotel hotel, {required this.distance})
       : id = hotel.id,
@@ -51,6 +68,7 @@ class _MapPlace {
   static const String hotelCategory = 'Hotels';
 
   bool get isHotel => category == hotelCategory;
+  bool get isGuide => !isHotel && adultPrice == 0;
 }
 
 class TravellerExploreMapScreen extends StatefulWidget {
@@ -155,7 +173,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
       category: 'Beaches',
       subtitle: 'Golden Sands • Hidden Cove',
       imagePath: 'assets/images/booking_yarada.png',
-      position: LatLng(17.6552, 83.2683),
+      position: LatLng(17.6527, 83.2633),
       rating: '4.8 (2.1K)',
       distance: '15 km',
       duration: '3 hours',
@@ -187,6 +205,24 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
       duration: '2.5 hours',
       adultPrice: 349,
       childPrice: 199,
+    ),
+    _MapPlace.guide(
+      id: 'lumbini_park',
+      name: 'Lumbini Park',
+      category: 'Nature',
+      subtitle: 'Buddha Statue • Seaside Gardens',
+      imagePath: 'assets/images/reel_lumbini_park.jpg',
+      position: LatLng(17.7412, 83.3442),
+      distance: '3.4 km',
+    ),
+    _MapPlace.guide(
+      id: 'thotlakonda',
+      name: 'Thotlakonda Beach',
+      category: 'Beaches',
+      subtitle: 'Hilltop Views • Natural Arch',
+      imagePath: 'assets/images/reel_thotlakonda.jpg',
+      position: LatLng(17.8261, 83.4160),
+      distance: '15 km',
     ),
     _MapPlace(
       id: 'araku',
@@ -401,7 +437,47 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     }
   }
 
+  void _showSnack(String message) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: AppTheme.sans(color: Colors.white)),
+        backgroundColor: AppTheme.darkNavy,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        // Sits above the place cards, so they can still be tapped.
+        margin: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          bottom: MediaQuery.of(context).padding.bottom + 170,
+        ),
+        duration: const Duration(milliseconds: 1700),
+      ),
+    );
+  }
+
+  Future<void> _openGuide(_MapPlace place) async {
+    final reel = vizagReels.where((r) => r.title == place.name).firstOrNull;
+    if (reel == null) return;
+    await showReelDetailsSheet(
+      context,
+      destination: reel,
+      onToggleTrip: () {
+        reel.addedToTrip = !reel.addedToTrip;
+        _showSnack(
+          reel.addedToTrip
+              ? 'Added ${reel.title} to your Vizag Trip'
+              : 'Removed from Trip',
+        );
+      },
+    );
+  }
+
   Future<void> _openPlaceOptions(_MapPlace place) async {
+    if (place.isGuide) {
+      await _openGuide(place);
+      return;
+    }
     if (place.isHotel) {
       // The options screen sells timed activity tickets, not rooms.
       await _focusOnPlace(place);
@@ -811,7 +887,14 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                         return GestureDetector(
                           onTap: () {
                             final added = WishlistStore.instance.toggle(
-                              WishlistDestination(
+                              place.isGuide
+                                  ? WishlistDestination(
+                                      title: place.name,
+                                      subtitle:
+                                          '${place.category} • Visakhapatnam',
+                                      imagePath: place.imagePath,
+                                    )
+                                  : WishlistDestination(
                                 title: place.name,
                                 subtitle: '${place.category} • Visakhapatnam',
                                 imagePath: place.imagePath,
@@ -889,7 +972,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      if (!place.isHotel) ...[
+                      if (place.rating.isNotEmpty) ...[
                         const Icon(Icons.star_rounded,
                             size: 14, color: Color(0xFFF59E0B)),
                         const SizedBox(width: 2),
@@ -924,7 +1007,11 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        place.isHotel ? 'Hotel' : 'From ₹${place.adultPrice}',
+                        place.isHotel
+                            ? 'Hotel'
+                            : place.isGuide
+                                ? 'Travel guide'
+                                : 'From ₹${place.adultPrice}',
                         style: AppTheme.sans(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,

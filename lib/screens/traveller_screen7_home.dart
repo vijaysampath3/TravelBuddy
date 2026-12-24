@@ -97,7 +97,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
   @override
   void initState() {
     super.initState();
-    _searchCtrl = TextEditingController(text: 'Visakhapatnam');
+    _searchCtrl = TextEditingController(text: '');
     _bannerController = PageController();
     _hydrateFromSupabase();
   }

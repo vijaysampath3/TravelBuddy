@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre_gl_platform_interface/maplibre_gl_platform_interface.dart';
 import 'package:travelbuddy/models/traveller_registration_data.dart';
 import 'package:travelbuddy/models/vizag_hotels.dart';
+import 'package:travelbuddy/models/vizag_reels.dart';
 import 'package:travelbuddy/screens/traveller_explore_map_screen.dart';
 import 'package:travelbuddy/screens/traveller_screen7_home.dart';
 
@@ -141,5 +142,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(map.count(blue), vizagHotels.length - 1);
     expect(find.text(vizagHotels.first.name), findsOneWidget);
+  });
+
+  testWidgets('every reel is on the map', (tester) async {
+    await openFromHome(tester, 'Explore');
+    for (final reel in vizagReels) {
+      await tester.enterText(find.byType(TextField), reel.title);
+      await tester.pumpAndSettle();
+      expect(find.text(reel.title), findsWidgets);
+      expect(map.count(selected), 1, reason: reel.title);
+    }
+  });
+
+  testWidgets('places without tickets open the reel details', (tester) async {
+    await openFromHome(tester, 'Explore');
+    for (final name in ['Lumbini Park', 'Thotlakonda Beach']) {
+      await tester.enterText(find.byType(TextField), name.toLowerCase());
+      await tester.pumpAndSettle();
+      expect(find.text('Travel guide'), findsOneWidget);
+      expect(find.textContaining('₹'), findsNothing);
+      expect(find.byIcon(Icons.star_rounded), findsNothing);
+
+      await tester.tap(find.text('View →'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await tester.tap(find.text('Add to trip'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.textContaining('Added $name'), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
   });
 }
