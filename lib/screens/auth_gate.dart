@@ -80,17 +80,14 @@ class _AuthLoadingScreen extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: 'Travel ',
-                      style: AppTheme.serif(
-                        fontSize: 28,
+                      style: AppTheme.destinationTitle(
+                        fontSize: 25,
                         color: AppTheme.primaryOrange,
                       ),
                     ),
                     TextSpan(
                       text: 'Buddy',
-                      style: AppTheme.serif(
-                        fontSize: 28,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.destinationTitle(fontSize: 25, color: AppTheme.darkNavy),
                     ),
                   ],
                 ),

@@ -7,6 +7,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../firebase/firebase_config.dart';
+import 'role_sync_service.dart';
 import 'supabase_service.dart';
 
 /// The two portals that a Firebase account can enter.
@@ -235,6 +236,9 @@ class AuthService extends AuthController {
           await _clearStoredRole();
         } else {
           _applyUser(existingUser, restoredRole);
+          unawaited(
+            RoleSyncService.report(existingUser, restoredRole.storageValue),
+          );
         }
       }
     } on FirebaseException catch (error) {
@@ -300,6 +304,7 @@ class AuthService extends AuthController {
     UserRole role,
     bool rememberMe,
   ) async {
+    unawaited(RoleSyncService.report(user, role.storageValue));
     _rememberMe = rememberMe;
     final preferences = _preferences;
     if (preferences == null) return;

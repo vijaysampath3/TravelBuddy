@@ -119,11 +119,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                       'Select Destination',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTheme.serif(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                     ),
                   ),
                   GestureDetector(
@@ -195,11 +191,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                                   city,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AppTheme.sans(
-                                    fontSize: 14,
-                                    fontWeight: isSelected
-                                        ? FontWeight.bold
-                                        : FontWeight.w500,
+                                  style: AppTheme.body(
                                     color: isSelected
                                         ? AppTheme.primaryOrange
                                         : AppTheme.darkNavy,
@@ -281,11 +273,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                     children: [
                       Text(
                         'Select Dates',
-                        style: AppTheme.serif(
-                          fontSize: 21,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.darkNavy,
-                        ),
+                        style: AppTheme.sectionHeading(fontSize: 21, color: AppTheme.darkNavy),
                       ),
                       GestureDetector(
                         onTap: () => Navigator.pop(ctx),
@@ -421,11 +409,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                       child: Center(
                         child: Text(
                           'Apply Dates (${_formatRange(tempStart, tempEnd)})',
-                          style: AppTheme.sans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
+                          style: AppTheme.button(fontSize: 14, color: Colors.white),
                         ),
                       ),
                     ),
@@ -452,7 +436,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
         children: [
           Text(
             label,
-            style: AppTheme.sans(fontSize: 10.5, color: AppTheme.slateText),
+            style: AppTheme.label(fontSize: 10.5, color: AppTheme.slateText),
           ),
           const SizedBox(height: 4),
           Row(
@@ -465,11 +449,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                   value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTheme.sans(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.darkNavy,
-                  ),
+                  style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
                 ),
               ),
             ],
@@ -495,11 +475,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
               fit: BoxFit.scaleDown,
               child: Text(
                 label,
-                style: AppTheme.sans(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.primaryRed,
-                ),
+                style: AppTheme.button(fontSize: 12, color: AppTheme.primaryRed),
               ),
             ),
           ),
@@ -530,11 +506,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
           children: [
             Text(
               '${_monthLong(month.month)} ${month.year}',
-              style: AppTheme.serif(
-                fontSize: 16.5,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.darkNavy,
-              ),
+              style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
             ),
             if (showArrows)
               Row(
@@ -563,11 +535,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                   child: Center(
                     child: Text(
                       d,
-                      style: AppTheme.sans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.slateText,
-                      ),
+                      style: AppTheme.label(color: AppTheme.slateText),
                     ),
                   ),
                 ),
@@ -617,11 +585,8 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                     alignment: Alignment.center,
                     child: Text(
                       '$dayNum',
-                      style: AppTheme.sans(
+                      style: AppTheme.body(
                         fontSize: 12.5,
-                        fontWeight: (isStart || isEnd || inRange)
-                            ? FontWeight.bold
-                            : FontWeight.w500,
                         color: (isStart || isEnd)
                             ? Colors.white
                             : AppTheme.darkNavy,
@@ -675,11 +640,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                   children: [
                     Text(
                       'Select Category',
-                      style: AppTheme.serif(
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.sectionHeading(fontSize: 21, color: AppTheme.darkNavy),
                     ),
                     GestureDetector(
                       onTap: () => Navigator.pop(ctx),
@@ -749,9 +710,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                                     cat.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTheme.serif(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.bold,
+                                    style: AppTheme.destinationName(
                                       color: selected
                                           ? AppTheme.primaryRed
                                           : AppTheme.darkNavy,
@@ -814,11 +773,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                     child: Center(
                       child: Text(
                         'Apply Category',
-                        style: AppTheme.sans(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                        style: AppTheme.button(fontSize: 14, color: Colors.white),
                       ),
                     ),
                   ),
@@ -912,17 +867,15 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                           children: [
                             TextSpan(
                               text: 'Plan Your ',
-                              style: AppTheme.serif(
-                                fontSize: 30,
-                                fontWeight: FontWeight.bold,
+                              style: AppTheme.destinationTitle(
+                                fontSize: 25,
                                 color: AppTheme.darkNavy,
                               ),
                             ),
                             TextSpan(
                               text: 'Trip',
-                              style: AppTheme.serif(
-                                fontSize: 30,
-                                fontWeight: FontWeight.bold,
+                              style: AppTheme.destinationTitle(
+                                fontSize: 25,
                                 color: AppTheme.primaryOrange,
                               ),
                             ),
@@ -932,11 +885,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Explore tours, beaches, temples and more',
-                        style: AppTheme.sans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFF4B433B),
-                        ),
+                        style: AppTheme.body(color: const Color(0xFF4B433B)),
                       ),
                     ],
                   ),
@@ -963,11 +912,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                     children: [
                       Text(
                         'What are you looking for?',
-                        style: AppTheme.serif(
-                          fontSize: 21,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.darkNavy,
-                        ),
+                        style: AppTheme.sectionHeading(fontSize: 21, color: AppTheme.darkNavy),
                       ),
                       const SizedBox(height: 16),
 
@@ -1039,11 +984,7 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
               children: [
                 Text(
                   'Explore',
-                  style: AppTheme.sans(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
+                  style: AppTheme.button(fontSize: 14, color: Colors.white),
                 ),
                 const SizedBox(width: 8),
                 const Icon(
@@ -1100,21 +1041,14 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                 children: [
                   Text(
                     label,
-                    style: AppTheme.sans(
-                      fontSize: 11.5,
-                      color: AppTheme.slateText,
-                    ),
+                    style: AppTheme.label(color: AppTheme.slateText),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTheme.sans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.darkNavy,
-                    ),
+                    style: AppTheme.cardTitle(color: AppTheme.darkNavy),
                   ),
                 ],
               ),

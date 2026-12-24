@@ -117,7 +117,7 @@ class _TravellerPlaceOptionsScreenState
         SnackBar(
           content: Text(
             'Maximum $_maxGuests guests allowed per booking.',
-            style: AppTheme.sans(color: Colors.white, fontSize: 12.5),
+            style: AppTheme.body(color: Colors.white, fontSize: 12.5),
           ),
           backgroundColor: AppTheme.darkNavy,
           behavior: SnackBarBehavior.floating,
@@ -149,7 +149,7 @@ class _TravellerPlaceOptionsScreenState
         SnackBar(
           content: Text(
             'Please select at least 1 Adult or Child to add to cart.',
-            style: AppTheme.sans(color: Colors.white, fontSize: 12.5),
+            style: AppTheme.body(color: Colors.white, fontSize: 12.5),
           ),
           backgroundColor: AppTheme.primaryRed,
           behavior: SnackBarBehavior.floating,
@@ -217,11 +217,7 @@ class _TravellerPlaceOptionsScreenState
                   ),
                   Text(
                     _activeTab == 0 ? 'Place Details' : 'Select Options',
-                    style: AppTheme.serif(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.darkNavy,
-                    ),
+                    style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                   ),
                   ValueListenableBuilder<List<WishlistDestination>>(
                     valueListenable: WishlistStore.instance.itemsNotifier,
@@ -248,7 +244,7 @@ class _TravellerPlaceOptionsScreenState
                                 added
                                     ? 'Saved ${widget.title} to Wishlist!'
                                     : 'Removed ${widget.title} from Wishlist',
-                                style: AppTheme.sans(color: Colors.white),
+                                style: AppTheme.body(color: Colors.white),
                               ),
                               backgroundColor: AppTheme.darkNavy,
                               duration: const Duration(milliseconds: 1400),
@@ -355,17 +351,12 @@ class _TravellerPlaceOptionsScreenState
               children: [
                 Text(
                   'Total',
-                  style: AppTheme.sans(
-                    fontSize: 11.5,
-                    color: AppTheme.slateText,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTheme.label(color: AppTheme.slateText),
                 ),
                 Text(
                   '₹$_totalPrice',
-                  style: AppTheme.sans(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                  style: AppTheme.price(
+                    fontSize: 19,
                     color: AppTheme.primaryOrange,
                     height: 1.1,
                   ),
@@ -400,11 +391,7 @@ class _TravellerPlaceOptionsScreenState
                     const SizedBox(width: 8),
                     Text(
                       'Add to Cart',
-                      style: AppTheme.sans(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+                      style: AppTheme.button(fontSize: 14, color: Colors.white),
                     ),
                   ],
                 ),
@@ -428,9 +415,8 @@ class _TravellerPlaceOptionsScreenState
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
                 label,
-                style: AppTheme.sans(
+                style: AppTheme.button(
                   fontSize: 14,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   color: isSelected
                       ? AppTheme.primaryOrange
                       : AppTheme.slateText,
@@ -503,9 +489,8 @@ class _TravellerPlaceOptionsScreenState
                         widget.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTheme.serif(
-                          fontSize: 16.5,
-                          fontWeight: FontWeight.bold,
+                        style: AppTheme.cardTitle(
+                          fontSize: 16,
                           color: AppTheme.darkNavy,
                           height: 1.15,
                         ),
@@ -515,10 +500,7 @@ class _TravellerPlaceOptionsScreenState
                         widget.categorySubtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTheme.sans(
-                          fontSize: 11.5,
-                          color: AppTheme.slateText,
-                        ),
+                        style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
                       ),
                       const SizedBox(height: 10),
                       Row(
@@ -563,11 +545,7 @@ class _TravellerPlaceOptionsScreenState
                   const SizedBox(width: 7),
                   Text(
                     'Select Date',
-                    style: AppTheme.sans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.darkNavy,
-                    ),
+                    style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                   ),
                 ],
               ),
@@ -585,11 +563,7 @@ class _TravellerPlaceOptionsScreenState
                       _customPickedDate != null
                           ? _formatFullDate(_customPickedDate!)
                           : _monthRangeLabel,
-                      style: AppTheme.sans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.slateText,
-                      ),
+                      style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
                     ),
                   ],
                 ),
@@ -643,9 +617,8 @@ class _TravellerPlaceOptionsScreenState
                             child: Text(
                               _customPickedDate != null ? 'Picked' : 'All Dates',
                               maxLines: 1,
-                              style: AppTheme.sans(
+                              style: AppTheme.label(
                                 fontSize: 10.5,
-                                fontWeight: FontWeight.w600,
                                 color: _customPickedDate != null
                                     ? AppTheme.primaryOrange
                                     : AppTheme.slateText,
@@ -682,11 +655,7 @@ class _TravellerPlaceOptionsScreenState
               const SizedBox(width: 7),
               Text(
                 'Select Timeslot',
-                style: AppTheme.sans(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.darkNavy,
-                ),
+                style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
               ),
             ],
           ),
@@ -723,12 +692,7 @@ class _TravellerPlaceOptionsScreenState
                     child: Center(
                       child: Text(
                         _timeslots[i],
-                        style: AppTheme.sans(
-                          fontSize: 11.5,
-                          fontWeight:
-                              selected ? FontWeight.bold : FontWeight.w600,
-                          color: selected ? Colors.white : AppTheme.darkNavy,
-                        ),
+                        style: AppTheme.label(color: selected ? Colors.white : AppTheme.darkNavy),
                       ),
                     ),
                   ),
@@ -750,11 +714,7 @@ class _TravellerPlaceOptionsScreenState
               const SizedBox(width: 7),
               Text(
                 'Select Quantity',
-                style: AppTheme.sans(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.darkNavy,
-                ),
+                style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
               ),
               const SizedBox(width: 6),
               Flexible(
@@ -762,10 +722,7 @@ class _TravellerPlaceOptionsScreenState
                   '(Max $_maxGuests per booking)',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTheme.sans(
-                    fontSize: 11.5,
-                    color: AppTheme.slateText,
-                  ),
+                  style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
                 ),
               ),
             ],
@@ -840,17 +797,13 @@ class _TravellerPlaceOptionsScreenState
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTheme.sans(fontSize: 9.5, color: AppTheme.slateText),
+                style: AppTheme.label(fontSize: 9.5, color: AppTheme.slateText),
               ),
               Text(
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTheme.sans(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.darkNavy,
-                ),
+                style: AppTheme.label(fontSize: 10.5, color: AppTheme.darkNavy),
               ),
             ],
           ),
@@ -883,17 +836,12 @@ class _TravellerPlaceOptionsScreenState
           children: [
             Text(
               _monthShort(date.month),
-              style: AppTheme.sans(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: selected ? AppTheme.primaryOrange : AppTheme.slateText,
-              ),
+              style: AppTheme.label(color: selected ? AppTheme.primaryOrange : AppTheme.slateText),
             ),
             Text(
               '${date.day}',
-              style: AppTheme.serif(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+              style: AppTheme.cardTitle(
+                fontSize: 16,
                 height: 1.15,
                 color: selected ? AppTheme.primaryOrange : AppTheme.darkNavy,
               ),
@@ -903,9 +851,8 @@ class _TravellerPlaceOptionsScreenState
               child: Text(
                 '₹${widget.adultPrice}',
                 maxLines: 1,
-                style: AppTheme.sans(
+                style: AppTheme.label(
                   fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
                   color: selected ? AppTheme.primaryOrange : AppTheme.slateText,
                 ),
               ),
@@ -930,20 +877,12 @@ class _TravellerPlaceOptionsScreenState
           Expanded(
             child: Text(
               label,
-              style: AppTheme.sans(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.darkNavy,
-              ),
+              style: AppTheme.body(color: AppTheme.darkNavy),
             ),
           ),
           Text(
             priceLabel,
-            style: AppTheme.sans(
-              fontSize: 13.5,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.darkNavy,
-            ),
+            style: AppTheme.price(color: AppTheme.darkNavy),
           ),
           const SizedBox(width: 16),
           _qtyBtn(Icons.remove_rounded, onMinus, enabled: count > 0),
@@ -952,11 +891,7 @@ class _TravellerPlaceOptionsScreenState
             child: Center(
               child: Text(
                 '$count',
-                style: AppTheme.sans(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.darkNavy,
-                ),
+                style: AppTheme.body(color: AppTheme.darkNavy),
               ),
             ),
           ),
@@ -1040,11 +975,7 @@ class _TravellerPlaceOptionsScreenState
                         const SizedBox(width: 4),
                         Text(
                           widget.rating,
-                          style: AppTheme.sans(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.darkNavy,
-                          ),
+                          style: AppTheme.label(color: AppTheme.darkNavy),
                         ),
                       ],
                     ),
@@ -1056,11 +987,7 @@ class _TravellerPlaceOptionsScreenState
           const SizedBox(height: 16),
           Text(
             widget.title,
-            style: AppTheme.serif(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.darkNavy,
-            ),
+            style: AppTheme.destinationTitle(fontSize: 23, color: AppTheme.darkNavy),
           ),
           const SizedBox(height: 4),
           Row(
@@ -1080,11 +1007,7 @@ class _TravellerPlaceOptionsScreenState
                   widget.categorySubtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTheme.sans(
-                    fontSize: 12.5,
-                    color: AppTheme.slateText,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTheme.body(fontSize: 12.5, color: AppTheme.slateText),
                 ),
               ),
             ],
@@ -1102,16 +1025,12 @@ class _TravellerPlaceOptionsScreenState
               children: [
                 Text(
                   'About this Experience',
-                  style: AppTheme.serif(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.darkNavy,
-                  ),
+                  style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   widget.description,
-                  style: AppTheme.sans(
+                  style: AppTheme.body(
                     fontSize: 12.5,
                     height: 1.5,
                     color: const Color(0xFF4B5563),
@@ -1133,11 +1052,7 @@ class _TravellerPlaceOptionsScreenState
               children: [
                 Text(
                   'Highlights & Inclusions',
-                  style: AppTheme.serif(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.darkNavy,
-                  ),
+                  style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                 ),
                 const SizedBox(height: 8),
                 _highlightRow('Verified local Travel Buddy guide & safety check-in'),
@@ -1160,11 +1075,7 @@ class _TravellerPlaceOptionsScreenState
               onPressed: () => setState(() => _activeTab = 1),
               child: Text(
                 'Select Date & Options →',
-                style: AppTheme.sans(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTheme.button(color: Colors.white, fontSize: 14),
               ),
             ),
           ),
@@ -1188,7 +1099,7 @@ class _TravellerPlaceOptionsScreenState
           Expanded(
             child: Text(
               text,
-              style: AppTheme.sans(fontSize: 12.5, color: AppTheme.darkNavy),
+              style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
             ),
           ),
         ],

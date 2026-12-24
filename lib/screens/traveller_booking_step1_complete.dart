@@ -107,11 +107,7 @@ class _TravellerCompleteBookingScreenState
                   ),
                   Text(
                     'Complete Booking',
-                    style: AppTheme.serif(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.darkNavy,
-                    ),
+                    style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                   ),
                   const SizedBox(width: 40),
                 ],
@@ -170,9 +166,8 @@ class _TravellerCompleteBookingScreenState
                                       item.title,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTheme.serif(
-                                        fontSize: 16.5,
-                                        fontWeight: FontWeight.bold,
+                                      style: AppTheme.cardTitle(
+                                        fontSize: 16,
                                         color: AppTheme.darkNavy,
                                         height: 1.15,
                                       ),
@@ -191,7 +186,7 @@ class _TravellerCompleteBookingScreenState
                                             item.subtitle,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTheme.sans(
+                                            style: AppTheme.body(
                                               fontSize: 11.5,
                                               color: AppTheme.slateText,
                                             ),
@@ -213,9 +208,8 @@ class _TravellerCompleteBookingScreenState
                                             '${item.dateLabel} • ${item.timeslot}',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTheme.sans(
+                                            style: AppTheme.body(
                                               fontSize: 11.5,
-                                              fontWeight: FontWeight.w500,
                                               color: AppTheme.darkNavy,
                                             ),
                                           ),
@@ -236,7 +230,7 @@ class _TravellerCompleteBookingScreenState
                                             item.guestSummary,
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTheme.sans(
+                                            style: AppTheme.body(
                                               fontSize: 11.5,
                                               color: AppTheme.darkNavy,
                                             ),
@@ -254,11 +248,7 @@ class _TravellerCompleteBookingScreenState
                             children: [
                               Text(
                                 '₹$_grandTotal',
-                                style: AppTheme.sans(
-                                  fontSize: 21,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppTheme.primaryRed,
-                                ),
+                                style: AppTheme.price(fontSize: 19, color: AppTheme.primaryRed),
                               ),
                               const SizedBox(width: 12),
                               GestureDetector(
@@ -268,9 +258,8 @@ class _TravellerCompleteBookingScreenState
                                   children: [
                                     Text(
                                       'See details',
-                                      style: AppTheme.sans(
+                                      style: AppTheme.button(
                                         fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
                                         color: AppTheme.darkNavy,
                                       ),
                                     ),
@@ -322,11 +311,7 @@ class _TravellerCompleteBookingScreenState
                         const SizedBox(width: 8),
                         Text(
                           'Add-ons (Optional)',
-                          style: AppTheme.serif(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.darkNavy,
-                          ),
+                          style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                         ),
                       ],
                     ),
@@ -335,10 +320,7 @@ class _TravellerCompleteBookingScreenState
                       padding: const EdgeInsets.only(left: 12),
                       child: Text(
                         'Enhance your experience',
-                        style: AppTheme.sans(
-                          fontSize: 12,
-                          color: AppTheme.slateText,
-                        ),
+                        style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -361,11 +343,7 @@ class _TravellerCompleteBookingScreenState
                         const SizedBox(width: 8),
                         Text(
                           'Free Gift',
-                          style: AppTheme.serif(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.darkNavy,
-                          ),
+                          style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                         ),
                       ],
                     ),
@@ -410,16 +388,12 @@ class _TravellerCompleteBookingScreenState
                                 children: [
                                   Text(
                                     'Digital Travel Guide – Visakhapatnam',
-                                    style: AppTheme.serif(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.darkNavy,
-                                    ),
+                                    style: AppTheme.destinationName(color: AppTheme.darkNavy),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     'Get a detailed guide with top places, food spots and local tips.',
-                                    style: AppTheme.sans(
+                                    style: AppTheme.body(
                                       fontSize: 11,
                                       color: AppTheme.slateText,
                                     ),
@@ -427,11 +401,7 @@ class _TravellerCompleteBookingScreenState
                                   const SizedBox(height: 4),
                                   Text(
                                     '₹0',
-                                    style: AppTheme.sans(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppTheme.primaryRed,
-                                    ),
+                                    style: AppTheme.price(color: AppTheme.primaryRed),
                                   ),
                                 ],
                               ),
@@ -473,11 +443,7 @@ class _TravellerCompleteBookingScreenState
           children: [
             Text(
               '₹$_grandTotal',
-              style: AppTheme.sans(
-                fontSize: 21,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.primaryRed,
-              ),
+              style: AppTheme.price(fontSize: 19, color: AppTheme.primaryRed),
             ),
             const SizedBox(width: 10),
             GestureDetector(
@@ -486,11 +452,7 @@ class _TravellerCompleteBookingScreenState
                 children: [
                   Text(
                     'See details',
-                    style: AppTheme.sans(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.darkNavy,
-                    ),
+                    style: AppTheme.button(fontSize: 12, color: AppTheme.darkNavy),
                   ),
                   Icon(
                     _showBreakdown
@@ -535,11 +497,7 @@ class _TravellerCompleteBookingScreenState
                   children: [
                     Text(
                       'Continue',
-                      style: AppTheme.sans(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+                      style: AppTheme.button(fontSize: 14, color: Colors.white),
                     ),
                     const SizedBox(width: 6),
                     const Icon(
@@ -595,21 +553,14 @@ class _TravellerCompleteBookingScreenState
                 children: [
                   Text(
                     addon.title,
-                    style: AppTheme.serif(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.darkNavy,
-                    ),
+                    style: AppTheme.cardTitle(color: AppTheme.darkNavy),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     addon.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTheme.sans(
-                      fontSize: 11,
-                      color: AppTheme.slateText,
-                    ),
+                    style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                   ),
                   const SizedBox(height: 5),
                   RichText(
@@ -617,18 +568,11 @@ class _TravellerCompleteBookingScreenState
                       children: [
                         TextSpan(
                           text: '₹${addon.pricePerPerson} ',
-                          style: AppTheme.sans(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryRed,
-                          ),
+                          style: AppTheme.price(color: AppTheme.primaryRed),
                         ),
                         TextSpan(
                           text: 'per person',
-                          style: AppTheme.sans(
-                            fontSize: 11,
-                            color: AppTheme.slateText,
-                          ),
+                          style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                         ),
                       ],
                     ),
@@ -671,16 +615,12 @@ class _TravellerCompleteBookingScreenState
           Expanded(
             child: Text(
               label,
-              style: AppTheme.sans(fontSize: 12, color: AppTheme.slateText),
+              style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
             ),
           ),
           Text(
             price,
-            style: AppTheme.sans(
-              fontSize: 12.5,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.darkNavy,
-            ),
+            style: AppTheme.price(color: AppTheme.darkNavy),
           ),
         ],
       ),

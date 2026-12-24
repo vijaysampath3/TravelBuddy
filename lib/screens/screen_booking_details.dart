@@ -100,7 +100,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
               children: [
                 Text(
                   'Number of Travellers',
-                  style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.darkNavy),
+                  style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded),
@@ -122,11 +122,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                 ),
                 title: Text(
                   label,
-                  style: AppTheme.sans(
-                    fontSize: 13,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    color: isSelected ? AppTheme.primaryOrange : AppTheme.darkNavy,
-                  ),
+                  style: AppTheme.body(color: isSelected ? AppTheme.primaryOrange : AppTheme.darkNavy),
                 ),
                 trailing: isSelected
                     ? const Icon(Icons.check_circle_rounded, color: AppTheme.primaryOrange, size: 20)
@@ -165,7 +161,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
               children: [
                 Text(
                   'Travelling Time',
-                  style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.darkNavy),
+                  style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded),
@@ -185,11 +181,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                 ),
                 title: Text(
                   opt,
-                  style: AppTheme.sans(
-                    fontSize: 13,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    color: isSelected ? AppTheme.primaryOrange : AppTheme.darkNavy,
-                  ),
+                  style: AppTheme.body(color: isSelected ? AppTheme.primaryOrange : AppTheme.darkNavy),
                 ),
                 trailing: isSelected
                     ? const Icon(Icons.check_circle_rounded, color: AppTheme.primaryOrange, size: 20)
@@ -242,12 +234,12 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                 children: [
                   Text(
                     dest.name,
-                    style: AppTheme.serif(fontSize: 17, fontWeight: FontWeight.bold, color: AppTheme.darkNavy),
+                    style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     dest.description ?? 'Popular attraction in Visakhapatnam.',
-                    style: AppTheme.sans(fontSize: 12.5, color: AppTheme.slateText, height: 1.4),
+                    style: AppTheme.body(fontSize: 12.5, color: AppTheme.slateText, height: 1.4),
                   ),
                   const SizedBox(height: 14),
                   Align(
@@ -258,7 +250,10 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       onPressed: () => Navigator.pop(ctx),
-                      child: const Text('Close', style: TextStyle(color: Colors.white, fontSize: 12)),
+                      child: Text('Close', style: AppTheme.button(
+                        color: Colors.white,
+                        fontSize: 12,
+                      )),
                     ),
                   ),
                 ],
@@ -323,7 +318,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                   // Travel Buddy Branding
                   RichText(
                     text: TextSpan(
-                      style: AppTheme.serif(fontSize: 20, fontWeight: FontWeight.bold),
+                      style: AppTheme.sectionHeading(),
                       children: const [
                         TextSpan(text: 'Travel ', style: TextStyle(color: AppTheme.primaryOrange)),
                         TextSpan(text: 'Buddy', style: TextStyle(color: AppTheme.darkNavy)),
@@ -369,7 +364,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                     // Heading & Subtitle
                     RichText(
                       text: TextSpan(
-                        style: AppTheme.serif(fontSize: 24, fontWeight: FontWeight.bold),
+                        style: AppTheme.destinationTitle(),
                         children: const [
                           TextSpan(text: 'Booking ', style: TextStyle(color: AppTheme.darkNavy)),
                           TextSpan(text: 'Details', style: TextStyle(color: AppTheme.primaryOrange)),
@@ -379,7 +374,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                     const SizedBox(height: 3),
                     Text(
                       'Review and customize your travel experience',
-                      style: AppTheme.sans(fontSize: 12, color: AppTheme.slateText),
+                      style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
                     ),
                     const SizedBox(height: 14),
 
@@ -466,11 +461,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
               children: [
                 Text(
                   b.traveller,
-                  style: AppTheme.serif(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.darkNavy,
-                  ),
+                  style: AppTheme.cardTitle(color: AppTheme.darkNavy),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -481,7 +472,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                     const SizedBox(width: 4),
                     Text(
                       b.country,
-                      style: AppTheme.sans(fontSize: 11, color: AppTheme.slateText),
+                      style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                     ),
                   ],
                 ),
@@ -492,7 +483,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                     const SizedBox(width: 3),
                     Text(
                       '${b.rating} (${b.reviews} reviews)',
-                      style: AppTheme.sans(fontSize: 10.5, color: AppTheme.slateText),
+                      style: AppTheme.label(fontSize: 10.5, color: AppTheme.slateText),
                     ),
                   ],
                 ),
@@ -512,7 +503,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                     : (_currentStatus == BookingStatus.pending
                         ? 'Requested ${b.timeAgo}'
                         : 'Declined ${b.timeAgo}'),
-                style: AppTheme.sans(fontSize: 9.5, color: AppTheme.lightSlate),
+                style: AppTheme.label(fontSize: 9.5, color: AppTheme.lightSlate),
               ),
             ],
           ),
@@ -529,7 +520,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
       child: Center(
         child: Text(
           b.traveller.isNotEmpty ? b.traveller[0] : 'T',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+          style: AppTheme.sectionHeading(color: Colors.white),
         ),
       ),
     );
@@ -575,7 +566,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
           const SizedBox(width: 4),
           Text(
             label,
-            style: AppTheme.sans(fontSize: 11, fontWeight: FontWeight.bold, color: text),
+            style: AppTheme.label(color: text),
           ),
         ],
       ),
@@ -613,11 +604,11 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                   children: [
                     Text(
                       'Destinations',
-                      style: AppTheme.serif(fontSize: 14.5, fontWeight: FontWeight.bold, color: AppTheme.darkNavy),
+                      style: AppTheme.cardTitle(color: AppTheme.darkNavy),
                     ),
                     Text(
                       'Select the places you want to visit.',
-                      style: AppTheme.sans(fontSize: 10.5, color: AppTheme.slateText),
+                      style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                     ),
                   ],
                 ),
@@ -636,11 +627,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                       children: [
                         Text(
                           _showAllDestinations ? 'Show less' : '+$remainingCount more',
-                          style: AppTheme.sans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.darkNavy,
-                          ),
+                          style: AppTheme.button(fontSize: 12, color: AppTheme.darkNavy),
                         ),
                         const SizedBox(width: 2),
                         Icon(
@@ -697,11 +684,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                             child: Text(
                               dest.name,
-                              style: AppTheme.sans(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.darkNavy,
-                              ),
+                              style: AppTheme.label(fontSize: 9.5, color: AppTheme.darkNavy),
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -749,11 +732,11 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                 children: [
                   Text(
                     'Number of Travellers',
-                    style: AppTheme.serif(fontSize: 14.5, fontWeight: FontWeight.bold, color: AppTheme.darkNavy),
+                    style: AppTheme.cardTitle(color: AppTheme.darkNavy),
                   ),
                   Text(
                     'Total people for this booking',
-                    style: AppTheme.sans(fontSize: 10.5, color: AppTheme.slateText),
+                    style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                   ),
                 ],
               ),
@@ -779,7 +762,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                       _selectedTravellers == 1
                           ? '1 (You + 1 Buddy)'
                           : '$_selectedTravellers (${_selectedTravellers} Travellers)',
-                      style: AppTheme.sans(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.darkNavy),
+                      style: AppTheme.body(fontSize: 12, color: AppTheme.darkNavy),
                     ),
                   ),
                   const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppTheme.darkNavy),
@@ -821,11 +804,11 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                 children: [
                   Text(
                     'Travelling Time',
-                    style: AppTheme.serif(fontSize: 14.5, fontWeight: FontWeight.bold, color: AppTheme.darkNavy),
+                    style: AppTheme.cardTitle(color: AppTheme.darkNavy),
                   ),
                   Text(
                     'Select how long you need a guide',
-                    style: AppTheme.sans(fontSize: 10.5, color: AppTheme.slateText),
+                    style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                   ),
                 ],
               ),
@@ -849,7 +832,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                   Expanded(
                     child: Text(
                       _selectedDuration,
-                      style: AppTheme.sans(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.darkNavy),
+                      style: AppTheme.body(fontSize: 12, color: AppTheme.darkNavy),
                     ),
                   ),
                   const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppTheme.darkNavy),
@@ -891,11 +874,11 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                 children: [
                   Text(
                     'Booking Amount',
-                    style: AppTheme.serif(fontSize: 14.5, fontWeight: FontWeight.bold, color: AppTheme.darkNavy),
+                    style: AppTheme.cardTitle(color: AppTheme.darkNavy),
                   ),
                   Text(
                     'Charges per hour for this travel buddy',
-                    style: AppTheme.sans(fontSize: 10.5, color: AppTheme.slateText),
+                    style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                   ),
                 ],
               ),
@@ -918,14 +901,10 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                     color: Color(0xFFFFECE0),
                     shape: BoxShape.circle,
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
                       '₹',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.primaryOrange,
-                      ),
+                      style: AppTheme.price(color: AppTheme.primaryOrange),
                     ),
                   ),
                 ),
@@ -935,16 +914,12 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                   children: [
                     Text(
                       '₹ ${b.hourlyRate} / hour',
-                      style: AppTheme.serif(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.price(color: AppTheme.darkNavy),
                     ),
                     const SizedBox(height: 1),
                     Text(
                       '(Charged by your travel buddy)',
-                      style: AppTheme.sans(fontSize: 10, color: AppTheme.slateText),
+                      style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                     ),
                   ],
                 ),
@@ -985,11 +960,11 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                 children: [
                   Text(
                     'Buddy Note',
-                    style: AppTheme.serif(fontSize: 14.5, fontWeight: FontWeight.bold, color: AppTheme.darkNavy),
+                    style: AppTheme.cardTitle(color: AppTheme.darkNavy),
                   ),
                   Text(
                     'Add any special requests or preferences',
-                    style: AppTheme.sans(fontSize: 10.5, color: AppTheme.slateText),
+                    style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                   ),
                 ],
               ),
@@ -1010,10 +985,10 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                 Expanded(
                   child: TextField(
                     controller: _noteController,
-                    style: AppTheme.sans(fontSize: 11.5, color: AppTheme.darkNavy),
+                    style: AppTheme.body(fontSize: 11.5, color: AppTheme.darkNavy),
                     decoration: InputDecoration(
                       hintText: 'Add any special requests or preferences...',
-                      hintStyle: AppTheme.sans(fontSize: 11, color: AppTheme.lightSlate),
+                      hintStyle: AppTheme.body(fontSize: 11, color: AppTheme.lightSlate),
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
@@ -1103,11 +1078,11 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                   children: [
                     Text(
                       'Booking Status',
-                      style: AppTheme.serif(fontSize: 14.5, fontWeight: FontWeight.bold, color: AppTheme.darkNavy),
+                      style: AppTheme.cardTitle(color: AppTheme.darkNavy),
                     ),
                     Text(
                       subtitle,
-                      style: AppTheme.sans(fontSize: 10.5, color: AppTheme.slateText),
+                      style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                     ),
                   ],
                 ),
@@ -1130,11 +1105,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                 Expanded(
                   child: Text(
                     bannerMsg,
-                    style: AppTheme.sans(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.bold,
-                      color: bannerText,
-                    ),
+                    style: AppTheme.body(fontSize: 11.5, color: bannerText),
                   ),
                 ),
               ],
@@ -1156,7 +1127,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                     onPressed: () => _updateStatus(BookingStatus.rejected),
                     child: Text(
                       'Decline',
-                      style: AppTheme.sans(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFFE53935)),
+                      style: AppTheme.button(fontSize: 12, color: const Color(0xFFE53935)),
                     ),
                   ),
                 ),
@@ -1169,9 +1140,9 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     onPressed: () => _updateStatus(BookingStatus.accepted),
-                    child: const Text(
+                    child: Text(
                       'Accept',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
+                      style: AppTheme.button(fontSize: 12, color: Colors.white),
                     ),
                   ),
                 ),

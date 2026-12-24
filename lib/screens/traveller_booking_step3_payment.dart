@@ -70,7 +70,7 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
       SnackBar(
         content: Text(
           'Promo "$code" applied! Saved ₹$disc',
-          style: AppTheme.sans(color: Colors.white),
+          style: AppTheme.body(color: Colors.white),
         ),
         backgroundColor: const Color(0xFF15803D),
       ),
@@ -85,7 +85,7 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           widget.item.title,
-          style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold),
+          style: AppTheme.sectionHeading(),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -93,28 +93,24 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
           children: [
             Text(
               'Date: ${widget.item.dateLabel} • ${widget.item.timeslot}',
-              style: AppTheme.sans(fontSize: 12.5, color: AppTheme.darkNavy),
+              style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
             ),
             const SizedBox(height: 6),
             Text(
               'Guests: ${widget.item.guestSummary}',
-              style: AppTheme.sans(fontSize: 12.5, color: AppTheme.darkNavy),
+              style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
             ),
             if (widget.selectedAddons.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
                 'Add-ons: ${widget.selectedAddons.join(', ')}',
-                style: AppTheme.sans(fontSize: 12.5, color: AppTheme.slateText),
+                style: AppTheme.body(fontSize: 12.5, color: AppTheme.slateText),
               ),
             ],
             const SizedBox(height: 10),
             Text(
               'Total Payable: ₹$_payableAmount',
-              style: AppTheme.sans(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.primaryRed,
-              ),
+              style: AppTheme.price(color: AppTheme.primaryRed),
             ),
           ],
         ),
@@ -122,8 +118,7 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text('Close',
-                style: AppTheme.sans(
-                    color: AppTheme.primaryOrange, fontWeight: FontWeight.bold)),
+                style: AppTheme.button(color: AppTheme.primaryOrange)),
           ),
         ],
       ),
@@ -188,11 +183,7 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                   ),
                   Text(
                     'Payment',
-                    style: AppTheme.serif(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.darkNavy,
-                    ),
+                    style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                   ),
                   const SizedBox(width: 40),
                 ],
@@ -238,9 +229,8 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                                       item.title,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTheme.serif(
+                                      style: AppTheme.cardTitle(
                                         fontSize: 16,
-                                        fontWeight: FontWeight.bold,
                                         color: AppTheme.darkNavy,
                                       ),
                                     ),
@@ -256,7 +246,7 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                                             item.subtitle,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTheme.sans(
+                                            style: AppTheme.body(
                                               fontSize: 11.5,
                                               color: AppTheme.slateText,
                                             ),
@@ -276,7 +266,7 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                                             '${item.dateLabel} • ${item.timeslot}',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTheme.sans(
+                                            style: AppTheme.body(
                                               fontSize: 11.5,
                                               color: AppTheme.darkNavy,
                                             ),
@@ -296,7 +286,7 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                                             item.guestSummary,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTheme.sans(
+                                            style: AppTheme.body(
                                               fontSize: 11.5,
                                               color: AppTheme.darkNavy,
                                             ),
@@ -315,11 +305,7 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                             children: [
                               Text(
                                 '₹$_payableAmount',
-                                style: AppTheme.sans(
-                                  fontSize: 21,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppTheme.primaryRed,
-                                ),
+                                style: AppTheme.price(fontSize: 19, color: AppTheme.primaryRed),
                               ),
                               GestureDetector(
                                 onTap: _showBookingSummaryDialog,
@@ -336,9 +322,8 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                                     children: [
                                       Text(
                                         'View Details',
-                                        style: AppTheme.sans(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.bold,
+                                        style: AppTheme.button(
+                                          fontSize: 12,
                                           color: AppTheme.primaryRed,
                                         ),
                                       ),
@@ -382,9 +367,8 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                                 children: [
                                   Text(
                                     'Apply Promo Code',
-                                    style: AppTheme.serif(
+                                    style: AppTheme.cardTitle(
                                       fontSize: 15.5,
-                                      fontWeight: FontWeight.bold,
                                       color: AppTheme.darkNavy,
                                     ),
                                   ),
@@ -392,7 +376,7 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                                     _appliedCode != null
                                         ? 'Applied $_appliedCode (Saved ₹$_discount)'
                                         : 'Try VIZAG10 or BUDDY100 for instant off.',
-                                    style: AppTheme.sans(
+                                    style: AppTheme.body(
                                       fontSize: 11,
                                       color: _appliedCode != null
                                           ? const Color(0xFF15803D)
@@ -419,14 +403,10 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                                     controller: _promoCtrl,
                                     textCapitalization:
                                         TextCapitalization.characters,
-                                    style: AppTheme.sans(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppTheme.darkNavy,
-                                    ),
+                                    style: AppTheme.body(color: AppTheme.darkNavy),
                                     decoration: InputDecoration(
                                       hintText: 'Enter promo code',
-                                      hintStyle: AppTheme.sans(
+                                      hintStyle: AppTheme.body(
                                         fontSize: 12.5,
                                         color: AppTheme.slateText,
                                       ),
@@ -458,11 +438,7 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                                   child: Center(
                                     child: Text(
                                       'Apply',
-                                      style: AppTheme.sans(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppTheme.primaryRed,
-                                      ),
+                                      style: AppTheme.button(color: AppTheme.primaryRed),
                                     ),
                                   ),
                                 ),
@@ -501,15 +477,11 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                                   children: [
                                     Text(
                                       'Select Payment Method',
-                                      style: AppTheme.serif(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppTheme.darkNavy,
-                                      ),
+                                      style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                                     ),
                                     Text(
                                       'Choose a secure and convenient payment option.',
-                                      style: AppTheme.sans(
+                                      style: AppTheme.body(
                                         fontSize: 11,
                                         color: AppTheme.slateText,
                                       ),
@@ -607,19 +579,11 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
               children: [
                 Text(
                   'Total Amount',
-                  style: AppTheme.sans(
-                    fontSize: 11,
-                    color: AppTheme.slateText,
-                  ),
+                  style: AppTheme.label(color: AppTheme.slateText),
                 ),
                 Text(
                   '₹$_payableAmount',
-                  style: AppTheme.sans(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.primaryRed,
-                    height: 1.1,
-                  ),
+                  style: AppTheme.price(fontSize: 19, color: AppTheme.primaryRed, height: 1.1),
                 ),
               ],
             ),
@@ -648,11 +612,7 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                     const SizedBox(width: 7),
                     Text(
                       'Pay Securely',
-                      style: AppTheme.sans(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+                      style: AppTheme.button(fontSize: 14, color: Colors.white),
                     ),
                     const SizedBox(width: 6),
                     const Icon(Icons.arrow_forward_rounded,
@@ -698,19 +658,12 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                 children: [
                   Text(
                     title,
-                    style: AppTheme.serif(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.darkNavy,
-                    ),
+                    style: AppTheme.destinationName(color: AppTheme.darkNavy),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: AppTheme.sans(
-                      fontSize: 11,
-                      color: AppTheme.slateText,
-                    ),
+                    style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                   ),
                   if (extra != null) ...[
                     const SizedBox(height: 7),
@@ -784,11 +737,7 @@ class _MiniPayBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: AppTheme.sans(
-          fontSize: 9.5,
-          fontWeight: FontWeight.bold,
-          color: color,
-        ),
+        style: AppTheme.label(fontSize: 9.5, color: color),
       ),
     );
   }

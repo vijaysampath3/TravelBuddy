@@ -106,7 +106,7 @@ class _Screen4ProfessionalDetailsState
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Add Covered Area',
-          style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold),
+          style: AppTheme.sectionHeading(),
         ),
         content: SingleChildScrollView(
           child: Column(
@@ -116,10 +116,10 @@ class _Screen4ProfessionalDetailsState
               TextField(
                 controller: controller,
                 autofocus: true,
-                style: AppTheme.sans(fontSize: 14),
+                style: AppTheme.body(),
                 decoration: InputDecoration(
                   hintText: 'Enter area name',
-                  hintStyle: AppTheme.sans(color: AppTheme.lightSlate),
+                  hintStyle: AppTheme.body(color: AppTheme.lightSlate),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 ),
@@ -127,7 +127,7 @@ class _Screen4ProfessionalDetailsState
               const SizedBox(height: 12),
               Text(
                 'Suggestions:',
-                style: AppTheme.sans(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.slateText),
+                style: AppTheme.label(color: AppTheme.slateText),
               ),
               const SizedBox(height: 6),
               Wrap(
@@ -137,7 +137,7 @@ class _Screen4ProfessionalDetailsState
                     .where((a) => !data.areasCovered.contains(a))
                     .take(4)
                     .map((sug) => ActionChip(
-                          label: Text(sug, style: AppTheme.sans(fontSize: 11)),
+                          label: Text(sug, style: AppTheme.label()),
                           backgroundColor: const Color(0xFFFAF7F3),
                           onPressed: () {
                             data.addArea(sug);
@@ -152,7 +152,7 @@ class _Screen4ProfessionalDetailsState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: AppTheme.sans(color: AppTheme.slateText)),
+            child: Text('Cancel', style: AppTheme.button(color: AppTheme.slateText)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -165,7 +165,7 @@ class _Screen4ProfessionalDetailsState
               }
               Navigator.pop(ctx);
             },
-            child: const Text('Add Area', style: TextStyle(color: Colors.white)),
+            child: Text('Add Area', style: AppTheme.button(color: Colors.white)),
           ),
         ],
       ),
@@ -196,7 +196,7 @@ class _Screen4ProfessionalDetailsState
                 children: [
                   Text(
                     'Select City',
-                    style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: AppTheme.sectionHeading(),
                   ),
                   GestureDetector(
                     onTap: () => Navigator.pop(ctx),
@@ -229,11 +229,7 @@ class _Screen4ProfessionalDetailsState
                     ),
                     title: Text(
                       city,
-                      style: AppTheme.sans(
-                        fontSize: 14.5,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.body(color: AppTheme.darkNavy),
                     ),
                     onTap: () {
                       setState(() {
@@ -276,7 +272,7 @@ class _Screen4ProfessionalDetailsState
                 children: [
                   Text(
                     'Select Guide Experience',
-                    style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: AppTheme.sectionHeading(),
                   ),
                   GestureDetector(
                     onTap: () => Navigator.pop(ctx),
@@ -309,11 +305,7 @@ class _Screen4ProfessionalDetailsState
                     ),
                     title: Text(
                       exp,
-                      style: AppTheme.sans(
-                        fontSize: 14.5,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.body(color: AppTheme.darkNavy),
                     ),
                     onTap: () {
                       setState(() {
@@ -361,7 +353,7 @@ class _Screen4ProfessionalDetailsState
                 children: [
                   Text(
                     'Select ${isStart ? 'Start' : 'End'} Time ($day)',
-                    style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: AppTheme.sectionHeading(),
                   ),
                   GestureDetector(
                     onTap: () => Navigator.pop(ctx),
@@ -393,11 +385,7 @@ class _Screen4ProfessionalDetailsState
                       selected: isSelected,
                       selectedColor: AppTheme.primaryOrange.withValues(alpha: 0.18),
                       backgroundColor: const Color(0xFFFAF7F3),
-                      labelStyle: AppTheme.sans(
-                        fontSize: 13,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected ? AppTheme.primaryOrange : AppTheme.darkNavy,
-                      ),
+                      labelStyle: AppTheme.label(color: isSelected ? AppTheme.primaryOrange : AppTheme.darkNavy),
                       onSelected: (selected) {
                         if (selected) {
                           if (isStart) {
@@ -425,10 +413,10 @@ class _Screen4ProfessionalDetailsState
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Add Time Slot for $day', style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold)),
+        title: Text('Add Time Slot for $day', style: AppTheme.sectionHeading()),
         content: Text(
           'A secondary guiding slot has been enabled for $day. You can receive morning and evening bookings.',
-          style: AppTheme.sans(fontSize: 13, color: AppTheme.slateText),
+          style: AppTheme.body(color: AppTheme.slateText),
         ),
         actions: [
           ElevatedButton(
@@ -437,13 +425,13 @@ class _Screen4ProfessionalDetailsState
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Added extra slot for $day', style: AppTheme.sans(color: Colors.white)),
+                  content: Text('Added extra slot for $day', style: AppTheme.body(color: Colors.white)),
                   backgroundColor: AppTheme.darkNavy,
                   duration: const Duration(seconds: 2),
                 ),
               );
             },
-            child: const Text('OK', style: TextStyle(color: Colors.white)),
+            child: Text('OK', style: AppTheme.button(color: Colors.white)),
           ),
         ],
       ),
@@ -521,7 +509,7 @@ class _Screen4ProfessionalDetailsState
         SnackBar(
           content: Text(
             message,
-            style: AppTheme.sans(color: Colors.white, fontSize: 12.5),
+            style: AppTheme.body(color: Colors.white, fontSize: 12.5),
           ),
           backgroundColor: AppTheme.darkNavy,
           duration: const Duration(seconds: 4),
@@ -603,19 +591,12 @@ class _Screen4ProfessionalDetailsState
                             children: [
                               Text(
                                 'Professional Details & Interests',
-                                style: AppTheme.serif(
-                                  fontSize: 16.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.darkNavy,
-                                ),
+                                style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 'Tell us about your guiding experience and interests so travellers can find and connect with you.',
-                                style: AppTheme.sans(
-                                  fontSize: 11,
-                                  color: AppTheme.slateText,
-                                ),
+                                style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                               ),
                             ],
                           ),
@@ -647,11 +628,7 @@ class _Screen4ProfessionalDetailsState
                             Expanded(
                               child: Text(
                                 data.city,
-                                style: AppTheme.sans(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.darkNavy,
-                                ),
+                                style: AppTheme.body(color: AppTheme.darkNavy),
                               ),
                             ),
                             const Icon(
@@ -694,11 +671,7 @@ class _Screen4ProfessionalDetailsState
                               children: [
                                 Text(
                                   area,
-                                  style: AppTheme.sans(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppTheme.darkNavy,
-                                  ),
+                                  style: AppTheme.label(color: AppTheme.darkNavy),
                                 ),
                                 const SizedBox(width: 6),
                                 GestureDetector(
@@ -738,9 +711,8 @@ class _Screen4ProfessionalDetailsState
                                 const SizedBox(width: 4),
                                 Text(
                                   'Add Area',
-                                  style: AppTheme.sans(
+                                  style: AppTheme.button(
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w700,
                                     color: AppTheme.primaryOrange,
                                   ),
                                 ),
@@ -811,11 +783,7 @@ class _Screen4ProfessionalDetailsState
                                 const SizedBox(width: 6),
                                 Text(
                                   name,
-                                  style: AppTheme.sans(
-                                    fontSize: 12,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w700
-                                        : FontWeight.w600,
+                                  style: AppTheme.label(
                                     color: isSelected
                                         ? AppTheme.primaryOrange
                                         : AppTheme.darkNavy,
@@ -852,11 +820,7 @@ class _Screen4ProfessionalDetailsState
                             Expanded(
                               child: Text(
                                 data.guideExperience,
-                                style: AppTheme.sans(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.darkNavy,
-                                ),
+                                style: AppTheme.body(color: AppTheme.darkNavy),
                               ),
                             ),
                             const Icon(
@@ -879,10 +843,7 @@ class _Screen4ProfessionalDetailsState
                     const SizedBox(height: 4),
                     Text(
                       'Select the days and time slots when you are available to guide travellers.',
-                      style: AppTheme.sans(
-                        fontSize: 11,
-                        color: AppTheme.slateText,
-                      ),
+                      style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                     ),
                     const SizedBox(height: 12),
 
@@ -930,17 +891,14 @@ class _Screen4ProfessionalDetailsState
                             controller: _aboutMeController,
                             maxLines: 4,
                             maxLength: 500,
-                            style: AppTheme.sans(
-                              fontSize: 12.5,
-                              color: AppTheme.darkNavy,
-                            ),
+                            style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
                             onChanged: (val) {
                               setState(() {});
                             },
                             decoration: InputDecoration(
                               hintText:
                                   'Tell travellers about yourself, your guiding style, favourite places and what makes you a great local buddy.',
-                              hintStyle: AppTheme.sans(
+                              hintStyle: AppTheme.body(
                                 fontSize: 11.5,
                                 color: AppTheme.lightSlate,
                                 height: 1.35,
@@ -954,10 +912,7 @@ class _Screen4ProfessionalDetailsState
                           const SizedBox(height: 4),
                           Text(
                             '${_aboutMeController.text.length}/500',
-                            style: AppTheme.sans(
-                              fontSize: 10,
-                              color: AppTheme.lightSlate,
-                            ),
+                            style: AppTheme.label(fontSize: 10, color: AppTheme.lightSlate),
                           ),
                         ],
                       ),
@@ -1010,20 +965,12 @@ class _Screen4ProfessionalDetailsState
             children: [
               TextSpan(
                 text: label,
-                style: AppTheme.sans(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.darkNavy,
-                ),
+                style: AppTheme.label(color: AppTheme.darkNavy),
               ),
               if (isRequired)
                 TextSpan(
                   text: ' *',
-                  style: AppTheme.sans(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.primaryRed,
-                  ),
+                  style: AppTheme.label(color: AppTheme.primaryRed),
                 ),
             ],
           ),
@@ -1046,11 +993,7 @@ class _Screen4ProfessionalDetailsState
             width: 30,
             child: Text(
               day,
-              style: AppTheme.sans(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.darkNavy,
-              ),
+              style: AppTheme.label(color: AppTheme.darkNavy),
             ),
           ),
 
@@ -1103,10 +1046,7 @@ class _Screen4ProfessionalDetailsState
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Text(
                       'to',
-                      style: AppTheme.sans(
-                        fontSize: 10,
-                        color: AppTheme.slateText,
-                      ),
+                      style: AppTheme.label(fontSize: 10, color: AppTheme.slateText),
                     ),
                   ),
                   // End Time Pill
@@ -1144,11 +1084,7 @@ class _Screen4ProfessionalDetailsState
                 padding: const EdgeInsets.only(left: 6),
                 child: Text(
                   'Not available',
-                  style: AppTheme.sans(
-                    fontSize: 11,
-                    fontStyle: FontStyle.italic,
-                    color: AppTheme.lightSlate,
-                  ),
+                  style: AppTheme.label(fontStyle: FontStyle.italic, color: AppTheme.lightSlate),
                 ),
               ),
             ),
@@ -1186,11 +1122,7 @@ class _Screen4ProfessionalDetailsState
               const SizedBox(width: 3),
               Text(
                 time,
-                style: AppTheme.sans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.darkNavy,
-                ),
+                style: AppTheme.label(fontSize: 10, color: AppTheme.darkNavy),
               ),
               const SizedBox(width: 2),
               const Icon(

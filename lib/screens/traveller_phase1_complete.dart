@@ -54,17 +54,12 @@ class TravellerPhase1CompleteScreen extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: "You're All Set for ",
-                      style: AppTheme.serif(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.destinationTitle(fontSize: 25, color: AppTheme.darkNavy),
                     ),
                     TextSpan(
                       text: 'Now!',
-                      style: AppTheme.serif(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
+                      style: AppTheme.destinationTitle(
+                        fontSize: 25,
                         color: AppTheme.primaryOrange,
                       ),
                     ),
@@ -76,11 +71,7 @@ class TravellerPhase1CompleteScreen extends StatelessWidget {
               Text(
                 'Phase 1 of your Traveller profile setup is complete. Review your preferences below:',
                 textAlign: TextAlign.center,
-                style: AppTheme.sans(
-                  fontSize: 13,
-                  color: AppTheme.slateText,
-                  height: 1.4,
-                ),
+                style: AppTheme.body(color: AppTheme.slateText, height: 1.4),
               ),
               const SizedBox(height: 24),
 
@@ -143,7 +134,7 @@ class TravellerPhase1CompleteScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'Phase 2: Passport Verification & Traveller Home will be available in the next release.',
-                        style: AppTheme.sans(fontSize: 11.5, color: AppTheme.darkNavy),
+                        style: AppTheme.body(fontSize: 11.5, color: AppTheme.darkNavy),
                       ),
                     ),
                   ],
@@ -180,11 +171,7 @@ class TravellerPhase1CompleteScreen extends StatelessWidget {
                     child: Center(
                       child: Text(
                         'Return to Login',
-                        style: AppTheme.sans(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                        style: AppTheme.button(fontSize: 14, color: Colors.white),
                       ),
                     ),
                   ),
@@ -209,19 +196,12 @@ class TravellerPhase1CompleteScreen extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           label,
-          style: AppTheme.sans(
-            fontSize: 12.5,
-            color: AppTheme.slateText,
-          ),
+          style: AppTheme.body(fontSize: 12.5, color: AppTheme.slateText),
         ),
         const Spacer(),
         Text(
           value,
-          style: AppTheme.sans(
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-            color: AppTheme.darkNavy,
-          ),
+          style: AppTheme.body(color: AppTheme.darkNavy),
         ),
       ],
     );

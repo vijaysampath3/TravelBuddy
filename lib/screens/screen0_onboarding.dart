@@ -138,11 +138,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         color: Colors.transparent,
                         child: Text(
                           'Skip',
-                          style: AppTheme.sans(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.slateText,
-                          ),
+                          style: AppTheme.button(color: AppTheme.slateText),
                         ),
                       ),
                     ),
@@ -278,10 +274,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(width: 8),
                         Text(
                           'TRAVEL BUDDY',
-                          style: AppTheme.sans(
+                          style: AppTheme.label(
                             fontSize: 10,
                             letterSpacing: 2.5,
-                            fontWeight: FontWeight.bold,
                             color: const Color(0xFF5A4D42),
                           ),
                         ),
@@ -295,18 +290,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         children: [
                           TextSpan(
                             text: '${slide.prefixWord}\n',
-                            style: AppTheme.serif(
-                              fontSize: 38,
-                              fontWeight: FontWeight.bold,
+                            style: AppTheme.destinationTitle(
+                              fontSize: 25,
                               color: AppTheme.darkNavy,
                               height: 1.08,
                             ),
                           ),
                           TextSpan(
                             text: slide.highlightWord,
-                            style: AppTheme.serif(
-                              fontSize: 38,
-                              fontWeight: FontWeight.bold,
+                            style: AppTheme.destinationTitle(
+                              fontSize: 25,
                               color: AppTheme.primaryOrange,
                               height: 1.08,
                             ),
@@ -361,16 +354,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               children: [
                                 Text(
                                   slide.cardTitle,
-                                  style: AppTheme.serif(
+                                  style: AppTheme.cardTitle(
                                     fontSize: 15.5,
-                                    fontWeight: FontWeight.bold,
                                     color: AppTheme.darkNavy,
                                   ),
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
                                   slide.cardDescription,
-                                  style: AppTheme.sans(
+                                  style: AppTheme.body(
                                     fontSize: 11.5,
                                     color: AppTheme.slateText,
                                     height: 1.35,

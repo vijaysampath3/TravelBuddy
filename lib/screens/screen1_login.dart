@@ -88,7 +88,7 @@ class _Screen1LoginState extends State<Screen1Login> {
               Expanded(
                 child: Text(
                   message,
-                  style: AppTheme.sans(color: Colors.white, fontSize: 12.5),
+                  style: AppTheme.body(color: Colors.white, fontSize: 12.5),
                 ),
               ),
             ],
@@ -107,7 +107,7 @@ class _Screen1LoginState extends State<Screen1Login> {
         SnackBar(
           content: Text(
             message,
-            style: AppTheme.sans(color: Colors.white, fontSize: 12.5),
+            style: AppTheme.body(color: Colors.white, fontSize: 12.5),
           ),
           backgroundColor: AppTheme.successGreen,
           duration: const Duration(seconds: 4),
@@ -262,7 +262,7 @@ class _Screen1LoginState extends State<Screen1Login> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Reset Password',
-          style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold),
+          style: AppTheme.sectionHeading(),
         ),
         content: SingleChildScrollView(
           child: Column(
@@ -271,13 +271,13 @@ class _Screen1LoginState extends State<Screen1Login> {
             children: [
               Text(
                 'Enter your email address to receive a password reset link:',
-                style: AppTheme.sans(fontSize: 12.5, color: AppTheme.slateText),
+                style: AppTheme.body(fontSize: 12.5, color: AppTheme.slateText),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: resetController,
                 keyboardType: TextInputType.emailAddress,
-                style: AppTheme.sans(fontSize: 13.5),
+                style: AppTheme.body(),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(
                     Icons.mail_outline_rounded,
@@ -297,7 +297,7 @@ class _Screen1LoginState extends State<Screen1Login> {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               'Cancel',
-              style: AppTheme.sans(color: AppTheme.slateText),
+              style: AppTheme.button(color: AppTheme.slateText),
             ),
           ),
           ElevatedButton(
@@ -310,9 +310,9 @@ class _Screen1LoginState extends State<Screen1Login> {
             onPressed: () {
               Navigator.pop(ctx, resetController.text.trim());
             },
-            child: const Text(
+            child: Text(
               'Send Link',
-              style: TextStyle(color: Colors.white),
+              style: AppTheme.button(color: Colors.white),
             ),
           ),
         ],
@@ -407,7 +407,7 @@ class _Screen1LoginState extends State<Screen1Login> {
               children: [
                 Text(
                   'Travel Buddy Support',
-                  style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: AppTheme.sectionHeading(),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(ctx),
@@ -427,7 +427,7 @@ class _Screen1LoginState extends State<Screen1Login> {
             const SizedBox(height: 6),
             Text(
               'Our local partner support team is available 24/7.',
-              style: AppTheme.sans(fontSize: 12, color: AppTheme.slateText),
+              style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
             ),
             const SizedBox(height: 18),
             ListTile(
@@ -441,13 +441,16 @@ class _Screen1LoginState extends State<Screen1Login> {
                 ),
                 child: const Icon(Icons.phone_in_talk_rounded, color: AppTheme.primaryOrange),
               ),
-              title: Text('Partner Helpline', style: AppTheme.sans(fontSize: 14, fontWeight: FontWeight.bold)),
-              subtitle: Text('+91 1800-BUDDY-HELP (Toll Free)', style: AppTheme.sans(fontSize: 12, color: AppTheme.slateText)),
+              title: Text('Partner Helpline', style: AppTheme.destinationName()),
+              subtitle: Text('+91 1800-BUDDY-HELP (Toll Free)', style: AppTheme.body(
+                fontSize: 12,
+                color: AppTheme.slateText,
+              )),
               onTap: () {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Calling +91 1800-BUDDY-HELP...', style: AppTheme.sans(color: Colors.white)),
+                    content: Text('Calling +91 1800-BUDDY-HELP...', style: AppTheme.body(color: Colors.white)),
                     backgroundColor: AppTheme.darkNavy,
                   ),
                 );
@@ -464,13 +467,16 @@ class _Screen1LoginState extends State<Screen1Login> {
                 ),
                 child: const Icon(Icons.mail_outline_rounded, color: AppTheme.primaryOrange),
               ),
-              title: Text('Email Support', style: AppTheme.sans(fontSize: 14, fontWeight: FontWeight.bold)),
-              subtitle: Text('support@travelbuddy.com', style: AppTheme.sans(fontSize: 12, color: AppTheme.slateText)),
+              title: Text('Email Support', style: AppTheme.destinationName()),
+              subtitle: Text('support@travelbuddy.com', style: AppTheme.body(
+                fontSize: 12,
+                color: AppTheme.slateText,
+              )),
               onTap: () {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Opening mail client to support@travelbuddy.com', style: AppTheme.sans(color: Colors.white)),
+                    content: Text('Opening mail client to support@travelbuddy.com', style: AppTheme.body(color: Colors.white)),
                     backgroundColor: AppTheme.darkNavy,
                   ),
                 );
@@ -487,13 +493,16 @@ class _Screen1LoginState extends State<Screen1Login> {
                 ),
                 child: const Icon(Icons.chat_bubble_outline_rounded, color: AppTheme.primaryOrange),
               ),
-              title: Text('Live Buddy Chat', style: AppTheme.sans(fontSize: 14, fontWeight: FontWeight.bold)),
-              subtitle: Text('Instant replies within 2 mins', style: AppTheme.sans(fontSize: 12, color: AppTheme.slateText)),
+              title: Text('Live Buddy Chat', style: AppTheme.destinationName()),
+              subtitle: Text('Instant replies within 2 mins', style: AppTheme.body(
+                fontSize: 12,
+                color: AppTheme.slateText,
+              )),
               onTap: () {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Connecting to Travel Buddy Live Agent...', style: AppTheme.sans(color: Colors.white)),
+                    content: Text('Connecting to Travel Buddy Live Agent...', style: AppTheme.body(color: Colors.white)),
                     backgroundColor: AppTheme.darkNavy,
                   ),
                 );
@@ -605,18 +614,16 @@ class _Screen1LoginState extends State<Screen1Login> {
                             children: [
                               TextSpan(
                                 text: _isBuddyPortal ? 'Buddy\n' : 'Explore\n',
-                                style: AppTheme.serif(
-                                  fontSize: 34,
-                                  fontWeight: FontWeight.bold,
+                                style: AppTheme.destinationTitle(
+                                  fontSize: 25,
                                   color: AppTheme.darkNavy,
                                   height: 1.1,
                                 ),
                               ),
                               TextSpan(
                                 text: _isBuddyPortal ? 'Portal' : 'More Together',
-                                style: AppTheme.serif(
-                                  fontSize: 34,
-                                  fontWeight: FontWeight.bold,
+                                style: AppTheme.destinationTitle(
+                                  fontSize: 25,
                                   color: AppTheme.primaryOrange,
                                   height: 1.1,
                                 ),
@@ -633,7 +640,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                             _isBuddyPortal
                                 ? 'Manage trips, connect with travellers and create memorable experiences together.'
                                 : 'Discover places, meet local buddies and create unforgettable journeys across amazing destinations.',
-                            style: AppTheme.sans(
+                            style: AppTheme.body(
                               fontSize: 12.5,
                               color: AppTheme.slateText,
                               height: 1.35,
@@ -703,9 +710,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                                   const SizedBox(width: 6),
                                   Text(
                                     'Traveller Login',
-                                    style: AppTheme.sans(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
+                                    style: AppTheme.button(
                                       color: !_isBuddyPortal
                                           ? Colors.white
                                           : AppTheme.slateText,
@@ -758,9 +763,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                                   const SizedBox(width: 6),
                                   Text(
                                     'Buddy Portal',
-                                    style: AppTheme.sans(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
+                                    style: AppTheme.button(
                                       color: _isBuddyPortal
                                           ? Colors.white
                                           : AppTheme.slateText,
@@ -846,11 +849,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                             const SizedBox(width: 8),
                             Text(
                               'Remember Me',
-                              style: AppTheme.sans(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w500,
-                                color: AppTheme.darkNavy,
-                              ),
+                              style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
                             ),
                           ],
                         ),
@@ -861,9 +860,8 @@ class _Screen1LoginState extends State<Screen1Login> {
                           children: [
                             Text(
                               'Forgot Password?',
-                              style: AppTheme.sans(
+                              style: AppTheme.button(
                                 fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
                                 color: AppTheme.primaryOrange,
                               ),
                             ),
@@ -908,11 +906,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         child: Text(
                           'OR',
-                          style: AppTheme.sans(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.lightSlate,
-                          ),
+                          style: AppTheme.label(color: AppTheme.lightSlate),
                         ),
                       ),
                       Expanded(
@@ -969,11 +963,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                               _isGoogleSigningIn
                                   ? 'Signing in...'
                                   : 'Continue with Google',
-                              style: AppTheme.sans(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.darkNavy,
-                              ),
+                              style: AppTheme.button(fontSize: 14, color: AppTheme.darkNavy),
                             ),
                           ],
                         ),
@@ -992,9 +982,8 @@ class _Screen1LoginState extends State<Screen1Login> {
                           onTap: _onNewTravellerPressed,
                           child: Text(
                             'New Traveller?',
-                            style: AppTheme.sans(
+                            style: AppTheme.button(
                               fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
                               color: AppTheme.primaryOrange,
                             ),
                           ),
@@ -1006,9 +995,8 @@ class _Screen1LoginState extends State<Screen1Login> {
                             children: [
                               Text(
                                 'Contact Support',
-                                style: AppTheme.sans(
+                                style: AppTheme.button(
                                   fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
                                   color: AppTheme.primaryOrange,
                                 ),
                               ),
@@ -1059,9 +1047,8 @@ class _Screen1LoginState extends State<Screen1Login> {
                           onTap: _onNewToTravelBuddyPressed,
                           child: Text(
                             'New to Travel Buddy?',
-                            style: AppTheme.sans(
+                            style: AppTheme.button(
                               fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
                               color: AppTheme.primaryOrange,
                             ),
                           ),
@@ -1073,9 +1060,8 @@ class _Screen1LoginState extends State<Screen1Login> {
                             children: [
                               Text(
                                 'Contact Support',
-                                style: AppTheme.sans(
+                                style: AppTheme.button(
                                   fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
                                   color: AppTheme.primaryOrange,
                                 ),
                               ),
@@ -1145,20 +1131,12 @@ class _Screen1LoginState extends State<Screen1Login> {
               children: [
                 Text(
                   label,
-                  style: AppTheme.sans(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: AppTheme.lightSlate,
-                  ),
+                  style: AppTheme.label(color: AppTheme.lightSlate),
                 ),
                 TextField(
                   controller: controller,
                   obscureText: isPassword && obscureText,
-                  style: AppTheme.sans(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.darkNavy,
-                  ),
+                  style: AppTheme.body(color: AppTheme.darkNavy),
                   decoration: const InputDecoration(
                     isDense: true,
                     contentPadding: EdgeInsets.only(top: 2, bottom: 2),
@@ -1199,12 +1177,7 @@ class _Screen1LoginState extends State<Screen1Login> {
         const SizedBox(width: 6),
         Text(
           title,
-          style: AppTheme.sans(
-            fontSize: 10.5,
-            fontWeight: FontWeight.w700,
-            color: AppTheme.darkNavy,
-            height: 1.15,
-          ),
+          style: AppTheme.label(fontSize: 10.5, color: AppTheme.darkNavy, height: 1.15),
         ),
       ],
     );

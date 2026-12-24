@@ -449,7 +449,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: AppTheme.sans(color: Colors.white)),
+        content: Text(message, style: AppTheme.body(color: Colors.white)),
         backgroundColor: AppTheme.darkNavy,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
@@ -497,7 +497,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
         SnackBar(
           content: Text(
             'Added ${added.title} (${added.dateLabel}) to Cart!',
-            style: AppTheme.sans(color: Colors.white),
+            style: AppTheme.body(color: Colors.white),
           ),
           backgroundColor: AppTheme.darkNavy,
           behavior: SnackBarBehavior.floating,
@@ -552,11 +552,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                     const SizedBox(height: 10),
                     Text(
                       'Loading OpenStreetMap...',
-                      style: AppTheme.sans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.body(color: AppTheme.darkNavy),
                     ),
                   ],
                 ),
@@ -626,14 +622,10 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                               child: TextField(
                                 controller: _searchCtrl,
                                 onChanged: (_) => _onSearchChanged(),
-                                style: AppTheme.sans(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.darkNavy,
-                                ),
+                                style: AppTheme.body(color: AppTheme.darkNavy),
                                 decoration: InputDecoration(
                                   hintText: 'Explore Vizag places on map...',
-                                  hintStyle: AppTheme.sans(
+                                  hintStyle: AppTheme.body(
                                     fontSize: 12.5,
                                     color: AppTheme.slateText,
                                   ),
@@ -695,11 +687,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                           ),
                           child: Text(
                             f,
-                            style: AppTheme.sans(
-                              fontSize: 12,
-                              fontWeight: selected
-                                  ? FontWeight.bold
-                                  : FontWeight.w600,
+                            style: AppTheme.label(
                               color:
                                   selected ? Colors.white : AppTheme.darkNavy,
                             ),
@@ -775,10 +763,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                 child: Text(
                   'No places match "${_searchCtrl.text}". Try another search or select All.',
                   textAlign: TextAlign.center,
-                  style: AppTheme.sans(
-                    fontSize: 13,
-                    color: AppTheme.slateText,
-                  ),
+                  style: AppTheme.body(color: AppTheme.slateText),
                 ),
               ),
             ),
@@ -906,7 +891,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                                   added
                                       ? 'Saved ${place.name} to Wishlist!'
                                       : 'Removed from Wishlist',
-                                  style: AppTheme.sans(color: Colors.white),
+                                  style: AppTheme.body(color: Colors.white),
                                 ),
                                 backgroundColor: AppTheme.darkNavy,
                                 duration: const Duration(milliseconds: 1100),
@@ -948,21 +933,14 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                     place.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTheme.serif(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.darkNavy,
-                    ),
+                    style: AppTheme.cardTitle(color: AppTheme.darkNavy),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     place.subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTheme.sans(
-                      fontSize: 11,
-                      color: AppTheme.slateText,
-                    ),
+                    style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                   ),
                   const SizedBox(height: 6),
                   Row(
@@ -973,11 +951,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                         const SizedBox(width: 2),
                         Text(
                           place.rating,
-                          style: AppTheme.sans(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.darkNavy,
-                          ),
+                          style: AppTheme.label(fontSize: 10.5, color: AppTheme.darkNavy),
                         ),
                         const SizedBox(width: 8),
                       ],
@@ -989,10 +963,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                           place.distance,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTheme.sans(
-                            fontSize: 10.5,
-                            color: AppTheme.slateText,
-                          ),
+                          style: AppTheme.label(fontSize: 10.5, color: AppTheme.slateText),
                         ),
                       ),
                     ],
@@ -1007,11 +978,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                             : place.isGuide
                                 ? 'Travel guide'
                                 : 'From ₹${place.adultPrice}',
-                        style: AppTheme.sans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.primaryOrange,
-                        ),
+                        style: AppTheme.price(color: AppTheme.primaryOrange),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -1022,11 +989,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                         ),
                         child: Text(
                           place.isHotel ? 'Locate' : 'View →',
-                          style: AppTheme.sans(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
+                          style: AppTheme.button(fontSize: 12, color: Colors.white),
                         ),
                       ),
                     ],

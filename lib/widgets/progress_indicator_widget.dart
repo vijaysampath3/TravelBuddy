@@ -98,11 +98,7 @@ class RegistrationProgressIndicator extends StatelessWidget {
                     )
                   : Text(
                       '$stepNumber',
-                      style: AppTheme.sans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: isActive ? Colors.white : AppTheme.slateText,
-                      ),
+                      style: AppTheme.label(color: isActive ? Colors.white : AppTheme.slateText),
                     ),
             ),
           ),
@@ -110,11 +106,10 @@ class RegistrationProgressIndicator extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: AppTheme.sans(
+            style: AppTheme.label(
               fontSize: 10,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
               color: isActive
                   ? AppTheme.primaryOrange
                   : (isCompleted ? AppTheme.darkNavy : AppTheme.slateText),

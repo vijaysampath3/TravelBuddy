@@ -70,7 +70,7 @@ class _Screen2IdentityVerificationState
                 children: [
                   Text(
                     'Select Government ID Proof',
-                    style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: AppTheme.sectionHeading(),
                   ),
                   GestureDetector(
                     onTap: () => Navigator.pop(ctx),
@@ -103,11 +103,7 @@ class _Screen2IdentityVerificationState
                     ),
                     title: Text(
                       opt,
-                      style: AppTheme.sans(
-                        fontSize: 14.5,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.body(color: AppTheme.darkNavy),
                     ),
                     onTap: () {
                       data.updateGovernmentIdType(opt);
@@ -140,18 +136,18 @@ class _Screen2IdentityVerificationState
           children: [
             Text(
               isFront ? 'Upload ID Front Side' : 'Upload ID Back Side',
-              style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold),
+              style: AppTheme.sectionHeading(),
             ),
             const SizedBox(height: 6),
             Text(
               'Select file source for document verification',
-              style: AppTheme.sans(fontSize: 12, color: AppTheme.slateText),
+              style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
             ),
             const SizedBox(height: 16),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.camera_alt_rounded, color: AppTheme.primaryOrange),
-              title: Text('Take Document Photo', style: AppTheme.sans(fontSize: 14, fontWeight: FontWeight.bold)),
+              title: Text('Take Document Photo', style: AppTheme.destinationName()),
               onTap: () {
                 Navigator.pop(ctx);
                 if (isFront) {
@@ -161,7 +157,7 @@ class _Screen2IdentityVerificationState
                 }
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(isFront ? 'Front ID photo captured' : 'Back ID photo captured', style: AppTheme.sans(color: Colors.white)),
+                    content: Text(isFront ? 'Front ID photo captured' : 'Back ID photo captured', style: AppTheme.body(color: Colors.white)),
                     backgroundColor: AppTheme.darkNavy,
                   ),
                 );
@@ -170,7 +166,7 @@ class _Screen2IdentityVerificationState
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.photo_library_rounded, color: AppTheme.primaryOrange),
-              title: Text('Choose from Gallery', style: AppTheme.sans(fontSize: 14, fontWeight: FontWeight.bold)),
+              title: Text('Choose from Gallery', style: AppTheme.destinationName()),
               onTap: () {
                 Navigator.pop(ctx);
                 if (isFront) {
@@ -180,7 +176,7 @@ class _Screen2IdentityVerificationState
                 }
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(isFront ? 'Front ID selected from gallery' : 'Back ID selected from gallery', style: AppTheme.sans(color: Colors.white)),
+                    content: Text(isFront ? 'Front ID selected from gallery' : 'Back ID selected from gallery', style: AppTheme.body(color: Colors.white)),
                     backgroundColor: AppTheme.darkNavy,
                   ),
                 );
@@ -211,7 +207,7 @@ class _Screen2IdentityVerificationState
               children: [
                 Text(
                   'Face Verification',
-                  style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: AppTheme.sectionHeading(),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(ctx),
@@ -235,7 +231,7 @@ class _Screen2IdentityVerificationState
             const SizedBox(height: 14),
             Text(
               'Position your face inside the oval frame',
-              style: AppTheme.sans(fontSize: 12.5, color: AppTheme.slateText),
+              style: AppTheme.body(fontSize: 12.5, color: AppTheme.slateText),
             ),
             const SizedBox(height: 18),
             GradientButton(
@@ -246,7 +242,7 @@ class _Screen2IdentityVerificationState
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Selfie captured & verified successfully!', style: AppTheme.sans(color: Colors.white)),
+                    content: Text('Selfie captured & verified successfully!', style: AppTheme.body(color: Colors.white)),
                     backgroundColor: AppTheme.darkNavy,
                   ),
                 );
@@ -344,19 +340,12 @@ class _Screen2IdentityVerificationState
                             children: [
                               Text(
                                 'Identity Verification',
-                                style: AppTheme.serif(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.darkNavy,
-                                ),
+                                style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 'Help us verify you are a genuine local buddy.',
-                                style: AppTheme.sans(
-                                  fontSize: 11.5,
-                                  color: AppTheme.slateText,
-                                ),
+                                style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
                               ),
                             ],
                           ),
@@ -371,19 +360,11 @@ class _Screen2IdentityVerificationState
                         children: [
                           TextSpan(
                             text: 'Government ID Proof ',
-                            style: AppTheme.sans(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.darkNavy,
-                            ),
+                            style: AppTheme.label(color: AppTheme.darkNavy),
                           ),
                           TextSpan(
                             text: '*',
-                            style: AppTheme.sans(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.primaryRed,
-                            ),
+                            style: AppTheme.label(color: AppTheme.primaryRed),
                           ),
                         ],
                       ),
@@ -419,11 +400,7 @@ class _Screen2IdentityVerificationState
                             Expanded(
                               child: Text(
                                 data.governmentIdType,
-                                style: AppTheme.sans(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.darkNavy,
-                                ),
+                                style: AppTheme.body(color: AppTheme.darkNavy),
                               ),
                             ),
                             const Icon(
@@ -443,19 +420,11 @@ class _Screen2IdentityVerificationState
                         children: [
                           TextSpan(
                             text: 'Aadhaar Number ',
-                            style: AppTheme.sans(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.darkNavy,
-                            ),
+                            style: AppTheme.label(color: AppTheme.darkNavy),
                           ),
                           TextSpan(
                             text: '*',
-                            style: AppTheme.sans(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.primaryRed,
-                            ),
+                            style: AppTheme.label(color: AppTheme.primaryRed),
                           ),
                         ],
                       ),
@@ -490,20 +459,13 @@ class _Screen2IdentityVerificationState
                             child: TextField(
                               controller: _aadhaarController,
                               keyboardType: TextInputType.number,
-                              style: AppTheme.sans(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w500,
-                                color: AppTheme.darkNavy,
-                              ),
+                              style: AppTheme.body(color: AppTheme.darkNavy),
                               decoration: InputDecoration(
                                 isDense: true,
                                 border: InputBorder.none,
                                 hintText:
                                     'Enter your 12 digit Aadhaar number',
-                                hintStyle: AppTheme.sans(
-                                  fontSize: 13,
-                                  color: AppTheme.lightSlate,
-                                ),
+                                hintStyle: AppTheme.body(color: AppTheme.lightSlate),
                               ),
                             ),
                           ),
@@ -526,19 +488,11 @@ class _Screen2IdentityVerificationState
                                   children: [
                                     TextSpan(
                                       text: 'Upload ID (Front Side) ',
-                                      style: AppTheme.sans(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppTheme.darkNavy,
-                                      ),
+                                      style: AppTheme.label(color: AppTheme.darkNavy),
                                     ),
                                     TextSpan(
                                       text: '*',
-                                      style: AppTheme.sans(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppTheme.primaryRed,
-                                      ),
+                                      style: AppTheme.label(color: AppTheme.primaryRed),
                                     ),
                                   ],
                                 ),
@@ -560,19 +514,11 @@ class _Screen2IdentityVerificationState
                                   children: [
                                     TextSpan(
                                       text: 'Upload ID (Back Side) ',
-                                      style: AppTheme.sans(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppTheme.darkNavy,
-                                      ),
+                                      style: AppTheme.label(color: AppTheme.darkNavy),
                                     ),
                                     TextSpan(
                                       text: '*',
-                                      style: AppTheme.sans(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppTheme.primaryRed,
-                                      ),
+                                      style: AppTheme.label(color: AppTheme.primaryRed),
                                     ),
                                   ],
                                 ),
@@ -592,19 +538,11 @@ class _Screen2IdentityVerificationState
                         children: [
                           TextSpan(
                             text: 'Selfie Verification ',
-                            style: AppTheme.sans(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.darkNavy,
-                            ),
+                            style: AppTheme.label(color: AppTheme.darkNavy),
                           ),
                           TextSpan(
                             text: '*',
-                            style: AppTheme.sans(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.primaryRed,
-                            ),
+                            style: AppTheme.label(color: AppTheme.primaryRed),
                           ),
                         ],
                       ),
@@ -727,11 +665,7 @@ class _Screen2IdentityVerificationState
                 const SizedBox(height: 4),
                 Text(
                   'Upload Front',
-                  style: AppTheme.sans(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.darkNavy,
-                  ),
+                  style: AppTheme.label(color: AppTheme.darkNavy),
                 ),
               ],
             ),
@@ -769,11 +703,7 @@ class _Screen2IdentityVerificationState
                     const SizedBox(height: 4),
                     Text(
                       'Back ID Uploaded',
-                      style: AppTheme.sans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.label(color: AppTheme.darkNavy),
                     ),
                   ],
                 )
@@ -796,25 +726,15 @@ class _Screen2IdentityVerificationState
                     const SizedBox(height: 4),
                     Text(
                       'Upload Back Side',
-                      style: AppTheme.sans(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.label(color: AppTheme.darkNavy),
                     ),
                     Text(
                       'JPG, PNG or PDF',
-                      style: AppTheme.sans(
-                        fontSize: 9.5,
-                        color: AppTheme.slateText,
-                      ),
+                      style: AppTheme.label(fontSize: 9.5, color: AppTheme.slateText),
                     ),
                     Text(
                       '(Max 5 MB)',
-                      style: AppTheme.sans(
-                        fontSize: 9,
-                        color: AppTheme.lightSlate,
-                      ),
+                      style: AppTheme.label(fontSize: 9, color: AppTheme.lightSlate),
                     ),
                   ],
                 ),
@@ -858,27 +778,17 @@ class _Screen2IdentityVerificationState
             const SizedBox(height: 8),
             Text(
               data.selfieUploaded ? 'Selfie Captured ✓' : 'Take a Selfie',
-              style: AppTheme.sans(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.darkNavy,
-              ),
+              style: AppTheme.destinationName(color: AppTheme.darkNavy),
             ),
             const SizedBox(height: 3),
             Text(
               'Make sure your face is clearly visible',
-              style: AppTheme.sans(
-                fontSize: 11,
-                color: AppTheme.slateText,
-              ),
+              style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
             ),
             const SizedBox(height: 2),
             Text(
               'JPG, PNG or PDF • Max 5 MB',
-              style: AppTheme.sans(
-                fontSize: 10,
-                color: AppTheme.lightSlate,
-              ),
+              style: AppTheme.label(fontSize: 10, color: AppTheme.lightSlate),
             ),
           ],
         ),

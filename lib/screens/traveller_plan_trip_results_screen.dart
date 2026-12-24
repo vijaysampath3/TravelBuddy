@@ -211,7 +211,7 @@ class _TravellerPlanTripResultsScreenState
       SnackBar(
         content: Text(
           'Added ${exp.title} to Cart!',
-          style: AppTheme.sans(color: Colors.white),
+          style: AppTheme.body(color: Colors.white),
         ),
         backgroundColor: AppTheme.darkNavy,
         behavior: SnackBarBehavior.floating,
@@ -244,7 +244,7 @@ class _TravellerPlanTripResultsScreenState
         SnackBar(
           content: Text(
             'Your cart is empty. Tap Add to Cart on any experience!',
-            style: AppTheme.sans(color: Colors.white),
+            style: AppTheme.body(color: Colors.white),
           ),
           backgroundColor: AppTheme.darkNavy,
         ),
@@ -317,11 +317,7 @@ class _TravellerPlanTripResultsScreenState
                               widget.destination,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTheme.sans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.darkNavy,
-                              ),
+                              style: AppTheme.body(color: AppTheme.darkNavy),
                             ),
                           ),
                         ],
@@ -361,11 +357,7 @@ class _TravellerPlanTripResultsScreenState
                                   ),
                                   child: Text(
                                     '${items.length}',
-                                    style: AppTheme.sans(
-                                      fontSize: 8,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
+                                    style: AppTheme.label(fontSize: 9, color: Colors.white),
                                   ),
                                 ),
                               ),
@@ -407,12 +399,7 @@ class _TravellerPlanTripResultsScreenState
                       ),
                       child: Text(
                         cat,
-                        style: AppTheme.sans(
-                          fontSize: 12,
-                          fontWeight:
-                              selected ? FontWeight.bold : FontWeight.w600,
-                          color: selected ? Colors.white : AppTheme.darkNavy,
-                        ),
+                        style: AppTheme.label(color: selected ? Colors.white : AppTheme.darkNavy),
                       ),
                     ),
                   );
@@ -428,11 +415,7 @@ class _TravellerPlanTripResultsScreenState
                 children: [
                   Text(
                     '${results.length} experiences',
-                    style: AppTheme.sans(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.slateText,
-                    ),
+                    style: AppTheme.body(fontSize: 12.5, color: AppTheme.slateText),
                   ),
                   PopupMenuButton<String>(
                     onSelected: (v) => setState(() => _sortBy = v),
@@ -454,10 +437,7 @@ class _TravellerPlanTripResultsScreenState
                       children: [
                         Text(
                           'Sort by  ',
-                          style: AppTheme.sans(
-                            fontSize: 12,
-                            color: AppTheme.slateText,
-                          ),
+                          style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
                         ),
                         const Icon(
                           Icons.swap_vert_rounded,
@@ -466,11 +446,7 @@ class _TravellerPlanTripResultsScreenState
                         ),
                         Text(
                           ' $_sortBy',
-                          style: AppTheme.sans(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.darkNavy,
-                          ),
+                          style: AppTheme.button(fontSize: 12, color: AppTheme.darkNavy),
                         ),
                         const Icon(
                           Icons.keyboard_arrow_down_rounded,
@@ -574,11 +550,7 @@ class _TravellerPlanTripResultsScreenState
                           const SizedBox(width: 3),
                           Text(
                             'Most Popular',
-                            style: AppTheme.sans(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.darkNavy,
-                            ),
+                            style: AppTheme.label(fontSize: 10.5, color: AppTheme.darkNavy),
                           ),
                         ],
                       ),
@@ -611,7 +583,7 @@ class _TravellerPlanTripResultsScreenState
                                 added
                                     ? 'Saved ${exp.title} to Wishlist!'
                                     : 'Removed from Wishlist',
-                                style: AppTheme.sans(color: Colors.white),
+                                style: AppTheme.body(color: Colors.white),
                               ),
                               backgroundColor: AppTheme.darkNavy,
                               duration: const Duration(milliseconds: 1100),
@@ -654,28 +626,21 @@ class _TravellerPlanTripResultsScreenState
                       children: [
                         Text(
                           '${exp.category} • ${exp.city}',
-                          style: AppTheme.sans(
-                            fontSize: 10.5,
-                            color: AppTheme.slateText,
-                          ),
+                          style: AppTheme.label(fontSize: 10.5, color: AppTheme.slateText),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           exp.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTheme.serif(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.darkNavy,
-                          ),
+                          style: AppTheme.cardTitle(fontSize: 15.5, color: AppTheme.darkNavy),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           exp.description,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTheme.sans(
+                          style: AppTheme.body(
                             fontSize: 11,
                             color: AppTheme.slateText,
                             height: 1.35,
@@ -694,7 +659,7 @@ class _TravellerPlanTripResultsScreenState
                                 const SizedBox(width: 3),
                                 Text(
                                   exp.duration,
-                                  style: AppTheme.sans(
+                                  style: AppTheme.label(
                                     fontSize: 10.5,
                                     color: AppTheme.slateText,
                                   ),
@@ -709,7 +674,7 @@ class _TravellerPlanTripResultsScreenState
                                 const SizedBox(width: 3),
                                 Text(
                                   exp.suitableFor,
-                                  style: AppTheme.sans(
+                                  style: AppTheme.label(
                                     fontSize: 10.5,
                                     color: AppTheme.slateText,
                                   ),
@@ -729,11 +694,7 @@ class _TravellerPlanTripResultsScreenState
                                 exp.rating,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTheme.sans(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.darkNavy,
-                                ),
+                                style: AppTheme.label(fontSize: 10.5, color: AppTheme.darkNavy),
                               ),
                             ),
                           ],
@@ -747,19 +708,15 @@ class _TravellerPlanTripResultsScreenState
                     children: [
                       Text(
                         '₹${exp.price}',
-                        style: AppTheme.sans(
+                        style: AppTheme.price(
                           fontSize: 18,
-                          fontWeight: FontWeight.w800,
                           color: AppTheme.primaryOrange,
                           height: 1.05,
                         ),
                       ),
                       Text(
                         'per person',
-                        style: AppTheme.sans(
-                          fontSize: 10,
-                          color: AppTheme.slateText,
-                        ),
+                        style: AppTheme.label(fontSize: 10, color: AppTheme.slateText),
                       ),
                       const SizedBox(height: 10),
                       GestureDetector(
@@ -790,11 +747,7 @@ class _TravellerPlanTripResultsScreenState
                               const SizedBox(width: 4),
                               Text(
                                 'Add to Cart',
-                                style: AppTheme.sans(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
+                                style: AppTheme.button(fontSize: 12, color: Colors.white),
                               ),
                             ],
                           ),

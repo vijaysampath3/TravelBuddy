@@ -187,11 +187,7 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                             children: [
                               Text(
                                 'Skip',
-                                style: AppTheme.sans(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.darkNavy,
-                                ),
+                                style: AppTheme.button(color: AppTheme.darkNavy),
                               ),
                               const Icon(
                                 Icons.arrow_forward_rounded,
@@ -221,12 +217,7 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                       ),
                       Text(
                         'TRAVEL BUDDY',
-                        style: AppTheme.sans(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          letterSpacing: 1.2,
-                        ),
+                        style: AppTheme.label(color: Colors.white, letterSpacing: 1.2),
                       ),
                     ],
                   ),
@@ -242,18 +233,16 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                       children: [
                         TextSpan(
                           text: 'How long will you\n',
-                          style: AppTheme.serif(
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
+                          style: AppTheme.destinationTitle(
+                            fontSize: 25,
                             color: Colors.white,
                             height: 1.2,
                           ),
                         ),
                         TextSpan(
                           text: 'be staying?',
-                          style: AppTheme.serif(
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
+                          style: AppTheme.destinationTitle(
+                            fontSize: 25,
                             color: AppTheme.primaryOrange,
                             height: 1.2,
                           ),
@@ -270,7 +259,7 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                   right: 90,
                   child: Text(
                     'Help us plan the best recommendations\nfor your trip.',
-                    style: AppTheme.sans(
+                    style: AppTheme.body(
                       fontSize: 12,
                       color: Colors.white.withValues(alpha: 0.88),
                       height: 1.4,
@@ -331,11 +320,7 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                               children: [
                                 Text(
                                   opt.label,
-                                  style: AppTheme.sans(
-                                    fontSize: 14,
-                                    fontWeight: isSelected
-                                        ? FontWeight.bold
-                                        : FontWeight.w600,
+                                  style: AppTheme.destinationName(
                                     color: isSelected
                                         ? AppTheme.primaryOrange
                                         : AppTheme.darkNavy,
@@ -344,7 +329,7 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   opt.subtitle,
-                                  style: AppTheme.sans(
+                                  style: AppTheme.body(
                                     fontSize: 11.5,
                                     color: AppTheme.slateText,
                                   ),
@@ -414,11 +399,7 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                 children: [
                   Text(
                     'Continue',
-                    style: AppTheme.sans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
+                    style: AppTheme.button(fontSize: 14, color: Colors.white),
                   ),
                   const SizedBox(width: 8),
                   const Icon(Icons.arrow_forward_rounded,

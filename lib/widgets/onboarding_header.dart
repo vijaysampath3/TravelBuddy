@@ -182,11 +182,7 @@ class OnboardingHeader extends StatelessWidget {
                             children: [
                               Text(
                                 'Skip',
-                                style: AppTheme.sans(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.darkNavy,
-                                ),
+                                style: AppTheme.button(color: AppTheme.darkNavy),
                               ),
                               const SizedBox(width: 4),
                               const Icon(
@@ -218,12 +214,7 @@ class OnboardingHeader extends StatelessWidget {
                       ),
                       Text(
                         tag!,
-                        style: AppTheme.sans(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.primaryOrange,
-                          letterSpacing: 1.2,
-                        ),
+                        style: AppTheme.label(color: AppTheme.primaryOrange, letterSpacing: 1.2),
                       ),
                     ],
                   ),
@@ -244,7 +235,7 @@ class OnboardingHeader extends StatelessWidget {
                     constraints: BoxConstraints(maxWidth: screenWidth * 0.72),
                     child: Text(
                       subtitle!,
-                      style: AppTheme.sans(
+                      style: AppTheme.body(
                         fontSize: 12,
                         color: AppTheme.slateText,
                         height: 1.35,

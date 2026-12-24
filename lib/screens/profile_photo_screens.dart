@@ -19,7 +19,7 @@ class ProfilePhotoViewScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         title: Text(
           'Profile photo',
-          style: AppTheme.sans(color: Colors.white, fontSize: 16),
+          style: AppTheme.sectionHeading(color: Colors.white),
         ),
       ),
       body: InteractiveViewer(
@@ -31,7 +31,7 @@ class ProfilePhotoViewScreen extends StatelessWidget {
             errorBuilder: (context, error, stackTrace) => Center(
               child: Text(
                 'Could not load the photo.',
-                style: AppTheme.sans(color: Colors.white70, fontSize: 13),
+                style: AppTheme.body(color: Colors.white70),
               ),
             ),
           ),
@@ -154,7 +154,7 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen> {
               padding: const EdgeInsets.all(16),
               child: Text(
                 'Drag and pinch to adjust',
-                style: AppTheme.sans(color: Colors.white, fontSize: 14),
+                style: AppTheme.body(color: Colors.white),
               ),
             ),
             Expanded(child: LayoutBuilder(builder: _buildCropArea)),
@@ -168,18 +168,14 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen> {
                         _isSaving ? null : () => Navigator.of(context).pop(),
                     child: Text(
                       'Cancel',
-                      style: AppTheme.sans(color: Colors.white, fontSize: 15),
+                      style: AppTheme.button(color: Colors.white, fontSize: 14),
                     ),
                   ),
                   TextButton(
                     onPressed: _isSaving ? null : _save,
                     child: Text(
                       _isSaving ? 'Saving...' : 'Done',
-                      style: AppTheme.sans(
-                        color: AppTheme.primaryOrange,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: AppTheme.button(color: AppTheme.primaryOrange, fontSize: 14),
                     ),
                   ),
                 ],

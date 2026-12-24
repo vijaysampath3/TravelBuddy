@@ -91,7 +91,7 @@ class _ReelDetails extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 item.title,
-                style: AppTheme.serif(fontSize: 27, height: 1.15),
+                style: AppTheme.destinationTitle(fontSize: 25, height: 1.15),
               ),
               const SizedBox(height: 6),
               Row(
@@ -105,10 +105,7 @@ class _ReelDetails extends StatelessWidget {
                   Expanded(
                     child: Text(
                       item.location,
-                      style: AppTheme.sans(
-                        color: AppTheme.slateText,
-                        fontSize: 13,
-                      ),
+                      style: AppTheme.body(color: AppTheme.slateText),
                     ),
                   ),
                 ],
@@ -116,11 +113,7 @@ class _ReelDetails extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 item.description,
-                style: AppTheme.sans(
-                  color: AppTheme.darkBlue,
-                  fontSize: 14,
-                  height: 1.55,
-                ),
+                style: AppTheme.body(color: AppTheme.darkBlue, height: 1.55),
               ),
               const SizedBox(height: 20),
               for (var i = 0; i < item.facts.length; i += 2)
@@ -178,11 +171,7 @@ class _ReelDetails extends StatelessWidget {
                   ),
                   child: Text(
                     item.addedToTrip ? 'Remove from trip' : 'Add to trip',
-                    style: AppTheme.sans(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppTheme.button(color: Colors.white, fontSize: 14),
                   ),
                 ),
               ),
@@ -215,12 +204,12 @@ class _FactTile extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             fact.label,
-            style: AppTheme.sans(color: AppTheme.slateText, fontSize: 11.5),
+            style: AppTheme.label(color: AppTheme.slateText),
           ),
           const SizedBox(height: 2),
           Text(
             fact.value,
-            style: AppTheme.sans(fontSize: 13.5, fontWeight: FontWeight.w600),
+            style: AppTheme.body(),
           ),
         ],
       ),
@@ -246,7 +235,7 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppTheme.serif(fontSize: 19)),
+          Text(title, style: AppTheme.sectionHeading()),
           const SizedBox(height: 10),
           for (final line in lines)
             Padding(
@@ -262,11 +251,7 @@ class _Section extends StatelessWidget {
                   Expanded(
                     child: Text(
                       line,
-                      style: AppTheme.sans(
-                        color: AppTheme.darkBlue,
-                        fontSize: 13.5,
-                        height: 1.45,
-                      ),
+                      style: AppTheme.body(color: AppTheme.darkBlue, height: 1.45),
                     ),
                   ),
                 ],

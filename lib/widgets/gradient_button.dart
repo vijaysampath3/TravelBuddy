@@ -9,7 +9,6 @@ class GradientButton extends StatelessWidget {
   final double height;
   final double? width;
   final double fontSize;
-  final FontWeight fontWeight;
   final EdgeInsetsGeometry padding;
 
   const GradientButton({
@@ -20,8 +19,7 @@ class GradientButton extends StatelessWidget {
     this.showArrow = true,
     this.height = 54,
     this.width,
-    this.fontSize = 16,
-    this.fontWeight = FontWeight.w600,
+    this.fontSize = 14,
     this.padding = const EdgeInsets.symmetric(horizontal: 24),
   });
 
@@ -65,9 +63,8 @@ class GradientButton extends StatelessWidget {
                       const SizedBox(width: 10),
                       Text(
                         text,
-                        style: AppTheme.sans(
+                        style: AppTheme.button(
                           fontSize: fontSize,
-                          fontWeight: fontWeight,
                           color: Colors.white,
                           letterSpacing: 0.2,
                         ),
@@ -81,9 +78,8 @@ class GradientButton extends StatelessWidget {
                         child: Center(
                           child: Text(
                             text,
-                            style: AppTheme.sans(
+                            style: AppTheme.button(
                               fontSize: fontSize,
-                              fontWeight: fontWeight,
                               color: Colors.white,
                               letterSpacing: 0.2,
                             ),

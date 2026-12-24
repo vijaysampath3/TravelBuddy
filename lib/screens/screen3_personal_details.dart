@@ -162,10 +162,10 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(title, style: AppTheme.serif(fontSize: 18, fontWeight: FontWeight.bold)),
+        title: Text(title, style: AppTheme.sectionHeading()),
         content: TextField(
           controller: controller,
-          style: AppTheme.sans(fontSize: 14),
+          style: AppTheme.body(),
           decoration: InputDecoration(
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
@@ -173,7 +173,7 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: AppTheme.sans(color: AppTheme.slateText)),
+            child: Text('Cancel', style: AppTheme.button(color: AppTheme.slateText)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -185,13 +185,13 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Updated to ${controller.text}', style: AppTheme.sans(color: Colors.white)),
+                  content: Text('Updated to ${controller.text}', style: AppTheme.body(color: Colors.white)),
                   backgroundColor: AppTheme.darkNavy,
                   duration: const Duration(seconds: 2),
                 ),
               );
             },
-            child: const Text('Update', style: TextStyle(color: Colors.white)),
+            child: Text('Update', style: AppTheme.button(color: Colors.white)),
           ),
         ],
       ),
@@ -273,19 +273,12 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
                             children: [
                               Text(
                                 'Personal Details',
-                                style: AppTheme.serif(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.darkNavy,
-                                ),
+                                style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 'Your basic information from your verified account.',
-                                style: AppTheme.sans(
-                                  fontSize: 11.5,
-                                  color: AppTheme.slateText,
-                                ),
+                                style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
                               ),
                             ],
                           ),
@@ -401,19 +394,12 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
                             children: [
                               Text(
                                 'Verify Your Account',
-                                style: AppTheme.serif(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.darkNavy,
-                                ),
+                                style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 "We'll send verification codes to confirm your email and mobile number.",
-                                style: AppTheme.sans(
-                                  fontSize: 11.5,
-                                  color: AppTheme.slateText,
-                                ),
+                                style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
                               ),
                             ],
                           ),
@@ -446,7 +432,7 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
                         _startTimer();
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('New 6-digit verification code sent to ${_emailController.text}', style: AppTheme.sans(color: Colors.white)),
+                            content: Text('New 6-digit verification code sent to ${_emailController.text}', style: AppTheme.body(color: Colors.white)),
                             backgroundColor: AppTheme.darkNavy,
                           ),
                         );
@@ -478,7 +464,7 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
                         _startTimer();
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('New 6-digit verification code sent to ${_phoneController.text}', style: AppTheme.sans(color: Colors.white)),
+                            content: Text('New 6-digit verification code sent to ${_phoneController.text}', style: AppTheme.body(color: Colors.white)),
                             backgroundColor: AppTheme.darkNavy,
                           ),
                         );
@@ -517,17 +503,16 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
                               children: [
                                 Text(
                                   'Your information is secure',
-                                  style: AppTheme.sans(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
+                                  style: AppTheme.destinationName(
+                                    fontSize: 12,
                                     color: AppTheme.darkNavy,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   'We use industry-standard encryption to keep your information safe and private.',
-                                  style: AppTheme.sans(
-                                    fontSize: 10,
+                                  style: AppTheme.body(
+                                    fontSize: 11,
                                     color: AppTheme.slateText,
                                     height: 1.3,
                                   ),
@@ -579,19 +564,11 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
             children: [
               TextSpan(
                 text: label,
-                style: AppTheme.sans(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.darkNavy,
-                ),
+                style: AppTheme.label(color: AppTheme.darkNavy),
               ),
               TextSpan(
                 text: ' *',
-                style: AppTheme.sans(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.primaryRed,
-                ),
+                style: AppTheme.label(color: AppTheme.primaryRed),
               ),
             ],
           ),
@@ -627,19 +604,12 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
                   readOnly: onTrailingTap != null,
                   onTap: onTrailingTap,
                   obscureText: isPassword && obscureText,
-                  style: AppTheme.sans(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.darkNavy,
-                  ),
+                  style: AppTheme.body(color: AppTheme.darkNavy),
                   decoration: InputDecoration(
                     isDense: true,
                     border: InputBorder.none,
                     hintText: hint,
-                    hintStyle: AppTheme.sans(
-                      fontSize: 13,
-                      color: AppTheme.lightSlate,
-                    ),
+                    hintStyle: AppTheme.body(color: AppTheme.lightSlate),
                   ),
                 ),
               ),
@@ -716,21 +686,14 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
                   children: [
                     Text(
                       title,
-                      style: AppTheme.sans(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.destinationName(fontSize: 12.5, color: AppTheme.darkNavy),
                     ),
                     const SizedBox(height: 1),
                     Text(
                       subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTheme.sans(
-                        fontSize: 10.5,
-                        color: AppTheme.slateText,
-                      ),
+                      style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                     ),
                   ],
                 ),
@@ -749,11 +712,7 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
                     const SizedBox(width: 3),
                     Text(
                       'Change',
-                      style: AppTheme.sans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF3B82F6),
-                      ),
+                      style: AppTheme.button(fontSize: 12, color: const Color(0xFF3B82F6)),
                     ),
                   ],
                 ),
@@ -781,11 +740,7 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
                       keyboardType: TextInputType.number,
                       textAlign: TextAlign.center,
                       maxLength: 1,
-                      style: AppTheme.sans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.darkNavy,
-                      ),
+                      style: AppTheme.price(color: AppTheme.darkNavy),
                       decoration: const InputDecoration(
                         counterText: '',
                         border: InputBorder.none,
@@ -815,10 +770,7 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
                 child: Text(
                   "Didn't receive the code?",
                   overflow: TextOverflow.ellipsis,
-                  style: AppTheme.sans(
-                    fontSize: 10.5,
-                    color: AppTheme.slateText,
-                  ),
+                  style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
                 ),
               ),
               const SizedBox(width: 8),
@@ -835,11 +787,7 @@ class _Screen3PersonalDetailsState extends State<Screen3PersonalDetails> {
                     const SizedBox(width: 3),
                     Text(
                       'Resend in $timerText',
-                      style: AppTheme.sans(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.primaryOrange,
-                      ),
+                      style: AppTheme.button(fontSize: 12, color: AppTheme.primaryOrange),
                     ),
                   ],
                 ),
