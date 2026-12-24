@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import '../models/trip_cart_item.dart';
 import '../models/vizag_hotels.dart';
-import '../models/vizag_reels.dart';
 import '../models/wishlist_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/reel_details_sheet.dart';
@@ -197,7 +196,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
       id: 'simhachalam',
       name: 'Simhachalam Temple',
       category: 'Heritage',
-      subtitle: '11th Century Kalinga Architecture',
+      subtitle: '13th Century Kalinga Architecture',
       imagePath: 'assets/images/booking_simhachalam.png',
       position: LatLng(17.7664, 83.2505),
       rating: '4.9 (4.2K)',
@@ -214,6 +213,15 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
       imagePath: 'assets/images/reel_lumbini_park.jpg',
       position: LatLng(17.7412, 83.3442),
       distance: '3.4 km',
+    ),
+    _MapPlace.guide(
+      id: 'tenneti_park',
+      name: 'Tenneti Park',
+      category: 'Viewpoints',
+      subtitle: 'Sea Views • MV Maa Ship',
+      imagePath: 'assets/images/reel_tenneti_park.jpg',
+      position: LatLng(17.7476, 83.3499),
+      distance: '4.3 km',
     ),
     _MapPlace.guide(
       id: 'thotlakonda',
@@ -456,26 +464,13 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     );
   }
 
-  Future<void> _openGuide(_MapPlace place) async {
-    final reel = vizagReels.where((r) => r.title == place.name).firstOrNull;
-    if (reel == null) return;
-    await showReelDetailsSheet(
-      context,
-      destination: reel,
-      onToggleTrip: () {
-        reel.addedToTrip = !reel.addedToTrip;
-        _showSnack(
-          reel.addedToTrip
-              ? 'Added ${reel.title} to your Vizag Trip'
-              : 'Removed from Trip',
-        );
-      },
-    );
-  }
-
   Future<void> _openPlaceOptions(_MapPlace place) async {
     if (place.isGuide) {
-      await _openGuide(place);
+      await openPlaceGuide(
+        context,
+        title: place.name,
+        showMessage: _showSnack,
+      );
       return;
     }
     if (place.isHotel) {
@@ -888,7 +883,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                           onTap: () {
                             final added = WishlistStore.instance.toggle(
                               place.isGuide
-                                  ? WishlistDestination(
+                                  ? WishlistDestination.guide(
                                       title: place.name,
                                       subtitle:
                                           '${place.category} • Visakhapatnam',

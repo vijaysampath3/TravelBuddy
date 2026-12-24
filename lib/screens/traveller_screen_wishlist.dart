@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/trip_cart_item.dart';
 import '../models/wishlist_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/reel_details_sheet.dart';
 import 'traveller_place_options_screen.dart';
 
 class TravellerWishlistScreen extends StatelessWidget {
@@ -47,6 +48,28 @@ class TravellerWishlistScreen extends StatelessWidget {
     BuildContext context,
     WishlistDestination dest,
   ) async {
+    if (dest.isGuide) {
+      await openPlaceGuide(
+        context,
+        title: dest.title,
+        showMessage: (message) {
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(message, style: AppTheme.sans(color: Colors.white)),
+              backgroundColor: AppTheme.darkNavy,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              duration: const Duration(milliseconds: 1700),
+            ),
+          );
+        },
+      );
+      return;
+    }
     final added = await Navigator.of(context).push<TripCartItem>(
       MaterialPageRoute(
         builder: (_) => TravellerPlaceOptionsScreen(
@@ -346,7 +369,9 @@ class TravellerWishlistScreen extends StatelessWidget {
                                                   alignment:
                                                       Alignment.centerLeft,
                                                   child: Text(
-                                                    'From ₹${dest.adultPrice}',
+                                                    dest.isGuide
+                                                        ? 'Travel guide'
+                                                        : 'From ₹${dest.adultPrice}',
                                                     maxLines: 1,
                                                     style: AppTheme.sans(
                                                       fontSize: 13,
@@ -371,7 +396,9 @@ class TravellerWishlistScreen extends StatelessWidget {
                                                       BorderRadius.circular(14),
                                                 ),
                                                 child: Text(
-                                                  'Options →',
+                                                  dest.isGuide
+                                                      ? 'View →'
+                                                      : 'Options →',
                                                   maxLines: 1,
                                                   style: AppTheme.sans(
                                                     fontSize: 10.5,

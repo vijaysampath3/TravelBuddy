@@ -24,7 +24,7 @@ class TravellerHomeScreen extends StatefulWidget {
 }
 
 class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
-  int _selectedCategoryIndex = 0;
+  int? _selectedCategoryIndex; // Nothing is selected until it is tapped.
   // Open straight into Reels (index 3) when Traveller page loads
   int _selectedNavIndex = 3;
   late TextEditingController _searchCtrl;
@@ -596,10 +596,10 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
                     final item = _categories[i];
                     final isSelected = _selectedCategoryIndex == i;
                     return GestureDetector(
-                      onTap: () {
+                      onTap: () async {
                         setState(() => _selectedCategoryIndex = i);
                         if (item.label == 'Explore' || item.label == 'Hotels') {
-                          Navigator.of(context).push(
+                          await Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => TravellerExploreMapScreen(
                                 initialFilter:
@@ -607,6 +607,9 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen> {
                               ),
                             ),
                           );
+                          if (mounted) {
+                            setState(() => _selectedCategoryIndex = null);
+                          }
                           return;
                         }
                         ScaffoldMessenger.of(context).showSnackBar(

@@ -116,7 +116,7 @@ class _TravellerReelsViewState extends State<TravellerReelsView> {
                 },
                 onToggleSave: () {
                   final added = WishlistStore.instance.toggle(
-                    WishlistDestination(
+                    WishlistDestination.guide(
                       title: destination.title,
                       subtitle: destination.location,
                       imagePath: destination.imageUrl,

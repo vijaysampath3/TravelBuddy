@@ -247,4 +247,49 @@ final List<Destination> vizagReels = [
           '1,000 steps.',
     ],
   ),
+  Destination(
+    id: 5,
+    location: 'Jodugullapalem, Beach Road, Visakhapatnam',
+    title: 'Tenneti Park',
+    description:
+        'A leafy clifftop garden above the Bay of Bengal, right across from '
+        'Kailasagiri. Sea views open up between the trees, steps lead down '
+        'to the sand, and the stranded cargo ship MV Maa rests on the shore '
+        'below.',
+    imageUrl: 'assets/images/reel_tenneti_park.jpg',
+    videoAsset: 'assets/videos/reel_tenneti_park.mp4',
+    tags: [
+      'Sea View',
+      'MV Maa Ship',
+      'Garden Walks',
+      'Free Entry',
+      'Family Friendly',
+      'Photography',
+    ],
+    facts: const [
+      ReelFact(Icons.schedule_rounded, 'Usual hours', '6 AM to 9 PM, daily'),
+      ReelFact(Icons.confirmation_number_rounded, 'Entry', 'Free'),
+      ReelFact(Icons.calendar_month_rounded, 'Season', 'October to March'),
+      ReelFact(
+        Icons.warning_amber_rounded,
+        'Swimming',
+        'Not advised, rocky shore',
+      ),
+    ],
+    highlights: const [
+      'Wide Bay of Bengal views from shaded garden paths',
+      'MV Maa, a cargo ship that ran aground in October 2020',
+      'Steps from the park straight down to the beach',
+      'Named after freedom fighter Tenneti Viswanadham, whose statue stands '
+          'at the entrance',
+    ],
+    tips: const [
+      'Enjoy the sea from the shore. The beach is rocky, the waves are '
+          'strong, and drownings have been reported nearby.',
+      'See the ship from a distance and do not try to climb aboard.',
+      'In summer, come in the evening for the sea breeze.',
+      'Pair it with Kailasagiri across the road, or Lumbini Park nearby.',
+      'Hours can change, so check before you go.',
+    ],
+  ),
 ];

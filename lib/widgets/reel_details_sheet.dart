@@ -2,6 +2,29 @@ import 'package:flutter/material.dart';
 import '../models/vizag_reels.dart';
 import '../theme/app_theme.dart';
 
+/// Opens the details of the reel called [title] from outside the feed.
+/// [showMessage] reports adding it to, or removing it from, the trip.
+Future<void> openPlaceGuide(
+  BuildContext context, {
+  required String title,
+  required ValueChanged<String> showMessage,
+}) async {
+  final reel = vizagReels.where((r) => r.title == title).firstOrNull;
+  if (reel == null) return;
+  await showReelDetailsSheet(
+    context,
+    destination: reel,
+    onToggleTrip: () {
+      reel.addedToTrip = !reel.addedToTrip;
+      showMessage(
+        reel.addedToTrip
+            ? 'Added ${reel.title} to your Vizag Trip'
+            : 'Removed from Trip',
+      );
+    },
+  );
+}
+
 /// Opens the full place details for a reel.
 Future<void> showReelDetailsSheet(
   BuildContext context, {

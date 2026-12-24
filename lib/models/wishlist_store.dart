@@ -9,6 +9,10 @@ class WishlistDestination {
   final String duration;
   final String rating;
 
+  /// We sell no tickets for this save, so it has no price or rating to show.
+  /// Opening it shows the details of the reel with the same title.
+  final bool isGuide;
+
   const WishlistDestination({
     required this.title,
     required this.subtitle,
@@ -17,7 +21,17 @@ class WishlistDestination {
     this.childPrice = 299,
     this.duration = '2 – 3 hours',
     this.rating = '4.8 (2.1K)',
-  });
+  }) : isGuide = false;
+
+  const WishlistDestination.guide({
+    required this.title,
+    required this.subtitle,
+    required this.imagePath,
+  })  : adultPrice = 0,
+        childPrice = 0,
+        duration = '',
+        rating = '',
+        isGuide = true;
 }
 
 class WishlistStore {

@@ -156,7 +156,11 @@ void main() {
 
   testWidgets('places without tickets open the reel details', (tester) async {
     await openFromHome(tester, 'Explore');
-    for (final name in ['Lumbini Park', 'Thotlakonda Beach']) {
+    for (final name in [
+      'Lumbini Park',
+      'Tenneti Park',
+      'Thotlakonda Beach',
+    ]) {
       await tester.enterText(find.byType(TextField), name.toLowerCase());
       await tester.pumpAndSettle();
       expect(find.text('Travel guide'), findsOneWidget);
@@ -172,5 +176,28 @@ void main() {
       expect(find.textContaining('Added $name'), findsOneWidget);
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Explore is not highlighted on Home, also after the map closes',
+      (tester) async {
+    FontWeight? weight(String label) =>
+        tester.widget<Text>(find.text(label).first).style?.fontWeight;
+    await openFromHome(tester, 'Explore');
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(TravellerExploreMapScreen), findsNothing);
+    for (final label in ['Explore', 'Hotels', 'Transport']) {
+      expect(weight(label), FontWeight.w500, reason: label);
+    }
+
+    // A fresh Home page starts with nothing selected either.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(MaterialApp(
+      home: TravellerHomeScreen(data: TravellerRegistrationData()),
+    ));
+    await tester.pump();
+    await tester.tap(find.text('Home'));
+    await tester.pump();
+    expect(weight('Explore'), FontWeight.w500);
   });
 }
