@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:travelbuddy/models/vizag_reels.dart';
 import 'package:travelbuddy/screens/traveller_reels_view.dart';
+import 'package:travelbuddy/services/remote_content.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 /// Stands in for the native player and lets a test end a video.
@@ -67,6 +68,20 @@ void main() {
   Future<void> openReels(WidgetTester tester) async {
     player = FakeVideoPlayer();
     VideoPlayerPlatform.instance = player;
+    // The bundled reels have no video, so give each one a stand-in.
+    RemoteContent.reels.content.value = [
+      for (final reel in vizagReels)
+        Destination(
+          title: reel.title,
+          location: reel.location,
+          description: reel.description,
+          imageUrl: reel.imageUrl,
+          video: 'test.mp4',
+          tags: reel.tags,
+          facts: reel.facts,
+        ),
+    ];
+    addTearDown(() => RemoteContent.reels.content.value = vizagReels);
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);

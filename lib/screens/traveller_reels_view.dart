@@ -55,10 +55,14 @@ class _TravellerReelsViewState extends State<TravellerReelsView> {
 
   /// Stays on the reel being watched if it is still in the feed.
   void _onReelsChanged() {
-    final watching = _destinations.elementAtOrNull(_currentPage)?.key;
+    final watching = _destinations.elementAtOrNull(_currentPage);
     setState(() {
       _readReels();
-      final index = _destinations.indexWhere((d) => d.key == watching);
+      var index = _destinations.indexWhere((d) => d.key == watching?.key);
+      // A reel bundled without its video is the same one by title.
+      if (index < 0) {
+        index = _destinations.indexWhere((d) => d.title == watching?.title);
+      }
       _currentPage = index >= 0
           ? index
           : _currentPage.clamp(0, max(0, _destinations.length - 1));

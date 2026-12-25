@@ -10,7 +10,6 @@ class OnboardingSlide {
   final String cardDescription;
   final IconData icon;
   final String imagePath;
-  final String fallbackImagePath;
 
   const OnboardingSlide({
     required this.prefixWord,
@@ -19,7 +18,6 @@ class OnboardingSlide {
     required this.cardDescription,
     required this.icon,
     required this.imagePath,
-    required this.fallbackImagePath,
   });
 }
 
@@ -42,7 +40,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       cardDescription: 'Find beautiful beaches, viewpoints and local favourites.',
       icon: Icons.location_on_rounded,
       imagePath: 'assets/images/onboarding_discover.png',
-      fallbackImagePath: 'assets/images/onboarding_clean_1.png',
     ),
     OnboardingSlide(
       prefixWord: 'Connect',
@@ -51,7 +48,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       cardDescription: 'Meet trusted locals and discover real stories.',
       icon: Icons.people_alt_rounded,
       imagePath: 'assets/images/onboarding_connect.png',
-      fallbackImagePath: 'assets/images/onboarding_clean_2.png',
     ),
     OnboardingSlide(
       prefixWord: 'Plan',
@@ -60,7 +56,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       cardDescription: 'Build your itinerary with places, stays, transport and more.',
       icon: Icons.calendar_month_rounded,
       imagePath: 'assets/images/onboarding_plan.png',
-      fallbackImagePath: 'assets/images/onboarding_clean_3.png',
     ),
     OnboardingSlide(
       prefixWord: 'Travel',
@@ -69,7 +64,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       cardDescription: 'Get helpful guidance and travel with confidence.',
       icon: Icons.gpp_good_rounded,
       imagePath: 'assets/images/onboarding_safe.png',
-      fallbackImagePath: 'assets/images/onboarding_clean_4.png',
     ),
   ];
 
@@ -222,10 +216,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: Image.asset(
                 slide.imagePath,
                 fit: BoxFit.cover,
-                errorBuilder: (ctx, err, stack) => Image.asset(
-                  slide.fallbackImagePath,
-                  fit: BoxFit.cover,
-                ),
               ),
             ),
 

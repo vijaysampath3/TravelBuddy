@@ -5,13 +5,23 @@ import 'package:travelbuddy/models/vizag_reels.dart';
 import 'package:travelbuddy/screens/traveller_reels_view.dart';
 
 void main() {
-  testWidgets('every reel has its video and poster bundled', (tester) async {
+  testWidgets('every bundled reel has its poster, and videos come from the server', (tester) async {
     for (final reel in vizagReels) {
-      for (final asset in [reel.imageUrl, reel.video!]) {
-        final data = await tester.runAsync(() => rootBundle.load(asset));
-        expect(data!.lengthInBytes, greaterThan(0), reason: asset);
-      }
+      final asset = reel.imageUrl;
+      final data = await tester.runAsync(() => rootBundle.load(asset));
+      expect(data!.lengthInBytes, greaterThan(0), reason: asset);
     }
+    final loaded = Destination.fromJson({
+      'title': 'Lumbini Park',
+      'location': '',
+      'description': '',
+      'image_path': 'reel_lumbini_park.jpg',
+      'video_path': 'reel_lumbini_park.mp4',
+      'tags': <String>[],
+      'facts': <Object>[],
+    }, mediaBase: 'https://example.com/');
+    expect(loaded.video, 'https://example.com/reel_lumbini_park.mp4');
+    expect(loaded.imageUrl, 'assets/images/reel_lumbini_park.jpg');
     expect(vizagReels.map((r) => r.key).toSet().length, vizagReels.length);
   });
 

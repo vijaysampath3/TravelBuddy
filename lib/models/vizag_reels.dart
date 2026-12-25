@@ -73,8 +73,8 @@ class Destination {
     this.addedToTrip = false,
   });
 
-  /// Reads a row of the `reels` table. Files that are also bundled with the
-  /// app are played from there, which is faster and uses no data.
+  /// Reads a row of the `reels` table. Covers that are also bundled with the
+  /// app are shown from there, which is faster and uses no data.
   factory Destination.fromJson(
     Map<String, dynamic> json, {
     required String mediaBase,
@@ -84,7 +84,6 @@ class Destination {
     final image = json['image_path'] as String;
     final video = json['video_path'] as String?;
     final bundledImage = 'assets/images/$image';
-    final bundledVideo = 'assets/videos/$video';
     return Destination(
       title: json['title'] as String,
       location: json['location'] as String,
@@ -92,11 +91,7 @@ class Destination {
       imageUrl: vizagReels.any((r) => r.imageUrl == bundledImage)
           ? bundledImage
           : '$mediaBase$image',
-      video: video == null
-          ? null
-          : vizagReels.any((r) => r.video == bundledVideo)
-              ? bundledVideo
-              : '$mediaBase$video',
+      video: video == null ? null : '$mediaBase$video',
       tags: list('tags'),
       facts: [
         for (final fact in json['facts'] as List)
@@ -116,7 +111,7 @@ class Destination {
 }
 
 /// The reels bundled with the app, shown until it has loaded the ones managed
-/// in the admin panel. Likes are kept only while the app is running.
+/// in the admin panel. They have no video, which would make the app far larger. Likes are kept only while the app is running.
 final List<Destination> vizagReels = [
   Destination(
     location: 'Bheemili Beach Road, Visakhapatnam',
@@ -127,7 +122,6 @@ final List<Destination> vizagReels = [
         'head down to a quiet, rocky shore known for its natural sea arch. An '
         'ancient Buddhist monastery shares the same hill.',
     imageUrl: 'assets/images/reel_thotlakonda.jpg',
-    video: 'assets/videos/reel_thotlakonda.mp4',
     tags: [
       'Sea View',
       'Hilltop Park',
@@ -170,7 +164,6 @@ final List<Destination> vizagReels = [
         'with the Bay of Bengal just beyond the park wall. Come for a gentle '
         'walk, a family picnic or a quiet hour in the sea breeze.',
     imageUrl: 'assets/images/reel_lumbini_park.jpg',
-    video: 'assets/videos/reel_lumbini_park.mp4',
     tags: [
       'Buddha Statue',
       'Flower Gardens',
@@ -216,7 +209,6 @@ final List<Destination> vizagReels = [
         'rolling surf, far from the bustle of the city. Stay for the golden '
         'hour, when the whole bay glows.',
     imageUrl: 'assets/images/reel_yarada_beach.jpg',
-    video: 'assets/videos/reel_yarada_beach.mp4',
     tags: [
       'Hidden Gem',
       'Golden Hour',
@@ -259,7 +251,6 @@ final List<Destination> vizagReels = [
         'Swamy, whose carved stone tower rises against the green slopes. The '
         'present temple dates from the 13th century.',
     imageUrl: 'assets/images/reel_simhachalam.jpg',
-    video: 'assets/videos/reel_simhachalam.mp4',
     tags: [
       'Temple',
       'Spiritual',
@@ -318,7 +309,6 @@ final List<Destination> vizagReels = [
         'to the sand, and the stranded cargo ship MV Maa rests on the shore '
         'below.',
     imageUrl: 'assets/images/reel_tenneti_park.jpg',
-    video: 'assets/videos/reel_tenneti_park.mp4',
     tags: [
       'Sea View',
       'MV Maa Ship',
