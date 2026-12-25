@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
 import '../models/wishlist_store.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../widgets/reels_icon.dart';
 
 class _ChatMessage {
@@ -161,7 +162,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
         _addedTripItems.remove(placeName);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Removed $placeName from your trip', style: AppTheme.body(color: Colors.white)),
+            content: Text('Removed $placeName from your trip', style: AppTypography.notification(color: Colors.white)),
             backgroundColor: AppTheme.darkNavy,
             duration: const Duration(milliseconds: 1200),
           ),
@@ -170,7 +171,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
         _addedTripItems.add(placeName);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Added $placeName to your trip! 🎉', style: AppTheme.body(color: Colors.white)),
+            content: Text('Added $placeName to your trip! 🎉', style: AppTypography.notification(color: Colors.white)),
             backgroundColor: AppTheme.primaryOrange,
             duration: const Duration(milliseconds: 1400),
           ),
@@ -204,7 +205,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
           added
               ? 'Added $placeName to Wishlist!'
               : 'Removed $placeName from Wishlist',
-          style: AppTheme.body(color: Colors.white),
+          style: AppTypography.notification(color: Colors.white),
         ),
         backgroundColor: AppTheme.darkNavy,
         duration: const Duration(milliseconds: 1200),
@@ -239,7 +240,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
             const SizedBox(height: 18),
             Text(
               'Select Destination Area',
-              style: AppTheme.sectionHeading(),
+              style: AppTypography.sectionTitle(),
             ),
             const SizedBox(height: 14),
             ...['Visakhapatnam', 'Araku Valley', 'Bheemili Beach', 'Simhachalam'].map(
@@ -250,7 +251,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                 ),
                 title: Text(
                   city,
-                  style: AppTheme.body(color: _selectedLocation == city ? AppTheme.primaryOrange : AppTheme.darkNavy),
+                  style: AppTypography.input(color: _selectedLocation == city ? AppTheme.primaryOrange : AppTheme.darkNavy),
                 ),
                 trailing: _selectedLocation == city
                     ? const Icon(Icons.check_circle_rounded, color: AppTheme.primaryOrange)
@@ -310,9 +311,8 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Emergency & Safety Hub', style: AppTheme.sectionHeading()),
-                      Text('Vizag Tourist Police & 24/7 Helpline', style: AppTheme.body(
-                        fontSize: 12,
+                      Text('Emergency & Safety Hub', style: AppTypography.sectionTitle()),
+                      Text('Vizag Tourist Police & 24/7 Helpline', style: AppTypography.bodySmall(
                         color: AppTheme.slateText,
                       )),
                     ],
@@ -324,18 +324,15 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const CircleAvatar(backgroundColor: Color(0xFFFFEAE6), child: Icon(Icons.sos_rounded, color: Color(0xFFE53935))),
-              title: Text('Tourist Police Patrol (RK Beach)', style: AppTheme.destinationName()),
-              subtitle: Text('Toll Free: 112 / 100', style: AppTheme.body(
-                fontSize: 12,
+              title: Text('Tourist Police Patrol (RK Beach)', style: AppTypography.itemTitle()),
+              subtitle: Text('Toll Free: 112 / 100', style: AppTypography.bodySmall(
                 color: AppTheme.slateText,
               )),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE53935), elevation: 0),
                 onPressed: () => Navigator.pop(ctx),
-                child: Text('Call Now', style: AppTheme.button(
-                  color: Colors.white,
-                  fontSize: 12,
-                )),
+                child: Text('Call Now', style: AppTypography.buttonSmall(
+                  color: Colors.white)),
               ),
             ),
           ],
@@ -411,7 +408,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                       const SizedBox(width: 8),
                       Text(
                         'Conversation',
-                        style: AppTheme.aiTitle(fontSize: 16, color: AppTheme.darkNavy),
+                        style: AppTypography.recommendationTitle(color: AppTheme.darkNavy),
                       ),
                     ],
                   ),
@@ -511,7 +508,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                   // Travel Buddy Branding
                   Text(
                     'Travel Buddy',
-                    style: AppTheme.sectionHeading(color: Colors.white),
+                    style: AppTypography.sectionTitle(color: Colors.white),
                   ),
 
                   // Menu 3 dots button
@@ -519,7 +516,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Travel Buddy AI Assistant v2.0 (Vizag Guide)', style: AppTheme.body(color: Colors.white)),
+                          content: Text('Travel Buddy AI Assistant v2.0 (Vizag Guide)', style: AppTypography.notification(color: Colors.white)),
                           backgroundColor: AppTheme.darkNavy,
                           duration: const Duration(seconds: 1),
                         ),
@@ -562,8 +559,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                       children: [
                         Text(
                           'Travel Buddy AI',
-                          style: AppTheme.destinationTitle(
-                            fontSize: 25,
+                          style: AppTypography.headingLarge(
                             color: Colors.white,
                             letterSpacing: -0.5,
                           ).copyWith(
@@ -581,7 +577,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                         const SizedBox(height: 4),
                         Text(
                           'Your Personal Travel Assistant',
-                          style: AppTheme.body(fontSize: 12.5, color: const Color(0xFFFFF1E4)).copyWith(
+                          style: AppTypography.bodySmall(color: const Color(0xFFFFF1E4)).copyWith(
                             shadows: [
                               Shadow(
                                 color: Colors.black.withValues(alpha: 0.55),
@@ -624,8 +620,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                                 Flexible(
                                   child: Text(
                                     _selectedLocation,
-                                    style: AppTheme.button(
-                                      fontSize: 12,
+                                    style: AppTypography.buttonSmall(
                                       color: AppTheme.darkNavy,
                                     ),
                                     maxLines: 1,
@@ -738,13 +733,12 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
               children: [
                 Text(
                   'Hi! 👋',
-                  style: AppTheme.aiTitle(fontSize: 16, color: AppTheme.darkNavy),
+                  style: AppTypography.recommendationTitle(color: AppTheme.darkNavy),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   'Tell me what you want to explore in Visakhapatnam. I can suggest places, itineraries, transport options and even find local travel buddies for you.',
-                  style: AppTheme.body(
-                    fontSize: 11.5,
+                  style: AppTypography.caption(
                     height: 1.45,
                     color: const Color(0xFF55524E),
                   ),
@@ -845,7 +839,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
               Expanded(
                 child: Text(
                   action.title,
-                  style: AppTheme.button(fontSize: 12, color: AppTheme.darkNavy, height: 1.2),
+                  style: AppTypography.buttonSmall(color: AppTheme.darkNavy, height: 1.2),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -869,7 +863,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
             Expanded(
               child: Text(
                 'Popular Places in Visakhapatnam',
-                style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -879,7 +873,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
               onTap: () => _sendMessage('Must visit places'),
               child: Text(
                 'View All →',
-                style: AppTheme.button(fontSize: 12, color: AppTheme.primaryOrange),
+                style: AppTypography.buttonSmall(color: AppTheme.primaryOrange),
               ),
             ),
           ],
@@ -1000,7 +994,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                 // Title
                 Text(
                   name,
-                  style: AppTheme.destinationName(color: AppTheme.darkNavy),
+                  style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1015,7 +1009,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                     Expanded(
                       child: Text(
                         rating,
-                        style: AppTheme.label(fontSize: 10, color: AppTheme.darkNavy),
+                        style: AppTypography.labelSmall(color: AppTheme.darkNavy),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1033,7 +1027,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                     Expanded(
                       child: Text(
                         distance,
-                        style: AppTheme.label(fontSize: 10, color: AppTheme.slateText),
+                        style: AppTypography.labelSmall(color: AppTheme.slateText),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1068,7 +1062,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                         isAdded ? '✓ Added' : '+ Add to Trip',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTheme.button(fontSize: 12, color: Colors.white),
+                        style: AppTypography.buttonSmall(color: Colors.white),
                       ),
                     ),
                   ),
@@ -1112,7 +1106,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                 ),
                 child: Text(
                   msg.text,
-                  style: AppTheme.body(color: Colors.white),
+                  style: AppTypography.body(color: Colors.white),
                 ),
               ),
             )
@@ -1165,8 +1159,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                         ),
                         child: Text(
                           msg.text,
-                          style: AppTheme.body(
-                            fontSize: 12,
+                          style: AppTypography.bodySmall(
                             height: 1.45,
                             color: AppTheme.darkNavy,
                           ),
@@ -1205,7 +1198,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
                   const SizedBox(width: 8),
                   Text(
                     'Travel Buddy AI is thinking...',
-                    style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
+                    style: AppTypography.caption(color: AppTheme.slateText),
                   ),
                 ],
               ),
@@ -1257,10 +1250,10 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
               controller: _textCtrl,
               focusNode: _focusNode,
               onSubmitted: _sendMessage,
-              style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
+              style: AppTypography.input(color: AppTheme.darkNavy),
               decoration: InputDecoration(
                 hintText: 'Ask me anything about Visakhapatnam...',
-                hintStyle: AppTheme.body(fontSize: 11.5, color: const Color(0xFF9E9E9E)),
+                hintStyle: AppTypography.input(color: const Color(0xFF9E9E9E)),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),
@@ -1273,7 +1266,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
             onTap: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Listening... (Speech input simulated)', style: AppTheme.body(color: Colors.white)),
+                  content: Text('Listening... (Speech input simulated)', style: AppTypography.notification(color: Colors.white)),
                   backgroundColor: AppTheme.primaryOrange,
                   duration: const Duration(seconds: 1),
                 ),
@@ -1480,7 +1473,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
           setState(() => _selectedNavIndex = index);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Switched to $label tab', style: AppTheme.body(color: Colors.white)),
+              content: Text('Switched to $label tab', style: AppTypography.notification(color: Colors.white)),
               backgroundColor: AppTheme.darkNavy,
               duration: const Duration(milliseconds: 800),
             ),
@@ -1505,7 +1498,7 @@ class _TravellerAiAssistantScreenState extends State<TravellerAiAssistantScreen>
           const SizedBox(height: 3),
           Text(
             label,
-            style: AppTheme.navLabel(color: isSelected ? AppTheme.darkNavy : AppTheme.slateText),
+            style: AppTypography.navigationLabel(color: isSelected ? AppTheme.darkNavy : AppTheme.slateText),
           ),
           const SizedBox(height: 2),
           Container(

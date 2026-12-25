@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
 import '../models/trip_cart_item.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import 'traveller_booking_step3_payment.dart';
 
 class TravellerDetailsBookingScreen extends StatefulWidget {
@@ -114,7 +115,7 @@ class _TravellerDetailsBookingScreenState
         SnackBar(
           content: Text(
             'Please fill in all required Contact Information fields.',
-            style: AppTheme.body(color: Colors.white),
+            style: AppTypography.notification(color: Colors.white),
           ),
           backgroundColor: AppTheme.primaryRed,
         ),
@@ -175,7 +176,7 @@ class _TravellerDetailsBookingScreenState
                   ),
                   Text(
                     'Traveller Details',
-                    style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                    style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                   ),
                   const SizedBox(width: 40),
                 ],
@@ -215,7 +216,7 @@ class _TravellerDetailsBookingScreenState
                               const SizedBox(width: 8),
                               Text(
                                 'Contact Information',
-                                style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                                style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                               ),
                             ],
                           ),
@@ -239,7 +240,7 @@ class _TravellerDetailsBookingScreenState
                                 width: 102,
                                 child: Text(
                                   'Mobile Number *',
-                                  style: AppTheme.label(color: AppTheme.slateText),
+                                  style: AppTypography.label(color: AppTheme.slateText),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -282,8 +283,7 @@ class _TravellerDetailsBookingScreenState
                                               const SizedBox(width: 4),
                                               Text(
                                                 _countryCode,
-                                                style: AppTheme.body(
-                                                  fontSize: 12.5,
+                                                style: AppTypography.input(
                                                   color: AppTheme.darkNavy,
                                                 ),
                                               ),
@@ -305,8 +305,7 @@ class _TravellerDetailsBookingScreenState
                                         child: TextField(
                                           controller: _contactPhoneCtrl,
                                           keyboardType: TextInputType.phone,
-                                          style: AppTheme.body(
-                                            fontSize: 12.5,
+                                          style: AppTypography.input(
                                             color: AppTheme.darkNavy,
                                           ),
                                           decoration: const InputDecoration(
@@ -349,7 +348,7 @@ class _TravellerDetailsBookingScreenState
                         const SizedBox(width: 8),
                         Text(
                           'Travellers',
-                          style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                          style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                         ),
                       ],
                     ),
@@ -406,7 +405,7 @@ class _TravellerDetailsBookingScreenState
               children: [
                 Text(
                   'Continue to Payment',
-                  style: AppTheme.button(fontSize: 14, color: Colors.white),
+                  style: AppTypography.buttonLarge(color: Colors.white),
                 ),
                 const SizedBox(width: 8),
                 const Icon(
@@ -434,7 +433,7 @@ class _TravellerDetailsBookingScreenState
           width: 102,
           child: Text(
             label,
-            style: AppTheme.label(color: AppTheme.slateText),
+            style: AppTypography.label(color: AppTheme.slateText),
           ),
         ),
         const SizedBox(width: 8),
@@ -449,7 +448,7 @@ class _TravellerDetailsBookingScreenState
             child: TextField(
               controller: controller,
               keyboardType: keyboardType,
-              style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
+              style: AppTypography.input(color: AppTheme.darkNavy),
               decoration: InputDecoration(
                 prefixIcon: Icon(icon, size: 17, color: AppTheme.slateText),
                 border: InputBorder.none,
@@ -488,7 +487,7 @@ class _TravellerDetailsBookingScreenState
               const SizedBox(width: 8),
               Text(
                 entry.label,
-                style: AppTheme.cardTitle(color: AppTheme.darkNavy),
+                style: AppTypography.cardTitle(color: AppTheme.darkNavy),
               ),
               const Spacer(),
               GestureDetector(
@@ -518,7 +517,7 @@ class _TravellerDetailsBookingScreenState
                   children: [
                     Text(
                       'Title',
-                      style: AppTheme.label(color: AppTheme.slateText),
+                      style: AppTypography.label(color: AppTheme.slateText),
                     ),
                     const SizedBox(height: 4),
                     Container(
@@ -535,7 +534,7 @@ class _TravellerDetailsBookingScreenState
                           isExpanded: true,
                           icon: const Icon(Icons.keyboard_arrow_down_rounded,
                               size: 16),
-                          style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
+                          style: AppTypography.input(color: AppTheme.darkNavy),
                           items: ['Mr', 'Ms', 'Mrs', 'Dr']
                               .map((t) => DropdownMenuItem(
                                     value: t,
@@ -566,7 +565,7 @@ class _TravellerDetailsBookingScreenState
           const SizedBox(height: 10),
           Text(
             'Date of Birth',
-            style: AppTheme.label(color: AppTheme.slateText),
+            style: AppTypography.label(color: AppTheme.slateText),
           ),
           const SizedBox(height: 4),
           GestureDetector(
@@ -597,7 +596,7 @@ class _TravellerDetailsBookingScreenState
                   Expanded(
                     child: Text(
                       _formatDate(entry.dob),
-                      style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
+                      style: AppTypography.input(color: AppTheme.darkNavy),
                     ),
                   ),
                   const Icon(Icons.date_range_outlined,
@@ -619,7 +618,7 @@ class _TravellerDetailsBookingScreenState
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTheme.label(color: AppTheme.slateText),
+          style: AppTypography.label(color: AppTheme.slateText),
         ),
         const SizedBox(height: 4),
         Container(
@@ -631,7 +630,7 @@ class _TravellerDetailsBookingScreenState
           ),
           child: TextField(
             controller: controller,
-            style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
+            style: AppTypography.input(color: AppTheme.darkNavy),
             decoration: const InputDecoration(
               prefixIcon: Icon(Icons.person_outline_rounded,
                   size: 15, color: AppTheme.slateText),

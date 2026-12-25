@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/traveller_registration_data.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 class TravellerSosScreen extends StatefulWidget {
   final TravellerRegistrationData data;
@@ -103,7 +104,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
       SnackBar(
         content: Text(
           'Emergency SOS Alert Cancelled',
-          style: AppTheme.body(color: Colors.white),
+          style: AppTypography.notification(color: Colors.white),
         ),
         backgroundColor: AppTheme.darkNavy,
         behavior: SnackBarBehavior.floating,
@@ -167,13 +168,13 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
               Text(
                 'Help is Arriving!',
                 textAlign: TextAlign.center,
-                style: AppTheme.sectionHeading(fontSize: 22, color: const Color(0xFFB91C1C)),
+                style: AppTypography.headingMedium(color: const Color(0xFFB91C1C)),
               ),
               const SizedBox(height: 8),
               Text(
                 'Your SOS alert (#INC-714338) has been dispatched to the Main Emergency Server. Live GPS & 3 nearby verified Local Buddies in Vizag have been notified.',
                 textAlign: TextAlign.center,
-                style: AppTheme.body(height: 1.45, color: AppTheme.darkNavy),
+                style: AppTypography.body(height: 1.45, color: AppTheme.darkNavy),
               ),
               const SizedBox(height: 14),
               Container(
@@ -191,7 +192,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                     Flexible(
                       child: Text(
                         'Live GPS Stream Active • ETA ~4 mins',
-                        style: AppTheme.label(color: const Color(0xFF15803D)),
+                        style: AppTypography.label(color: const Color(0xFF15803D)),
                       ),
                     ),
                   ],
@@ -215,7 +216,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                           SnackBar(
                             content: Text(
                               'Connecting to Emergency Helpline 112...',
-                              style: AppTheme.body(color: Colors.white),
+                              style: AppTypography.notification(color: Colors.white),
                             ),
                             backgroundColor: const Color(0xFFDC2626),
                             behavior: SnackBarBehavior.floating,
@@ -226,7 +227,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                       icon: const Icon(Icons.call_rounded, color: Color(0xFFDC2626), size: 18),
                       label: Text(
                         'Call 112',
-                        style: AppTheme.button(color: const Color(0xFFDC2626)),
+                        style: AppTypography.button(color: const Color(0xFFDC2626)),
                       ),
                     ),
                   ),
@@ -244,7 +245,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                       onPressed: () => Navigator.pop(ctx),
                       child: Text(
                         'Got It',
-                        style: AppTheme.button(color: Colors.white),
+                        style: AppTypography.button(color: Colors.white),
                       ),
                     ),
                   ),
@@ -307,7 +308,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                       '24/7 Emergency SOS',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTheme.sectionHeading(color: const Color(0xFFB91C1C)),
+                      style: AppTypography.sectionTitle(color: const Color(0xFFB91C1C)),
                     ),
                   ),
                   Container(
@@ -338,8 +339,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                         const SizedBox(width: 4),
                         Text(
                           _isAlertActive ? 'ALERT ACTIVE' : 'STANDBY',
-                          style: AppTheme.label(
-                            fontSize: 10,
+                          style: AppTypography.labelSmall(
                             color: _isAlertActive
                                 ? const Color(0xFFB91C1C)
                                 : const Color(0xFF15803D),
@@ -360,7 +360,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                 children: [
                   Text(
                     "You're Not Alone",
-                    style: AppTheme.destinationTitle(color: AppTheme.darkNavy),
+                    style: AppTypography.headingLarge(color: AppTheme.darkNavy),
                   ),
                   const SizedBox(width: 8),
                   const Icon(
@@ -376,7 +376,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                 child: Text(
                   'Instant emergency server dispatch, live GPS broadcasting & optional nearby Local Buddy response in Vizag.',
                   textAlign: TextAlign.center,
-                  style: AppTheme.body(fontSize: 12, height: 1.4, color: AppTheme.slateText),
+                  style: AppTypography.bodySmall(height: 1.4, color: AppTheme.slateText),
                 ),
               ),
 
@@ -454,8 +454,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                               const SizedBox(height: 2),
                               Text(
                                 'SOS',
-                                style: AppTheme.destinationTitle(
-                                  fontSize: 25,
+                                style: AppTypography.headingLarge(
                                   color: Colors.white,
                                   letterSpacing: 1.8,
                                   height: 1.05,
@@ -474,8 +473,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                                 ),
                                 child: Text(
                                   _isAlertActive ? 'TAP TO CANCEL' : 'TAP FOR SOS',
-                                  style: AppTheme.label(
-                                    fontSize: 9,
+                                  style: AppTypography.labelSmall(
                                     color: Colors.white,
                                     letterSpacing: 0.5,
                                   ),
@@ -523,7 +521,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         text: TextSpan(
-                          style: AppTheme.label(
+                          style: AppTypography.label(
                             color: _isAlertActive
                                 ? const Color(0xFF991B1B)
                                 : AppTheme.darkNavy,
@@ -590,13 +588,13 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                             children: [
                               Text(
                                 'Incident #INC-714338',
-                                style: AppTheme.destinationName(color: AppTheme.darkNavy),
+                                style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                               ),
                               Text(
                                 _isAlertActive
                                     ? 'Reported just now'
                                     : 'Standby • Pre-registered',
-                                style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
+                                style: AppTypography.label(color: AppTheme.slateText),
                               ),
                             ],
                           ),
@@ -627,8 +625,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                               const SizedBox(width: 4),
                               Text(
                                 _isAlertActive ? 'SERVER CONFIRMED' : 'READY',
-                                style: AppTheme.label(
-                                  fontSize: 9.5,
+                                style: AppTypography.labelSmall(
                                   color: _isAlertActive
                                       ? const Color(0xFF15803D)
                                       : AppTheme.slateText,
@@ -668,7 +665,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                             children: [
                               Text(
                                 'Main Emergency Server',
-                                style: AppTheme.destinationName(color: AppTheme.darkNavy),
+                                style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                               ),
                               Text(
                                 _isAlertActive
@@ -676,14 +673,14 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                                     : 'User: $userName • Connected',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
+                                style: AppTypography.caption(color: AppTheme.slateText),
                               ),
                             ],
                           ),
                         ),
                         Text(
                           _isAlertActive ? 'Delivered ✓' : 'Online ✓',
-                          style: AppTheme.label(color: const Color(0xFF16A34A)),
+                          style: AppTypography.label(color: const Color(0xFF16A34A)),
                         ),
                       ],
                     ),
@@ -718,8 +715,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                                 'Live GPS: 17.7102° N, 83.3184° E',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTheme.destinationName(
-                                  fontSize: 12.5,
+                                style: AppTypography.itemTitleSmall(
                                   color: AppTheme.darkNavy,
                                 ),
                               ),
@@ -727,7 +723,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                                 'Updated just now • Accuracy: ±3.2m',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
+                                style: AppTypography.caption(color: AppTheme.slateText),
                               ),
                             ],
                           ),
@@ -739,7 +735,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                               SnackBar(
                                 content: Text(
                                   'Live GPS tracking active: 17.7102° N, 83.3184° E (Visakhapatnam)',
-                                  style: AppTheme.body(color: Colors.white),
+                                  style: AppTypography.notification(color: Colors.white),
                                 ),
                                 backgroundColor: AppTheme.darkNavy,
                                 behavior: SnackBarBehavior.floating,
@@ -768,8 +764,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                                 const SizedBox(width: 4),
                                 Text(
                                   'Track Live',
-                                  style: AppTheme.button(
-                                    fontSize: 12,
+                                  style: AppTypography.buttonSmall(
                                     color: const Color(0xFFC2410C),
                                   ),
                                 ),
@@ -792,7 +787,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                     SnackBar(
                       content: Text(
                         '3 verified Local Buddies within 1.5 km notified!',
-                        style: AppTheme.body(color: Colors.white),
+                        style: AppTypography.notification(color: Colors.white),
                       ),
                       backgroundColor: AppTheme.darkNavy,
                       behavior: SnackBarBehavior.floating,
@@ -837,7 +832,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                           children: [
                             Text(
                               'Nearby Support',
-                              style: AppTheme.destinationName(color: AppTheme.darkNavy),
+                              style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                             ),
                             Text(
                               _isAlertActive
@@ -845,7 +840,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                                   : '3 verified Local Buddies available nearby.',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
+                              style: AppTypography.caption(color: AppTheme.slateText),
                             ),
                           ],
                         ),
@@ -860,7 +855,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                         ),
                         child: Text(
                           '3',
-                          style: AppTheme.label(color: const Color(0xFF9A3412)),
+                          style: AppTypography.label(color: const Color(0xFF9A3412)),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -921,7 +916,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                                   : 'TAP TO SEND EMERGENCY SOS!',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTheme.destinationName(
+                              style: AppTypography.itemTitle(
                                 color: Colors.white,
                                 letterSpacing: 0.3,
                               ),
@@ -933,8 +928,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                                   : 'Sounds alert & notifies emergency server.',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTheme.body(
-                                fontSize: 11,
+                              style: AppTypography.caption(
                                 color: Colors.white.withValues(alpha: 0.90),
                               ),
                             ),

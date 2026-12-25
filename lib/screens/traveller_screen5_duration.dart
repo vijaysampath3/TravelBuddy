@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import 'traveller_screen6_passport.dart';
 
 class TravellerDurationScreen extends StatefulWidget {
@@ -187,7 +188,7 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                             children: [
                               Text(
                                 'Skip',
-                                style: AppTheme.button(color: AppTheme.darkNavy),
+                                style: AppTypography.button(color: AppTheme.darkNavy),
                               ),
                               const Icon(
                                 Icons.arrow_forward_rounded,
@@ -217,7 +218,7 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                       ),
                       Text(
                         'TRAVEL BUDDY',
-                        style: AppTheme.label(color: Colors.white, letterSpacing: 1.2),
+                        style: AppTypography.label(color: Colors.white, letterSpacing: 1.2),
                       ),
                     ],
                   ),
@@ -233,16 +234,14 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                       children: [
                         TextSpan(
                           text: 'How long will you\n',
-                          style: AppTheme.destinationTitle(
-                            fontSize: 25,
+                          style: AppTypography.headingLarge(
                             color: Colors.white,
                             height: 1.2,
                           ),
                         ),
                         TextSpan(
                           text: 'be staying?',
-                          style: AppTheme.destinationTitle(
-                            fontSize: 25,
+                          style: AppTypography.headingLarge(
                             color: AppTheme.primaryOrange,
                             height: 1.2,
                           ),
@@ -259,8 +258,7 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                   right: 90,
                   child: Text(
                     'Help us plan the best recommendations\nfor your trip.',
-                    style: AppTheme.body(
-                      fontSize: 12,
+                    style: AppTypography.bodySmall(
                       color: Colors.white.withValues(alpha: 0.88),
                       height: 1.4,
                     ),
@@ -320,7 +318,7 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                               children: [
                                 Text(
                                   opt.label,
-                                  style: AppTheme.destinationName(
+                                  style: AppTypography.itemTitle(
                                     color: isSelected
                                         ? AppTheme.primaryOrange
                                         : AppTheme.darkNavy,
@@ -329,8 +327,7 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   opt.subtitle,
-                                  style: AppTheme.body(
-                                    fontSize: 11.5,
+                                  style: AppTypography.caption(
                                     color: AppTheme.slateText,
                                   ),
                                 ),
@@ -399,7 +396,7 @@ class _TravellerDurationScreenState extends State<TravellerDurationScreen> {
                 children: [
                   Text(
                     'Continue',
-                    style: AppTheme.button(fontSize: 14, color: Colors.white),
+                    style: AppTypography.buttonLarge(color: Colors.white),
                   ),
                   const SizedBox(width: 8),
                   const Icon(Icons.arrow_forward_rounded,

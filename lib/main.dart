@@ -8,6 +8,7 @@ import 'screens/auth_gate.dart';
 import 'services/auth_scope.dart';
 import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
+import 'theme/app_typography.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -101,8 +102,8 @@ class _TravelBuddyAppState extends State<TravelBuddyApp> {
               primary: AppTheme.primaryOrange,
               surface: AppTheme.creamBg,
             ),
-            fontFamily: AppTheme.textFont,
-            textTheme: AppTheme.textTheme,
+            fontFamily: AppTypography.contentFont,
+            textTheme: AppTypography.textTheme,
           ),
           home: const AuthGate(),
         ),

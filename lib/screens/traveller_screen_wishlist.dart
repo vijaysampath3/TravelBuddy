@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/trip_cart_item.dart';
 import '../models/wishlist_store.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../widgets/app_image.dart';
 import '../widgets/reel_details_sheet.dart';
 import 'traveller_place_options_screen.dart';
@@ -27,7 +28,7 @@ class TravellerWishlistScreen extends StatelessWidget {
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(message, style: AppTheme.body(color: Colors.white)),
+              content: Text(message, style: AppTypography.notification(color: Colors.white)),
               backgroundColor: AppTheme.darkNavy,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
@@ -59,7 +60,7 @@ class TravellerWishlistScreen extends StatelessWidget {
         SnackBar(
           content: Text(
             'Added ${added.title} (${added.dateLabel}) to Cart!',
-            style: AppTheme.body(color: Colors.white),
+            style: AppTypography.notification(color: Colors.white),
           ),
           backgroundColor: AppTheme.darkNavy,
           behavior: SnackBarBehavior.floating,
@@ -120,7 +121,7 @@ class TravellerWishlistScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTheme.sectionHeading(fontSize: 21, color: AppTheme.darkNavy),
+                          style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                         ),
                       ),
                       Container(
@@ -133,7 +134,7 @@ class TravellerWishlistScreen extends StatelessWidget {
                         ),
                         child: Text(
                           '${items.length} Saved',
-                          style: AppTheme.label(color: AppTheme.primaryOrange),
+                          style: AppTypography.label(color: AppTheme.primaryOrange),
                         ),
                       ),
                     ],
@@ -169,14 +170,13 @@ class TravellerWishlistScreen extends StatelessWidget {
                                 Text(
                                   'No Saved Destinations Yet',
                                   textAlign: TextAlign.center,
-                                  style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                                  style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
                                   'Tap the heart icon on any place in Home, Place Details, or Reels to save your favorite Vizag spots here.',
                                   textAlign: TextAlign.center,
-                                  style: AppTheme.body(
-                                    fontSize: 12.5,
+                                  style: AppTypography.bodySmall(
                                     height: 1.45,
                                     color: AppTheme.slateText,
                                   ),
@@ -201,8 +201,7 @@ class TravellerWishlistScreen extends StatelessWidget {
                                     ),
                                     child: Text(
                                       'Explore Places →',
-                                      style: AppTheme.button(
-                                        fontSize: 13.5,
+                                      style: AppTypography.buttonSmall(
                                         color: Colors.white,
                                       ),
                                     ),
@@ -259,8 +258,7 @@ class TravellerWishlistScreen extends StatelessWidget {
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,
-                                                  style: AppTheme.cardTitle(
-                                                    fontSize: 15.5,
+                                                  style: AppTypography.cardTitle(
                                                     color: AppTheme.darkNavy,
                                                   ),
                                                 ),
@@ -274,7 +272,7 @@ class TravellerWishlistScreen extends StatelessWidget {
                                                     SnackBar(
                                                       content: Text(
                                                         'Removed ${dest.title} from Wishlist',
-                                                        style: AppTheme.body(
+                                                        style: AppTypography.notification(
                                                           color:
                                                                 Colors.white,
                                                         ),
@@ -308,8 +306,7 @@ class TravellerWishlistScreen extends StatelessWidget {
                                             dest.subtitle,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTheme.body(
-                                              fontSize: 11.5,
+                                            style: AppTypography.caption(
                                               color: AppTheme.slateText,
                                             ),
                                           ),
@@ -328,7 +325,7 @@ class TravellerWishlistScreen extends StatelessWidget {
                                                         ? 'Travel guide'
                                                         : 'From ₹${dest.adultPrice}',
                                                     maxLines: 1,
-                                                    style: AppTheme.price(
+                                                    style: AppTypography.price(
                                                       color: AppTheme
                                                           .primaryOrange,
                                                     ),
@@ -352,8 +349,7 @@ class TravellerWishlistScreen extends StatelessWidget {
                                                       ? 'View →'
                                                       : 'Options →',
                                                   maxLines: 1,
-                                                  style: AppTheme.button(
-                                                    fontSize: 12,
+                                                  style: AppTypography.buttonSmall(
                                                     color: Colors.white,
                                                   ),
                                                 ),

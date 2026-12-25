@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import 'traveller_screen4_purpose.dart';
 
 class TravellerPreferencesScreen extends StatefulWidget {
@@ -98,7 +99,7 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
               ),
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text('Languages Known', style: AppTheme.sectionHeading()),
+                child: Text('Languages Known', style: AppTypography.sectionTitle()),
               ),
               Expanded(
                 child: ListView.builder(
@@ -110,7 +111,7 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
                     return CheckboxListTile(
                       value: selected,
                       activeColor: AppTheme.primaryOrange,
-                      title: Text(lang, style: AppTheme.body()),
+                      title: Text(lang, style: AppTypography.input()),
                       onChanged: (v) {
                         setS(() {
                           if (v == true) {
@@ -159,11 +160,11 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              Text('Preferred Age Range', style: AppTheme.sectionHeading()),
+              Text('Preferred Age Range', style: AppTypography.sectionTitle()),
               const SizedBox(height: 20),
               Text(
                 '$_ageMin – $_ageMax years',
-                style: AppTheme.cardTitle(fontSize: 16, color: AppTheme.primaryOrange),
+                style: AppTypography.cardTitle(color: AppTheme.primaryOrange),
               ),
               const SizedBox(height: 12),
               RangeSlider(
@@ -208,11 +209,11 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Preferred Gender', style: AppTheme.sectionHeading()),
+            Text('Preferred Gender', style: AppTypography.sectionTitle()),
             const SizedBox(height: 16),
             ...options.map((opt) => ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(opt, style: AppTheme.body()),
+              title: Text(opt, style: AppTypography.input()),
               trailing: _preferredGender == opt
                   ? const Icon(Icons.check_circle_rounded, color: AppTheme.primaryOrange)
                   : const Icon(Icons.radio_button_unchecked_rounded, color: Color(0xFFD1D5DB)),
@@ -240,7 +241,7 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Buddy Background', style: AppTheme.sectionHeading()),
+            Text('Buddy Background', style: AppTypography.sectionTitle()),
             const SizedBox(height: 16),
             Wrap(
               spacing: 10,
@@ -261,7 +262,7 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
                         color: selected ? AppTheme.primaryOrange : AppTheme.softBorder,
                       ),
                     ),
-                    child: Text(bg, style: AppTheme.label(color: selected ? AppTheme.primaryOrange : AppTheme.darkNavy)),
+                    child: Text(bg, style: AppTypography.label(color: selected ? AppTheme.primaryOrange : AppTheme.darkNavy)),
                   ),
                 );
               }).toList(),
@@ -287,7 +288,7 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Select Interests', style: AppTheme.sectionHeading()),
+              Text('Select Interests', style: AppTypography.sectionTitle()),
               const SizedBox(height: 16),
               Wrap(
                 spacing: 10,
@@ -314,7 +315,7 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
                           color: selected ? AppTheme.primaryOrange : AppTheme.softBorder,
                         ),
                       ),
-                      child: Text(interest, style: AppTheme.label(color: selected ? AppTheme.primaryOrange : AppTheme.darkNavy)),
+                      child: Text(interest, style: AppTypography.label(color: selected ? AppTheme.primaryOrange : AppTheme.darkNavy)),
                     ),
                   );
                 }).toList(),
@@ -338,7 +339,7 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
           backgroundColor: AppTheme.primaryOrange,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
-        child: Text(label, style: AppTheme.button(color: Colors.white)),
+        child: Text(label, style: AppTypography.button(color: Colors.white)),
       ),
     );
   }
@@ -452,7 +453,7 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text('Skip',
-                                  style: AppTheme.button(color: AppTheme.darkNavy)),
+                                  style: AppTypography.button(color: AppTheme.darkNavy)),
                               const Icon(Icons.arrow_forward_rounded,
                                   size: 15, color: AppTheme.darkNavy),
                             ],
@@ -475,7 +476,7 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
                         color: AppTheme.primaryOrange,
                       ),
                       Text('TRAVEL BUDDY',
-                          style: AppTheme.label(color: Colors.white, letterSpacing: 1.2)),
+                          style: AppTypography.label(color: Colors.white, letterSpacing: 1.2)),
                     ],
                   ),
                 ),
@@ -487,16 +488,14 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
                     text: TextSpan(children: [
                       TextSpan(
                         text: 'Local Buddy\n',
-                        style: AppTheme.destinationTitle(
-                          fontSize: 25,
+                        style: AppTypography.headingLarge(
                           color: Colors.white,
                           height: 1.2,
                         ),
                       ),
                       TextSpan(
                         text: 'Preferences',
-                        style: AppTheme.destinationTitle(
-                          fontSize: 25,
+                        style: AppTypography.headingLarge(
                           color: AppTheme.primaryOrange,
                           height: 1.2,
                         ),
@@ -510,8 +509,7 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
                   left: 20, right: 90,
                   child: Text(
                     'Help us find the right buddy for you\nso we can personalize your experience.',
-                    style: AppTheme.body(
-                      fontSize: 12,
+                    style: AppTypography.bodySmall(
                       color: Colors.white.withValues(alpha: 0.88),
                       height: 1.4,
                     ),
@@ -594,7 +592,7 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text('Continue',
-                    style: AppTheme.button(fontSize: 14, color: Colors.white)),
+                    style: AppTypography.buttonLarge(color: Colors.white)),
                   const SizedBox(width: 8),
                   const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
                 ],
@@ -646,11 +644,11 @@ class _TravellerPreferencesScreenState extends State<TravellerPreferencesScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                    style: AppTheme.destinationName()),
+                    style: AppTypography.itemTitle()),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
+                    style: AppTypography.caption(color: AppTheme.slateText),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

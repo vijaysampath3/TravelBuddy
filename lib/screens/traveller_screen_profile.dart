@@ -8,6 +8,7 @@ import '../models/wishlist_store.dart';
 import '../services/auth_scope.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import 'profile_photo_screens.dart';
 import 'screen1_login.dart';
 
@@ -81,7 +82,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
       SnackBar(
         content: Text(
           msg,
-          style: AppTheme.body(color: Colors.white, fontSize: 12.5),
+          style: AppTypography.notification(color: Colors.white),
         ),
         backgroundColor: isError ? AppTheme.primaryRed : AppTheme.darkNavy,
         behavior: SnackBarBehavior.floating,
@@ -125,13 +126,13 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
               const SizedBox(height: 18),
               Text(
                 'Update Profile Photo',
-                style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
               ),
               const SizedBox(height: 4),
               Text(
                 'Choose a photo from your gallery or snap a quick selfie.',
                 textAlign: TextAlign.center,
-                style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
+                style: AppTypography.bodySmall(color: AppTheme.slateText),
               ),
               const SizedBox(height: 20),
               Row(
@@ -183,7 +184,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                   ),
                   label: Text(
                     'View Photo',
-                    style: AppTheme.button(color: AppTheme.darkNavy),
+                    style: AppTypography.button(color: AppTheme.darkNavy),
                   ),
                 ),
               ],
@@ -202,7 +203,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                   ),
                   label: Text(
                     'Remove Current Photo',
-                    style: AppTheme.button(color: AppTheme.primaryRed),
+                    style: AppTypography.button(color: AppTheme.primaryRed),
                   ),
                 ),
               ],
@@ -283,18 +284,18 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Text(
           title,
-          style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+          style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
         ),
         content: Text(
           message,
-          style: AppTheme.body(color: AppTheme.slateText, height: 1.4),
+          style: AppTypography.body(color: AppTheme.slateText, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               'Cancel',
-              style: AppTheme.button(color: AppTheme.slateText),
+              style: AppTypography.button(color: AppTheme.slateText),
             ),
           ),
           ElevatedButton(
@@ -308,7 +309,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
             },
             child: Text(
               'Open Settings',
-              style: AppTheme.button(color: Colors.white),
+              style: AppTypography.button(color: Colors.white),
             ),
           ),
         ],
@@ -429,7 +430,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                     children: [
                       Text(
                         'Edit Personal Details',
-                        style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                        style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
@@ -455,7 +456,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                         const SizedBox(height: 6),
                         Text(
                           'Date of Birth',
-                          style: AppTheme.label(color: AppTheme.darkNavy),
+                          style: AppTypography.label(color: AppTheme.darkNavy),
                         ),
                         const SizedBox(height: 6),
                         GestureDetector(
@@ -485,7 +486,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                                 const SizedBox(width: 10),
                                 Text(
                                   _formatDate(dob),
-                                  style: AppTheme.body(color: AppTheme.darkNavy),
+                                  style: AppTypography.input(color: AppTheme.darkNavy),
                                 ),
                               ],
                             ),
@@ -494,7 +495,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                         const SizedBox(height: 12),
                         Text(
                           'Gender',
-                          style: AppTheme.label(color: AppTheme.darkNavy),
+                          style: AppTypography.label(color: AppTheme.darkNavy),
                         ),
                         const SizedBox(height: 6),
                         Row(
@@ -521,7 +522,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                                   child: Center(
                                     child: Text(
                                       g,
-                                      style: AppTheme.label(
+                                      style: AppTypography.label(
                                         color: selected
                                             ? AppTheme.primaryOrange
                                             : AppTheme.darkNavy,
@@ -569,7 +570,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                             },
                             child: Text(
                               'Save Changes',
-                              style: AppTheme.button(color: Colors.white, fontSize: 14),
+                              style: AppTypography.buttonLarge(color: Colors.white),
                             ),
                           ),
                         ),
@@ -620,14 +621,14 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                 const SizedBox(height: 16),
                 Text(
                   'Passport & KYC Details',
-                  style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                  style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                 ),
                 const SizedBox(height: 14),
                 _buildSheetField('Passport Number', numberCtrl, Icons.badge_outlined),
                 _buildSheetField('Issuing Country', countryCtrl, Icons.flag_outlined),
                 Text(
                   'Expiry Date',
-                  style: AppTheme.label(color: AppTheme.darkNavy),
+                  style: AppTypography.label(color: AppTheme.darkNavy),
                 ),
                 const SizedBox(height: 6),
                 GestureDetector(
@@ -657,7 +658,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                         const SizedBox(width: 10),
                         Text(
                           _formatDate(expiry),
-                          style: AppTheme.body(color: AppTheme.darkNavy),
+                          style: AppTypography.input(color: AppTheme.darkNavy),
                         ),
                       ],
                     ),
@@ -685,7 +686,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                     },
                     child: Text(
                       'Update Passport',
-                      style: AppTheme.button(color: Colors.white, fontSize: 14),
+                      style: AppTypography.buttonLarge(color: Colors.white),
                     ),
                   ),
                 ),
@@ -730,12 +731,12 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
               const SizedBox(height: 16),
               Text(
                 'Emergency Contact',
-                style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
               ),
               const SizedBox(height: 4),
               Text(
                 'Notified automatically along with live GPS during an SOS alert.',
-                style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
+                style: AppTypography.bodySmall(color: AppTheme.slateText),
               ),
               const SizedBox(height: 14),
               _buildSheetField('Contact Name', nameCtrl, Icons.person_outline_rounded,
@@ -763,7 +764,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                   },
                   child: Text(
                     'Save Emergency Contact',
-                    style: AppTheme.button(color: Colors.white, fontSize: 14),
+                    style: AppTypography.buttonLarge(color: Colors.white),
                   ),
                 ),
               ),
@@ -817,12 +818,12 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
               const SizedBox(height: 16),
               Text(
                 'Travel Preferences',
-                style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
               ),
               const SizedBox(height: 14),
               Text(
                 'Travel Style',
-                style: AppTheme.destinationName(fontSize: 12.5),
+                style: AppTypography.itemTitleSmall(),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -840,7 +841,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
               const SizedBox(height: 14),
               Text(
                 'Seat Preference',
-                style: AppTheme.destinationName(fontSize: 12.5),
+                style: AppTypography.itemTitleSmall(),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -857,7 +858,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
               const SizedBox(height: 14),
               Text(
                 'Meal Preference',
-                style: AppTheme.destinationName(fontSize: 12.5),
+                style: AppTypography.itemTitleSmall(),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -895,7 +896,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                   },
                   child: Text(
                     'Save Preferences',
-                    style: AppTheme.button(color: Colors.white, fontSize: 14),
+                    style: AppTypography.buttonLarge(color: Colors.white),
                   ),
                 ),
               ),
@@ -940,7 +941,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                 const SizedBox(height: 16),
                 Text(
                   'Saved Co-Travellers',
-                  style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                  style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                 ),
                 const SizedBox(height: 12),
                 ..._coTravellers.asMap().entries.map((entry) {
@@ -961,7 +962,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                           backgroundColor: AppTheme.iconBoxBg,
                           child: Text(
                             person['name']![0].toUpperCase(),
-                            style: AppTheme.cardTitle(color: AppTheme.primaryOrange),
+                            style: AppTypography.cardTitle(color: AppTheme.primaryOrange),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -971,13 +972,12 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                             children: [
                               Text(
                                 person['name']!,
-                                style: AppTheme.destinationName(color: AppTheme.darkNavy),
+                                style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                               ),
                               if (person['age']!.isNotEmpty)
                                 Text(
                                   person['age']!,
-                                  style: AppTheme.body(
-                                    fontSize: 11.5,
+                                  style: AppTypography.caption(
                                     color: AppTheme.slateText,
                                   ),
                                 ),
@@ -999,7 +999,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'Add New Co-Traveller',
-                  style: AppTheme.destinationName(fontSize: 12.5, color: AppTheme.darkNavy),
+                  style: AppTypography.itemTitleSmall(color: AppTheme.darkNavy),
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -1043,7 +1043,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                     icon: const Icon(Icons.add_rounded, color: Colors.white, size: 18),
                     label: Text(
                       'Add Co-Traveller',
-                      style: AppTheme.button(color: Colors.white),
+                      style: AppTypography.button(color: Colors.white),
                     ),
                   ),
                 ),
@@ -1082,12 +1082,12 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
             const SizedBox(height: 16),
             Text(
               'My Trips & Bookings',
-              style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+              style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
             ),
             const SizedBox(height: 12),
             Text(
               'No trips yet. Your bookings will appear here.',
-              style: AppTheme.body(fontSize: 12.5, color: AppTheme.slateText),
+              style: AppTypography.bodySmall(color: AppTheme.slateText),
             ),
           ],
         ),
@@ -1131,11 +1131,11 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                       children: [
                         Text(
                           'Profile Completion',
-                          style: AppTheme.destinationName(color: AppTheme.darkNavy),
+                          style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                         ),
                         Text(
                           '$percentInt%',
-                          style: AppTheme.label(
+                          style: AppTypography.label(
                             color: percentInt == 100
                                 ? const Color(0xFF15803D)
                                 : AppTheme.primaryOrange,
@@ -1169,7 +1169,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                               : widget.data.emergencyContactPhone.isEmpty
                                   ? 'Add an emergency contact for safer travels →'
                                   : 'Add a short travel bio to complete your profile →',
-                          style: AppTheme.button(fontSize: 12, color: AppTheme.primaryOrange),
+                          style: AppTypography.buttonSmall(color: AppTheme.primaryOrange),
                         ),
                       ),
                     ],
@@ -1332,7 +1332,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                                 hasPassport
                                     ? widget.data.passportNumber
                                     : 'No passport added',
-                                style: AppTheme.destinationName(color: AppTheme.darkNavy),
+                                style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                               ),
                               Text(
                                 hasPassport
@@ -1342,7 +1342,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                                         'Exp: ${_formatDate(widget.data.passportExpiryDate)}',
                                       ].join(' • ')
                                     : 'Tap Update to add your details',
-                                style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
+                                style: AppTypography.caption(color: AppTheme.slateText),
                               ),
                             ],
                           ),
@@ -1362,8 +1362,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                                 : widget.data.isPassportVerified
                                     ? 'Verified'
                                     : 'Pending',
-                            style: AppTheme.label(
-                              fontSize: 10.5,
+                            style: AppTypography.label(
                               color: const Color(0xFF15803D),
                             ),
                           ),
@@ -1414,13 +1413,13 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                               widget.data.emergencyContactName.isNotEmpty
                                   ? widget.data.emergencyContactName
                                   : 'Add Trusted Contact',
-                              style: AppTheme.destinationName(color: AppTheme.darkNavy),
+                              style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                             ),
                             Text(
                               widget.data.emergencyContactPhone.isNotEmpty
                                   ? widget.data.emergencyContactPhone
                                   : 'Auto-notified during SOS alerts',
-                              style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
+                              style: AppTypography.caption(color: AppTheme.slateText),
                             ),
                           ],
                         ),
@@ -1492,7 +1491,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                       const SizedBox(height: 12),
                       Text(
                         'Languages Known',
-                        style: AppTheme.label(color: AppTheme.slateText),
+                        style: AppTypography.label(color: AppTheme.slateText),
                       ),
                       const SizedBox(height: 6),
                       Wrap(
@@ -1559,11 +1558,11 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                       ),
                       title: Text(
                         'Trip & Price Alerts',
-                        style: AppTheme.destinationName(color: AppTheme.darkNavy),
+                        style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                       ),
                       subtitle: Text(
                         'Booking updates & local tips',
-                        style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
+                        style: AppTypography.caption(color: AppTheme.slateText),
                       ),
                       activeThumbColor: AppTheme.primaryOrange,
                       value: _notificationsEnabled,
@@ -1587,11 +1586,11 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                       ),
                       title: Text(
                         'Safety Live Location',
-                        style: AppTheme.destinationName(color: AppTheme.darkNavy),
+                        style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                       ),
                       subtitle: Text(
                         'Share only when SOS is active',
-                        style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
+                        style: AppTypography.caption(color: AppTheme.slateText),
                       ),
                       activeThumbColor: AppTheme.primaryOrange,
                       value: _locationSharingEnabled,
@@ -1637,7 +1636,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                       color: AppTheme.primaryRed, size: 19),
                   label: Text(
                     'Sign Out',
-                    style: AppTheme.button(color: AppTheme.primaryRed, fontSize: 14),
+                    style: AppTypography.buttonLarge(color: AppTheme.primaryRed),
                   ),
                 ),
               ),
@@ -1656,7 +1655,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
         widget.data.fullName.isNotEmpty
             ? widget.data.fullName[0].toUpperCase()
             : 'T',
-        style: AppTheme.destinationTitle(fontSize: 25, color: AppTheme.primaryOrange),
+        style: AppTypography.headingLarge(color: AppTheme.primaryOrange),
       ),
     );
     final topPad = MediaQuery.of(context).padding.top;
@@ -1716,7 +1715,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                   ),
                   Text(
                     'My Profile',
-                    style: AppTheme.sectionHeading(color: Colors.white).copyWith(
+                    style: AppTypography.sectionTitle(color: Colors.white).copyWith(
                       shadows: const [
                         Shadow(color: Colors.black54, blurRadius: 8),
                       ],
@@ -1797,12 +1796,12 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
 
               Text(
                 widget.data.fullName,
-                style: AppTheme.sectionHeading(fontSize: 22, color: AppTheme.darkNavy),
+                style: AppTypography.headingMedium(color: AppTheme.darkNavy),
               ),
               const SizedBox(height: 2),
               Text(
                 widget.data.email,
-                style: AppTheme.body(fontSize: 12.5, color: const Color(0xFF5C4E42)),
+                style: AppTypography.bodySmall(color: const Color(0xFF5C4E42)),
               ),
               const SizedBox(height: 10),
 
@@ -1832,7 +1831,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                           widget.data.isPassportVerified
                               ? 'Verified Explorer'
                               : 'Explorer Profile',
-                          style: AppTheme.label(color: const Color(0xFF047857)),
+                          style: AppTypography.label(color: const Color(0xFF047857)),
                         ),
                       ],
                     ),
@@ -1855,7 +1854,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                         const SizedBox(width: 4),
                         Text(
                           widget.data.membershipTier,
-                          style: AppTheme.label(color: const Color(0xFFC2410C)),
+                          style: AppTypography.label(color: const Color(0xFFC2410C)),
                         ),
                       ],
                     ),
@@ -1920,14 +1919,14 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
         children: [
           Text(
             title,
-            style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+            style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
           ),
           if (actionLabel != null && onAction != null)
             GestureDetector(
               onTap: onAction,
               child: Text(
                 actionLabel,
-                style: AppTheme.button(fontSize: 12.5, color: AppTheme.primaryOrange),
+                style: AppTypography.buttonSmall(color: AppTheme.primaryOrange),
               ),
             ),
         ],
@@ -1952,13 +1951,13 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
             const SizedBox(height: 4),
             Text(
               value,
-              style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+              style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
             ),
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTheme.label(color: AppTheme.slateText),
+              style: AppTypography.label(color: AppTheme.slateText),
             ),
           ],
         ),
@@ -1978,14 +1977,14 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
             width: 110,
             child: Text(
               label,
-              style: AppTheme.label(color: AppTheme.slateText),
+              style: AppTypography.label(color: AppTheme.slateText),
             ),
           ),
           Expanded(
             child: Text(
               value.trim().isEmpty ? 'Not set' : value,
               textAlign: TextAlign.end,
-              style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
+              style: AppTypography.bodyEmphasis(color: AppTheme.darkNavy),
             ),
           ),
         ],
@@ -2011,13 +2010,13 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
               children: [
                 Text(
                   label,
-                  style: AppTheme.label(fontSize: 10.5, color: AppTheme.slateText),
+                  style: AppTypography.label(color: AppTheme.slateText),
                 ),
                 Text(
                   value.trim().isEmpty ? 'Not set' : value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTheme.body(fontSize: 12, color: AppTheme.darkNavy),
+                  style: AppTypography.bodyEmphasis(color: AppTheme.darkNavy),
                 ),
               ],
             ),
@@ -2036,7 +2035,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
       ),
       child: Text(
         label,
-        style: AppTheme.label(color: const Color(0xFFC2410C)),
+        style: AppTypography.label(color: const Color(0xFFC2410C)),
       ),
     );
   }
@@ -2061,7 +2060,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
         ),
         child: Text(
           label,
-          style: AppTheme.label(color: selected ? Colors.white : AppTheme.darkNavy),
+          style: AppTypography.label(color: selected ? Colors.white : AppTheme.darkNavy),
         ),
       ),
     );
@@ -2086,11 +2085,11 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
       ),
       title: Text(
         title,
-        style: AppTheme.destinationName(color: AppTheme.darkNavy),
+        style: AppTypography.itemTitle(color: AppTheme.darkNavy),
       ),
       subtitle: Text(
         subtitle,
-        style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
+        style: AppTypography.caption(color: AppTheme.slateText),
       ),
       trailing: const Icon(
         Icons.chevron_right_rounded,
@@ -2117,17 +2116,17 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
         children: [
           Text(
             label,
-            style: AppTheme.label(color: AppTheme.darkNavy),
+            style: AppTypography.label(color: AppTheme.darkNavy),
           ),
           const SizedBox(height: 5),
           TextField(
             controller: controller,
             keyboardType: keyboardType,
             maxLines: maxLines,
-            style: AppTheme.body(color: AppTheme.darkNavy),
+            style: AppTypography.input(color: AppTheme.darkNavy),
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
+              hintStyle: AppTypography.input(color: AppTheme.slateText),
               prefixIcon: Icon(icon, color: AppTheme.primaryOrange, size: 19),
               filled: true,
               fillColor: AppTheme.inputBg,
@@ -2212,12 +2211,12 @@ class _PhotoSourceOption extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               label,
-              style: AppTheme.destinationName(color: AppTheme.darkNavy),
+              style: AppTypography.itemTitle(color: AppTheme.darkNavy),
             ),
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
+              style: AppTypography.caption(color: AppTheme.slateText),
             ),
           ],
         ),

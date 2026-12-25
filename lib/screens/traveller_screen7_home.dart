@@ -7,6 +7,7 @@ import '../models/wishlist_store.dart';
 import '../services/remote_content.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../widgets/app_image.dart';
 import '../widgets/category_icons.dart';
 import '../widgets/reels_icon.dart';
@@ -136,7 +137,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                     children: [
                       Text(
                         'Trip Bookings Cart',
-                        style: AppTheme.sectionHeading(),
+                        style: AppTypography.sectionTitle(),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close_rounded),
@@ -164,13 +165,13 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                           const SizedBox(height: 10),
                           Text(
                             'Your Trip Cart is Empty',
-                            style: AppTheme.cardTitle(fontSize: 16),
+                            style: AppTypography.cardTitle(),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             'Tap any destination on the home screen to select a date, timeslot & add it to your cart.',
                             textAlign: TextAlign.center,
-                            style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
+                            style: AppTypography.bodySmall(color: AppTheme.slateText),
                           ),
                         ],
                       ),
@@ -224,20 +225,19 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                         item.title,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTheme.destinationName(color: AppTheme.darkNavy),
+                                        style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
                                         '${item.dateLabel} • ${item.timeslot}',
-                                        style: AppTheme.body(
-                                          fontSize: 11.5,
+                                        style: AppTypography.caption(
                                           color: AppTheme.slateText,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
                                         '${item.guestSummary} • ₹${item.totalPrice}',
-                                        style: AppTheme.price(color: AppTheme.primaryOrange),
+                                        style: AppTypography.price(color: AppTheme.primaryOrange),
                                       ),
                                     ],
                                   ),
@@ -283,7 +283,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                         },
                         child: Text(
                           'Proceed to Booking (${cartItems.length} Item${cartItems.length > 1 ? 's' : ''} • ₹$total)',
-                          style: AppTheme.button(color: Colors.white),
+                          style: AppTypography.button(color: Colors.white),
                         ),
                       ),
                     ),
@@ -326,7 +326,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
         SnackBar(
           content: Text(
             'Added ${added.title} (${added.dateLabel}) to Cart!',
-            style: AppTheme.body(color: Colors.white),
+            style: AppTypography.notification(color: Colors.white),
           ),
           backgroundColor: AppTheme.darkNavy,
           behavior: SnackBarBehavior.floating,
@@ -402,7 +402,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
       SnackBar(
         content: Text(
           added ? 'Added $title to Wishlist!' : 'Removed $title from Wishlist',
-          style: AppTheme.body(color: Colors.white),
+          style: AppTypography.notification(color: Colors.white),
         ),
         backgroundColor: AppTheme.darkNavy,
         duration: const Duration(milliseconds: 1400),
@@ -495,7 +495,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                             Expanded(
                               child: TextField(
                                 controller: _searchCtrl,
-                                style: AppTheme.body(color: AppTheme.darkNavy),
+                                style: AppTypography.input(color: AppTheme.darkNavy),
                                 decoration: const InputDecoration(
                                   border: InputBorder.none,
                                   isDense: true,
@@ -532,7 +532,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                             const SizedBox(width: 5),
                             Text(
                               'Ask AI',
-                              style: AppTheme.button(fontSize: 12.5, color: Colors.white),
+                              style: AppTypography.buttonSmall(color: Colors.white),
                             ),
                           ],
                         ),
@@ -576,7 +576,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                     ),
                                     child: Text(
                                       '${cartItems.length}',
-                                      style: AppTheme.label(fontSize: 9, color: Colors.white),
+                                      style: AppTypography.labelSmall(color: Colors.white),
                                     ),
                                   ),
                                 ),
@@ -721,8 +721,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                         item.slogan,
                                         maxLines: 2,
                                         textAlign: TextAlign.right,
-                                        style: AppTheme.destinationName(
-                                          fontSize: 12,
+                                        style: AppTypography.itemTitleSmall(
                                           color: Colors.white,
                                           fontStyle: FontStyle.italic,
                                         ),
@@ -751,8 +750,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                               ),
                                               child: Text(
                                                 item.badge,
-                                                style: AppTheme.label(
-                                                  fontSize: 9,
+                                                style: AppTypography.labelSmall(
                                                   color: AppTheme.primaryOrange,
                                                   letterSpacing: 0.6,
                                                 ),
@@ -765,8 +763,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                             item.title,
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTheme.destinationTitle(
-                                              fontSize: 23,
+                                            style: AppTypography.headingLarge(
                                               color: AppTheme.darkNavy,
                                               height: 1.15,
                                             ),
@@ -778,8 +775,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                             item.subtitle,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: AppTheme.body(
-                                              fontSize: 11,
+                                            style: AppTypography.caption(
                                               color: const Color(0xFF6E5D52),
                                             ),
                                           ),
@@ -791,7 +787,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                               if (item.distance.isNotEmpty) ...[
                                                 const Icon(Icons.location_on_rounded, size: 13, color: AppTheme.primaryOrange),
                                                 const SizedBox(width: 3),
-                                                Text(item.distance, style: AppTheme.label(color: const Color(0xFF6E5D52))),
+                                                Text(item.distance, style: AppTypography.label(color: const Color(0xFF6E5D52))),
                                                 const SizedBox(width: 10),
                                               ],
                                               if (item.rating.isNotEmpty) ...[
@@ -799,7 +795,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                                 const SizedBox(width: 3),
                                                 Text(
                                                   item.rating,
-                                                  style: AppTheme.label(color: AppTheme.darkNavy),
+                                                  style: AppTypography.label(color: AppTheme.darkNavy),
                                                 ),
                                               ],
                                             ],
@@ -828,8 +824,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                             children: [
                                               Text(
                                                 'Explore Now',
-                                                style: AppTheme.button(
-                                                  fontSize: 12,
+                                                style: AppTypography.buttonSmall(
                                                   color: Colors.white,
                                                 ),
                                               ),
@@ -891,18 +886,18 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                       Flexible(
                         child: Text(
                           content.title('featured_experience'),
-                          style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                          style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                         ),
                       ),
                       GestureDetector(
                         onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Viewing all experiences', style: AppTheme.body(color: Colors.white))),
+                          SnackBar(content: Text('Viewing all experiences', style: AppTypography.notification(color: Colors.white))),
                         ),
                         child: Row(
                           children: [
                             Text(
                               'See all',
-                              style: AppTheme.button(fontSize: 12, color: AppTheme.primaryOrange),
+                              style: AppTypography.buttonSmall(color: AppTheme.primaryOrange),
                             ),
                             const SizedBox(width: 2),
                             const Icon(Icons.arrow_forward_rounded, size: 12, color: AppTheme.primaryOrange),
@@ -933,18 +928,18 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                       Flexible(
                         child: Text(
                           content.title('destination'),
-                          style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                          style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                         ),
                       ),
                       GestureDetector(
                         onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Viewing trending destinations', style: AppTheme.body(color: Colors.white))),
+                          SnackBar(content: Text('Viewing trending destinations', style: AppTypography.notification(color: Colors.white))),
                         ),
                         child: Row(
                           children: [
                             Text(
                               'See all',
-                              style: AppTheme.button(fontSize: 12, color: AppTheme.primaryOrange),
+                              style: AppTypography.buttonSmall(color: AppTheme.primaryOrange),
                             ),
                             const SizedBox(width: 2),
                             const Icon(Icons.arrow_forward_rounded, size: 12, color: AppTheme.primaryOrange),
@@ -979,20 +974,20 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                           Flexible(
                             child: Text(
                               content.title('recommendation'),
-                              style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                              style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                             ),
                           ),
                         ],
                       )),
                       GestureDetector(
                         onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Viewing all AI suggestions', style: AppTheme.body(color: Colors.white))),
+                          SnackBar(content: Text('Viewing all AI suggestions', style: AppTypography.notification(color: Colors.white))),
                         ),
                         child: Row(
                           children: [
                             Text(
                               'See all',
-                              style: AppTheme.button(fontSize: 12, color: AppTheme.primaryOrange),
+                              style: AppTypography.buttonSmall(color: AppTheme.primaryOrange),
                             ),
                             const SizedBox(width: 2),
                             const Icon(Icons.arrow_forward_rounded, size: 12, color: AppTheme.primaryOrange),
@@ -1022,7 +1017,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                           Flexible(
                             child: Text(
                               content.title('plan_trip_banner'),
-                              style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                              style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                             ),
                           ),
                         ],
@@ -1037,7 +1032,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                           children: [
                             Text(
                               'Customize',
-                              style: AppTheme.button(fontSize: 12, color: AppTheme.primaryOrange),
+                              style: AppTypography.buttonSmall(color: AppTheme.primaryOrange),
                             ),
                             const SizedBox(width: 2),
                             const Icon(Icons.arrow_forward_rounded, size: 12, color: AppTheme.primaryOrange),
@@ -1124,8 +1119,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                               const SizedBox(width: 4),
                                               Text(
                                                 planBanner.badge,
-                                                style: AppTheme.label(
-                                                  fontSize: 9.5,
+                                                style: AppTypography.labelSmall(
                                                   color: Colors.white,
                                                   letterSpacing: 0.8,
                                                 ),
@@ -1159,15 +1153,14 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                     planBanner.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTheme.sectionHeading(color: Colors.white),
+                                    style: AppTypography.sectionTitle(color: Colors.white),
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
                                     planBanner.subtitle,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTheme.body(
-                                      fontSize: 11.5,
+                                    style: AppTypography.caption(
                                       color: Colors.white.withValues(alpha: 0.86),
                                     ),
                                   ),
@@ -1204,8 +1197,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                           children: [
                                             Text(
                                               'Plan Now',
-                                              style: AppTheme.button(
-                                                fontSize: 12,
+                                              style: AppTypography.buttonSmall(
                                                 color: Colors.white,
                                               ),
                                             ),
@@ -1396,7 +1388,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
         ),
         child: Text(
           label,
-          style: AppTheme.label(color: Colors.white),
+          style: AppTypography.label(color: Colors.white),
         ),
       ),
     );
@@ -1430,7 +1422,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                                                                 const SizedBox(height: 3),
           Text(
             label,
-            style: AppTheme.navLabel(color: isSelected ? AppTheme.darkNavy : AppTheme.slateText),
+            style: AppTypography.navigationLabel(color: isSelected ? AppTheme.darkNavy : AppTheme.slateText),
           ),
           const SizedBox(height: 2),
           Container(
@@ -1505,7 +1497,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
           const SizedBox(height: 6),
           Text(
             item.title,
-            style: AppTheme.label(
+            style: AppTypography.label(
               color: isSelected ? AppTheme.darkNavy : AppTheme.slateText,
             ),
           ),
@@ -1532,7 +1524,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
         SnackBar(
           content: Text(
             '${item.title} is coming soon',
-            style: AppTheme.body(color: Colors.white),
+            style: AppTypography.notification(color: Colors.white),
           ),
           backgroundColor: AppTheme.darkNavy,
           duration: const Duration(milliseconds: 1400),
@@ -1618,7 +1610,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                       item.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTheme.aiTitle(fontSize: 16, color: AppTheme.darkNavy),
+                      style: AppTypography.recommendationTitle(color: AppTheme.darkNavy),
                     ),
                     const SizedBox(height: 5),
 
@@ -1635,8 +1627,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                           ),
                           child: Text(
                             tag,
-                            style: AppTheme.label(
-                              fontSize: 9.5,
+                            style: AppTypography.labelSmall(
                               color: AppTheme.slateText,
                             ),
                           ),
@@ -1649,7 +1640,7 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                       item.subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
+                      style: AppTypography.caption(color: AppTheme.slateText),
                     ),
                   ],
                 ),
@@ -1748,14 +1739,14 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                     item.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTheme.cardTitle(color: AppTheme.darkNavy),
+                    style: AppTypography.cardTitle(color: AppTheme.darkNavy),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     item.subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
+                    style: AppTypography.caption(color: AppTheme.slateText),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -1765,13 +1756,12 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                         RichText(
                           text: TextSpan(
                             children: [
-                              TextSpan(text: 'From ', style: AppTheme.body(
-                                fontSize: 11,
+                              TextSpan(text: 'From ', style: AppTypography.caption(
                                 color: AppTheme.slateText,
                               )),
                               TextSpan(
                                 text: item.priceLabel,
-                                style: AppTheme.price(color: AppTheme.primaryOrange),
+                                style: AppTypography.price(color: AppTheme.primaryOrange),
                               ),
                             ],
                           ),
@@ -1865,13 +1855,13 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                     item.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTheme.destinationName(fontSize: 12, color: AppTheme.darkNavy),
+                    style: AppTypography.itemTitleSmall(color: AppTheme.darkNavy),
                   ),
                   Text(
                     item.subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTheme.label(fontSize: 9, color: AppTheme.slateText),
+                    style: AppTypography.labelSmall(color: AppTheme.slateText),
                   ),
                 ],
               ),

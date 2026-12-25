@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../models/traveller_registration_data.dart';
 import '../models/trip_cart_item.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../widgets/app_image.dart';
 
 class TravellerBookingConfirmedScreen extends StatelessWidget {
@@ -37,7 +38,7 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
             Expanded(
               child: Text(
                 'E-Ticket #TB-849201',
-                style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
               ),
             ),
           ],
@@ -48,27 +49,27 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
           children: [
             Text(
               item.title,
-              style: AppTheme.cardTitle(fontSize: 16, color: AppTheme.darkNavy),
+              style: AppTypography.cardTitle(color: AppTheme.darkNavy),
             ),
             const SizedBox(height: 4),
             Text(
               item.subtitle,
-              style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
+              style: AppTypography.bodySmall(color: AppTheme.slateText),
             ),
             const Divider(height: 20, color: AppTheme.softBorder),
             Text(
               'Date & Slot: ${item.dateLabel} • ${item.timeslot}',
-              style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
+              style: AppTypography.bodySmall(color: AppTheme.darkNavy),
             ),
             const SizedBox(height: 4),
             Text(
               'Guests: ${item.guestSummary}',
-              style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
+              style: AppTypography.bodySmall(color: AppTheme.darkNavy),
             ),
             const SizedBox(height: 4),
             Text(
               'Amount Paid: ₹$paidAmount ($paymentMethod)',
-              style: AppTheme.price(color: const Color(0xFF15803D)),
+              style: AppTypography.price(color: const Color(0xFF15803D)),
             ),
           ],
         ),
@@ -81,7 +82,7 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
             ),
             onPressed: () => Navigator.pop(ctx),
             child: Text('Done',
-                style: AppTheme.button(color: Colors.white)),
+                style: AppTypography.button(color: Colors.white)),
           ),
         ],
       ),
@@ -100,7 +101,7 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
       SnackBar(
         content: Text(
           'Booking details copied to share on $channel!',
-          style: AppTheme.body(color: Colors.white),
+          style: AppTypography.notification(color: Colors.white),
         ),
         backgroundColor: AppTheme.darkNavy,
       ),
@@ -255,13 +256,13 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
                   Text(
                     'Booking Confirmed!',
                     textAlign: TextAlign.center,
-                    style: AppTheme.destinationTitle(fontSize: 25, color: AppTheme.darkNavy),
+                    style: AppTypography.headingLarge(color: AppTheme.darkNavy),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'Your trip to ${item.title} is all set with your AI Buddy.',
                     textAlign: TextAlign.center,
-                    style: AppTheme.body(color: const Color(0xFF5A524B), height: 1.4),
+                    style: AppTypography.body(color: const Color(0xFF5A524B), height: 1.4),
                   ),
                 ],
               ),
@@ -307,8 +308,7 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
                                 item.title,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTheme.cardTitle(
-                                  fontSize: 15.5,
+                                style: AppTypography.cardTitle(
                                   color: AppTheme.darkNavy,
                                 ),
                               ),
@@ -323,8 +323,7 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
                                       item.subtitle,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTheme.body(
-                                        fontSize: 11.5,
+                                      style: AppTypography.caption(
                                         color: AppTheme.slateText,
                                       ),
                                     ),
@@ -347,7 +346,7 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           '${item.dateLabel} • ${item.timeslot}',
-                          style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
+                          style: AppTypography.bodySmall(color: AppTheme.darkNavy),
                         ),
                       ],
                     ),
@@ -359,7 +358,7 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           item.guestSummary,
-                          style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
+                          style: AppTypography.bodySmall(color: AppTheme.darkNavy),
                         ),
                       ],
                     ),
@@ -371,12 +370,12 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           '₹$paidAmount',
-                          style: AppTheme.price(color: AppTheme.darkNavy),
+                          style: AppTypography.price(color: AppTheme.darkNavy),
                         ),
                         const SizedBox(width: 8),
                         Text(
                           'Paid via $paymentMethod',
-                          style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText),
+                          style: AppTypography.caption(color: AppTheme.slateText),
                         ),
                       ],
                     ),
@@ -411,7 +410,7 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
                     children: [
                       Text(
                         'View Booking',
-                        style: AppTheme.button(fontSize: 14, color: Colors.white),
+                        style: AppTypography.buttonLarge(color: Colors.white),
                       ),
                       const SizedBox(width: 6),
                       const Icon(Icons.arrow_forward_rounded,
@@ -443,7 +442,7 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Plan Another Trip',
-                        style: AppTheme.button(fontSize: 14, color: AppTheme.primaryRed),
+                        style: AppTypography.buttonLarge(color: AppTheme.primaryRed),
                       ),
                       const SizedBox(width: 6),
                       const Icon(Icons.arrow_forward_rounded,
@@ -475,12 +474,12 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Share this trip',
-                            style: AppTheme.cardTitle(color: AppTheme.darkNavy),
+                            style: AppTypography.cardTitle(color: AppTheme.darkNavy),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'Let your friends know about your adventure!',
-                            style: AppTheme.body(fontSize: 11, color: AppTheme.slateText),
+                            style: AppTypography.caption(color: AppTheme.slateText),
                           ),
                         ],
                       ),

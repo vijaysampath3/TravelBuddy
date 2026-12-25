@@ -9,6 +9,7 @@ import '../models/wishlist_store.dart';
 import '../services/reel_videos.dart';
 import '../services/remote_content.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../widgets/reel_details_sheet.dart';
 
 /// Vertically Scrollable Instagram Reels-Style Destination Feed
@@ -82,7 +83,7 @@ class _TravellerReelsViewState extends State<TravellerReelsView> {
         content: Text(
           message,
           textAlign: TextAlign.center,
-          style: AppTheme.body(color: Colors.white, fontSize: 12.5),
+          style: AppTypography.notification(color: Colors.white),
         ),
         behavior: SnackBarBehavior.floating,
         backgroundColor: const Color(0xFF1C1917).withValues(alpha: 0.92),
@@ -201,7 +202,7 @@ class _TravellerReelsViewState extends State<TravellerReelsView> {
             Center(
               child: Text(
                 'No reels yet',
-                style: AppTheme.body(color: Colors.white70),
+                style: AppTypography.body(color: Colors.white70),
               ),
             ),
 
@@ -220,7 +221,7 @@ class _TravellerReelsViewState extends State<TravellerReelsView> {
                 ),
                 Text(
                   'Travel Buddy',
-                  style: AppTheme.sectionHeading(color: Colors.white, letterSpacing: 0.3).copyWith(
+                  style: AppTypography.sectionTitle(color: Colors.white, letterSpacing: 0.3).copyWith(
                     shadows: const [
                       Shadow(
                         color: Colors.black54,
@@ -477,7 +478,7 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
           alignment: Alignment.center,
           child: Text(
             item.title,
-            style: AppTheme.cardTitle(color: Colors.white70, fontSize: 16),
+            style: AppTypography.cardTitle(color: Colors.white70),
           ),
         );
     final Widget poster = item.imageUrl.startsWith('http')
@@ -661,7 +662,7 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
                     const SizedBox(width: 4),
                     Text(
                       'Swipe up to explore',
-                      style: AppTheme.body(color: Colors.white70, fontSize: 11),
+                      style: AppTypography.label(color: Colors.white70),
                     ),
                   ],
                 ),
@@ -749,10 +750,8 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
                             item.location,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTheme.body(
-                              color: Colors.white.withValues(alpha: 0.94),
-                              fontSize: 12,
-                            ).copyWith(
+                            style: AppTypography.bodySmall(
+                              color: Colors.white.withValues(alpha: 0.94)).copyWith(
                               shadows: const [
                                 Shadow(
                                   color: Colors.black54,
@@ -772,9 +771,8 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
                       item.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTheme.destinationTitle(
+                      style: AppTypography.headingLarge(
                         color: Colors.white,
-                        fontSize: 23,
                         height: 1.15,
                       ).copyWith(
                         shadows: const [
@@ -818,19 +816,16 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
                               overflow: _isDescriptionExpanded
                                   ? TextOverflow.visible
                                   : TextOverflow.ellipsis,
-                              style: AppTheme.body(
+                              style: AppTypography.bodySmall(
                                 color: Colors.white.withValues(alpha: 0.88),
-                                fontSize: 12.5,
                                 height: 1.4,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               _isDescriptionExpanded ? 'Show less' : 'more',
-                              style: AppTheme.button(
-                                color: Colors.white.withValues(alpha: 0.68),
-                                fontSize: 12,
-                              ),
+                              style: AppTypography.buttonSmall(
+                                color: Colors.white.withValues(alpha: 0.68)),
                             ),
                           ],
                         ),
@@ -895,7 +890,7 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
                           ),
                           child: Text(
                             tag,
-                            style: AppTheme.label(color: Colors.white),
+                            style: AppTypography.label(color: Colors.white),
                           ),
                         ),
                       );
@@ -964,7 +959,7 @@ class _ExplorePlaceButton extends StatelessWidget {
             children: [
               Text(
                 'Explore this place',
-                style: AppTheme.button(color: Colors.white, fontSize: 13.5),
+                style: AppTypography.buttonSmall(color: Colors.white),
               ),
               const SizedBox(width: 6),
               const Icon(
@@ -1059,7 +1054,7 @@ class _ReelsActionButton extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             label,
-            style: AppTheme.label(color: Colors.white, fontSize: 10.5).copyWith(
+            style: AppTypography.label(color: Colors.white).copyWith(
               shadows: const [
                 Shadow(
                   color: Colors.black87,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 class GradientButton extends StatelessWidget {
   final String text;
@@ -8,7 +9,6 @@ class GradientButton extends StatelessWidget {
   final bool showArrow;
   final double height;
   final double? width;
-  final double fontSize;
   final EdgeInsetsGeometry padding;
 
   const GradientButton({
@@ -19,7 +19,6 @@ class GradientButton extends StatelessWidget {
     this.showArrow = true,
     this.height = 54,
     this.width,
-    this.fontSize = 14,
     this.padding = const EdgeInsets.symmetric(horizontal: 24),
   });
 
@@ -63,8 +62,7 @@ class GradientButton extends StatelessWidget {
                       const SizedBox(width: 10),
                       Text(
                         text,
-                        style: AppTheme.button(
-                          fontSize: fontSize,
+                        style: AppTypography.buttonLarge(
                           color: Colors.white,
                           letterSpacing: 0.2,
                         ),
@@ -78,8 +76,7 @@ class GradientButton extends StatelessWidget {
                         child: Center(
                           child: Text(
                             text,
-                            style: AppTheme.button(
-                              fontSize: fontSize,
+                            style: AppTypography.buttonLarge(
                               color: Colors.white,
                               letterSpacing: 0.2,
                             ),

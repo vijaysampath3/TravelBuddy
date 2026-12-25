@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/vizag_reels.dart';
 import '../services/remote_content.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import 'place_details_sheet.dart';
 
 /// Opens the details of the reel called [title] from outside the feed, or of
@@ -102,7 +103,7 @@ class _ReelDetails extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 item.title,
-                style: AppTheme.destinationTitle(fontSize: 25, height: 1.15),
+                style: AppTypography.headingLarge(height: 1.15),
               ),
               const SizedBox(height: 6),
               Row(
@@ -116,7 +117,7 @@ class _ReelDetails extends StatelessWidget {
                   Expanded(
                     child: Text(
                       item.location,
-                      style: AppTheme.body(color: AppTheme.slateText),
+                      style: AppTypography.body(color: AppTheme.slateText),
                     ),
                   ),
                 ],
@@ -124,7 +125,7 @@ class _ReelDetails extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 item.description,
-                style: AppTheme.body(color: AppTheme.darkBlue, height: 1.55),
+                style: AppTypography.body(color: AppTheme.darkBlue, height: 1.55),
               ),
               const SizedBox(height: 20),
               for (var i = 0; i < item.facts.length; i += 2)
@@ -182,7 +183,7 @@ class _ReelDetails extends StatelessWidget {
                   ),
                   child: Text(
                     item.addedToTrip ? 'Remove from trip' : 'Add to trip',
-                    style: AppTheme.button(color: Colors.white, fontSize: 14),
+                    style: AppTypography.buttonLarge(color: Colors.white),
                   ),
                 ),
               ),
@@ -215,12 +216,12 @@ class _FactTile extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             fact.label,
-            style: AppTheme.label(color: AppTheme.slateText),
+            style: AppTypography.label(color: AppTheme.slateText),
           ),
           const SizedBox(height: 2),
           Text(
             fact.value,
-            style: AppTheme.body(),
+            style: AppTypography.bodyEmphasis(),
           ),
         ],
       ),
@@ -246,7 +247,7 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppTheme.sectionHeading()),
+          Text(title, style: AppTypography.sectionTitle()),
           const SizedBox(height: 10),
           for (final line in lines)
             Padding(
@@ -262,7 +263,7 @@ class _Section extends StatelessWidget {
                   Expanded(
                     child: Text(
                       line,
-                      style: AppTheme.body(color: AppTheme.darkBlue, height: 1.45),
+                      style: AppTypography.body(color: AppTheme.darkBlue, height: 1.45),
                     ),
                   ),
                 ],

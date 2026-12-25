@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import 'screen1_login.dart';
 
 class OnboardingSlide {
@@ -138,7 +139,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         color: Colors.transparent,
                         child: Text(
                           'Skip',
-                          style: AppTheme.button(color: AppTheme.slateText),
+                          style: AppTypography.button(color: AppTheme.slateText),
                         ),
                       ),
                     ),
@@ -274,8 +275,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(width: 8),
                         Text(
                           'TRAVEL BUDDY',
-                          style: AppTheme.label(
-                            fontSize: 10,
+                          style: AppTypography.labelSmall(
                             letterSpacing: 2.5,
                             color: const Color(0xFF5A4D42),
                           ),
@@ -290,16 +290,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         children: [
                           TextSpan(
                             text: '${slide.prefixWord}\n',
-                            style: AppTheme.destinationTitle(
-                              fontSize: 25,
+                            style: AppTypography.headingLarge(
                               color: AppTheme.darkNavy,
                               height: 1.08,
                             ),
                           ),
                           TextSpan(
                             text: slide.highlightWord,
-                            style: AppTheme.destinationTitle(
-                              fontSize: 25,
+                            style: AppTypography.headingLarge(
                               color: AppTheme.primaryOrange,
                               height: 1.08,
                             ),
@@ -354,16 +352,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               children: [
                                 Text(
                                   slide.cardTitle,
-                                  style: AppTheme.cardTitle(
-                                    fontSize: 15.5,
+                                  style: AppTypography.cardTitle(
                                     color: AppTheme.darkNavy,
                                   ),
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
                                   slide.cardDescription,
-                                  style: AppTheme.body(
-                                    fontSize: 11.5,
+                                  style: AppTypography.caption(
                                     color: AppTheme.slateText,
                                     height: 1.35,
                                   ),

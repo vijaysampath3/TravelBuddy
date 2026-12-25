@@ -5,6 +5,7 @@ import '../services/auth_scope.dart';
 import '../services/auth_service.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../widgets/gradient_button.dart';
 import 'screen0_onboarding.dart';
 import 'screen2_identity.dart';
@@ -88,7 +89,7 @@ class _Screen1LoginState extends State<Screen1Login> {
               Expanded(
                 child: Text(
                   message,
-                  style: AppTheme.body(color: Colors.white, fontSize: 12.5),
+                  style: AppTypography.notification(color: Colors.white),
                 ),
               ),
             ],
@@ -107,7 +108,7 @@ class _Screen1LoginState extends State<Screen1Login> {
         SnackBar(
           content: Text(
             message,
-            style: AppTheme.body(color: Colors.white, fontSize: 12.5),
+            style: AppTypography.notification(color: Colors.white),
           ),
           backgroundColor: AppTheme.successGreen,
           duration: const Duration(seconds: 4),
@@ -262,7 +263,7 @@ class _Screen1LoginState extends State<Screen1Login> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Reset Password',
-          style: AppTheme.sectionHeading(),
+          style: AppTypography.sectionTitle(),
         ),
         content: SingleChildScrollView(
           child: Column(
@@ -271,13 +272,13 @@ class _Screen1LoginState extends State<Screen1Login> {
             children: [
               Text(
                 'Enter your email address to receive a password reset link:',
-                style: AppTheme.body(fontSize: 12.5, color: AppTheme.slateText),
+                style: AppTypography.bodySmall(color: AppTheme.slateText),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: resetController,
                 keyboardType: TextInputType.emailAddress,
-                style: AppTheme.body(),
+                style: AppTypography.input(),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(
                     Icons.mail_outline_rounded,
@@ -297,7 +298,7 @@ class _Screen1LoginState extends State<Screen1Login> {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               'Cancel',
-              style: AppTheme.button(color: AppTheme.slateText),
+              style: AppTypography.button(color: AppTheme.slateText),
             ),
           ),
           ElevatedButton(
@@ -312,7 +313,7 @@ class _Screen1LoginState extends State<Screen1Login> {
             },
             child: Text(
               'Send Link',
-              style: AppTheme.button(color: Colors.white),
+              style: AppTypography.button(color: Colors.white),
             ),
           ),
         ],
@@ -407,7 +408,7 @@ class _Screen1LoginState extends State<Screen1Login> {
               children: [
                 Text(
                   'Travel Buddy Support',
-                  style: AppTheme.sectionHeading(),
+                  style: AppTypography.sectionTitle(),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(ctx),
@@ -427,7 +428,7 @@ class _Screen1LoginState extends State<Screen1Login> {
             const SizedBox(height: 6),
             Text(
               'Our local partner support team is available 24/7.',
-              style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
+              style: AppTypography.bodySmall(color: AppTheme.slateText),
             ),
             const SizedBox(height: 18),
             ListTile(
@@ -441,16 +442,15 @@ class _Screen1LoginState extends State<Screen1Login> {
                 ),
                 child: const Icon(Icons.phone_in_talk_rounded, color: AppTheme.primaryOrange),
               ),
-              title: Text('Partner Helpline', style: AppTheme.destinationName()),
-              subtitle: Text('+91 1800-BUDDY-HELP (Toll Free)', style: AppTheme.body(
-                fontSize: 12,
+              title: Text('Partner Helpline', style: AppTypography.itemTitle()),
+              subtitle: Text('+91 1800-BUDDY-HELP (Toll Free)', style: AppTypography.bodySmall(
                 color: AppTheme.slateText,
               )),
               onTap: () {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Calling +91 1800-BUDDY-HELP...', style: AppTheme.body(color: Colors.white)),
+                    content: Text('Calling +91 1800-BUDDY-HELP...', style: AppTypography.notification(color: Colors.white)),
                     backgroundColor: AppTheme.darkNavy,
                   ),
                 );
@@ -467,16 +467,15 @@ class _Screen1LoginState extends State<Screen1Login> {
                 ),
                 child: const Icon(Icons.mail_outline_rounded, color: AppTheme.primaryOrange),
               ),
-              title: Text('Email Support', style: AppTheme.destinationName()),
-              subtitle: Text('support@travelbuddy.com', style: AppTheme.body(
-                fontSize: 12,
+              title: Text('Email Support', style: AppTypography.itemTitle()),
+              subtitle: Text('support@travelbuddy.com', style: AppTypography.bodySmall(
                 color: AppTheme.slateText,
               )),
               onTap: () {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Opening mail client to support@travelbuddy.com', style: AppTheme.body(color: Colors.white)),
+                    content: Text('Opening mail client to support@travelbuddy.com', style: AppTypography.notification(color: Colors.white)),
                     backgroundColor: AppTheme.darkNavy,
                   ),
                 );
@@ -493,16 +492,15 @@ class _Screen1LoginState extends State<Screen1Login> {
                 ),
                 child: const Icon(Icons.chat_bubble_outline_rounded, color: AppTheme.primaryOrange),
               ),
-              title: Text('Live Buddy Chat', style: AppTheme.destinationName()),
-              subtitle: Text('Instant replies within 2 mins', style: AppTheme.body(
-                fontSize: 12,
+              title: Text('Live Buddy Chat', style: AppTypography.itemTitle()),
+              subtitle: Text('Instant replies within 2 mins', style: AppTypography.bodySmall(
                 color: AppTheme.slateText,
               )),
               onTap: () {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Connecting to Travel Buddy Live Agent...', style: AppTheme.body(color: Colors.white)),
+                    content: Text('Connecting to Travel Buddy Live Agent...', style: AppTypography.notification(color: Colors.white)),
                     backgroundColor: AppTheme.darkNavy,
                   ),
                 );
@@ -614,16 +612,14 @@ class _Screen1LoginState extends State<Screen1Login> {
                             children: [
                               TextSpan(
                                 text: _isBuddyPortal ? 'Buddy\n' : 'Explore\n',
-                                style: AppTheme.destinationTitle(
-                                  fontSize: 25,
+                                style: AppTypography.headingLarge(
                                   color: AppTheme.darkNavy,
                                   height: 1.1,
                                 ),
                               ),
                               TextSpan(
                                 text: _isBuddyPortal ? 'Portal' : 'More Together',
-                                style: AppTheme.destinationTitle(
-                                  fontSize: 25,
+                                style: AppTypography.headingLarge(
                                   color: AppTheme.primaryOrange,
                                   height: 1.1,
                                 ),
@@ -640,8 +636,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                             _isBuddyPortal
                                 ? 'Manage trips, connect with travellers and create memorable experiences together.'
                                 : 'Discover places, meet local buddies and create unforgettable journeys across amazing destinations.',
-                            style: AppTheme.body(
-                              fontSize: 12.5,
+                            style: AppTypography.bodySmall(
                               color: AppTheme.slateText,
                               height: 1.35,
                             ),
@@ -710,7 +705,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                                   const SizedBox(width: 6),
                                   Text(
                                     'Traveller Login',
-                                    style: AppTheme.button(
+                                    style: AppTypography.button(
                                       color: !_isBuddyPortal
                                           ? Colors.white
                                           : AppTheme.slateText,
@@ -763,7 +758,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                                   const SizedBox(width: 6),
                                   Text(
                                     'Buddy Portal',
-                                    style: AppTheme.button(
+                                    style: AppTypography.button(
                                       color: _isBuddyPortal
                                           ? Colors.white
                                           : AppTheme.slateText,
@@ -849,7 +844,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                             const SizedBox(width: 8),
                             Text(
                               'Remember Me',
-                              style: AppTheme.body(fontSize: 12.5, color: AppTheme.darkNavy),
+                              style: AppTypography.input(color: AppTheme.darkNavy),
                             ),
                           ],
                         ),
@@ -860,8 +855,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                           children: [
                             Text(
                               'Forgot Password?',
-                              style: AppTheme.button(
-                                fontSize: 12.5,
+                              style: AppTypography.buttonSmall(
                                 color: AppTheme.primaryOrange,
                               ),
                             ),
@@ -906,7 +900,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         child: Text(
                           'OR',
-                          style: AppTheme.label(color: AppTheme.lightSlate),
+                          style: AppTypography.label(color: AppTheme.lightSlate),
                         ),
                       ),
                       Expanded(
@@ -963,7 +957,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                               _isGoogleSigningIn
                                   ? 'Signing in...'
                                   : 'Continue with Google',
-                              style: AppTheme.button(fontSize: 14, color: AppTheme.darkNavy),
+                              style: AppTypography.buttonLarge(color: AppTheme.darkNavy),
                             ),
                           ],
                         ),
@@ -982,8 +976,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                           onTap: _onNewTravellerPressed,
                           child: Text(
                             'New Traveller?',
-                            style: AppTheme.button(
-                              fontSize: 12.5,
+                            style: AppTypography.buttonSmall(
                               color: AppTheme.primaryOrange,
                             ),
                           ),
@@ -995,8 +988,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                             children: [
                               Text(
                                 'Contact Support',
-                                style: AppTheme.button(
-                                  fontSize: 12.5,
+                                style: AppTypography.buttonSmall(
                                   color: AppTheme.primaryOrange,
                                 ),
                               ),
@@ -1047,8 +1039,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                           onTap: _onNewToTravelBuddyPressed,
                           child: Text(
                             'New to Travel Buddy?',
-                            style: AppTheme.button(
-                              fontSize: 12.5,
+                            style: AppTypography.buttonSmall(
                               color: AppTheme.primaryOrange,
                             ),
                           ),
@@ -1060,8 +1051,7 @@ class _Screen1LoginState extends State<Screen1Login> {
                             children: [
                               Text(
                                 'Contact Support',
-                                style: AppTheme.button(
-                                  fontSize: 12.5,
+                                style: AppTypography.buttonSmall(
                                   color: AppTheme.primaryOrange,
                                 ),
                               ),
@@ -1131,12 +1121,12 @@ class _Screen1LoginState extends State<Screen1Login> {
               children: [
                 Text(
                   label,
-                  style: AppTheme.label(color: AppTheme.lightSlate),
+                  style: AppTypography.label(color: AppTheme.lightSlate),
                 ),
                 TextField(
                   controller: controller,
                   obscureText: isPassword && obscureText,
-                  style: AppTheme.body(color: AppTheme.darkNavy),
+                  style: AppTypography.input(color: AppTheme.darkNavy),
                   decoration: const InputDecoration(
                     isDense: true,
                     contentPadding: EdgeInsets.only(top: 2, bottom: 2),
@@ -1177,7 +1167,7 @@ class _Screen1LoginState extends State<Screen1Login> {
         const SizedBox(width: 6),
         Text(
           title,
-          style: AppTheme.label(fontSize: 10.5, color: AppTheme.darkNavy, height: 1.15),
+          style: AppTypography.label(color: AppTheme.darkNavy, height: 1.15),
         ),
       ],
     );

@@ -4,6 +4,7 @@ import '../services/auth_scope.dart';
 import '../services/auth_service.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import 'traveller_screen7_home.dart';
 
 class TravellerPassportScreen extends StatefulWidget {
@@ -156,7 +157,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
         SnackBar(
           content: Text(
             message,
-            style: AppTheme.body(color: Colors.white, fontSize: 12.5),
+            style: AppTypography.notification(color: Colors.white),
           ),
           backgroundColor: AppTheme.darkNavy,
           duration: const Duration(seconds: 4),
@@ -208,7 +209,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
             ),
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Text('Select Issuing Country', style: AppTheme.sectionHeading()),
+              child: Text('Select Issuing Country', style: AppTypography.sectionTitle()),
             ),
             Flexible(
               child: ListView.builder(
@@ -219,7 +220,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                   final isSelected = c['name'] == _issuingCountry;
                   return ListTile(
                     leading: Text(c['flag']!, style: const TextStyle(fontSize: 22)),
-                    title: Text(c['name']!, style: AppTheme.body()),
+                    title: Text(c['name']!, style: AppTypography.input()),
                     trailing: isSelected
                         ? const Icon(Icons.check_rounded, color: AppTheme.primaryOrange)
                         : null,
@@ -306,7 +307,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                       children: [
                         Text(
                           'STEP 2 OF 2',
-                          style: AppTheme.label(
+                          style: AppTypography.label(
                             color: AppTheme.primaryOrange,
                             letterSpacing: 1.0,
                           ),
@@ -321,7 +322,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                             const SizedBox(width: 4),
                             Text(
                               'Optional Security Scan',
-                              style: AppTheme.label(color: AppTheme.slateText),
+                              style: AppTypography.label(color: AppTheme.slateText),
                             ),
                           ],
                         ),
@@ -332,7 +333,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                     // Passport Number (Optional)
                     Text(
                       'Passport Number (Optional)',
-                      style: AppTheme.label(color: AppTheme.darkNavy),
+                      style: AppTypography.label(color: AppTheme.darkNavy),
                     ),
                     const SizedBox(height: 8),
                     Container(
@@ -368,7 +369,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                           Expanded(
                             child: TextField(
                               controller: _passportCtrl,
-                              style: AppTheme.body(color: AppTheme.darkNavy),
+                              style: AppTypography.input(color: AppTheme.darkNavy),
                               decoration: const InputDecoration(
                                 border: InputBorder.none,
                                 hintText: 'ESP-9844210-A',
@@ -391,7 +392,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                             children: [
                               Text(
                                 'Issuing Country',
-                                style: AppTheme.label(color: AppTheme.darkNavy),
+                                style: AppTypography.label(color: AppTheme.darkNavy),
                               ),
                               const SizedBox(height: 8),
                               GestureDetector(
@@ -423,7 +424,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                                       Expanded(
                                         child: Text(
                                           _issuingCountry,
-                                          style: AppTheme.body(color: AppTheme.darkNavy),
+                                          style: AppTypography.input(color: AppTheme.darkNavy),
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
@@ -448,7 +449,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                             children: [
                               Text(
                                 'Expiry Date',
-                                style: AppTheme.label(color: AppTheme.darkNavy),
+                                style: AppTypography.label(color: AppTheme.darkNavy),
                               ),
                               const SizedBox(height: 8),
                               GestureDetector(
@@ -488,8 +489,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                                       Expanded(
                                         child: Text(
                                           _formatDate(_expiryDate),
-                                          style: AppTheme.body(
-                                            fontSize: 12.5,
+                                          style: AppTypography.input(
                                             color: AppTheme.darkNavy,
                                           ),
                                           overflow: TextOverflow.ellipsis,
@@ -547,7 +547,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                               Expanded(
                                 child: Text(
                                   displayName,
-                                  style: AppTheme.cardTitle(color: AppTheme.darkNavy),
+                                  style: AppTypography.cardTitle(color: AppTheme.darkNavy),
                                 ),
                               ),
                               Container(
@@ -573,8 +573,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                                     const SizedBox(width: 4),
                                     Text(
                                       'KYC READY',
-                                      style: AppTheme.label(
-                                        fontSize: 10,
+                                      style: AppTypography.labelSmall(
                                         color: const Color(0xFF047857),
                                         letterSpacing: 0.5,
                                       ),
@@ -587,8 +586,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                           const SizedBox(height: 10),
                           Text(
                             'Your passport details are encrypted and stored securely. You can update or skip passport verification anytime.',
-                            style: AppTheme.body(
-                              fontSize: 11,
+                            style: AppTypography.caption(
                               color: AppTheme.slateText,
                               height: 1.35,
                             ),
@@ -638,8 +636,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                             )
                           : Text(
                               'SUBMIT',
-                              style: AppTheme.button(
-                                fontSize: 14,
+                              style: AppTypography.buttonLarge(
                                 color: Colors.white,
                                 letterSpacing: 1.0,
                               ),
@@ -775,7 +772,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text('Skip',
-                                style: AppTheme.button(color: AppTheme.darkNavy)),
+                                style: AppTypography.button(color: AppTheme.darkNavy)),
                               const SizedBox(width: 4),
                               const Icon(Icons.arrow_forward_rounded,
                                 size: 14, color: AppTheme.primaryOrange),
@@ -798,7 +795,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                       ),
                       Text(
                         'TRAVEL BUDDY',
-                        style: AppTheme.label(color: Colors.white, letterSpacing: 1.2),
+                        style: AppTypography.label(color: Colors.white, letterSpacing: 1.2),
                       ),
                     ],
                   ),
@@ -809,24 +806,21 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                     text: TextSpan(children: [
                       TextSpan(
                         text: 'Passport & \n',
-                        style: AppTheme.destinationTitle(
-                          fontSize: 25,
+                        style: AppTypography.headingLarge(
                           color: Colors.white,
                           height: 1.15,
                         ),
                       ),
                       TextSpan(
                         text: 'Safety ',
-                        style: AppTheme.destinationTitle(
-                          fontSize: 25,
+                        style: AppTypography.headingLarge(
                           color: Colors.white,
                           height: 1.15,
                         ),
                       ),
                       TextSpan(
                         text: 'Verification',
-                        style: AppTheme.destinationTitle(
-                          fontSize: 25,
+                        style: AppTypography.headingLarge(
                           color: AppTheme.primaryOrange,
                           height: 1.15,
                         ),
@@ -838,8 +832,7 @@ class _TravellerPassportScreenState extends State<TravellerPassportScreen> {
                   // Supporting description
                   Text(
                     'Passport verification is optional. Adding it earns a Verified Explorer Badge on your profile.',
-                    style: AppTheme.body(
-                      fontSize: 11.5,
+                    style: AppTypography.caption(
                       color: Colors.white.withValues(alpha: 0.90),
                       height: 1.4,
                     ),

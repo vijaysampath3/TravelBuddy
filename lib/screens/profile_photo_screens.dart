@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 /// Full-screen, zoomable view of the current profile photo.
 class ProfilePhotoViewScreen extends StatelessWidget {
@@ -19,7 +20,7 @@ class ProfilePhotoViewScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         title: Text(
           'Profile photo',
-          style: AppTheme.sectionHeading(color: Colors.white),
+          style: AppTypography.sectionTitle(color: Colors.white),
         ),
       ),
       body: InteractiveViewer(
@@ -31,7 +32,7 @@ class ProfilePhotoViewScreen extends StatelessWidget {
             errorBuilder: (context, error, stackTrace) => Center(
               child: Text(
                 'Could not load the photo.',
-                style: AppTheme.body(color: Colors.white70),
+                style: AppTypography.notification(color: Colors.white70),
               ),
             ),
           ),
@@ -154,7 +155,7 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen> {
               padding: const EdgeInsets.all(16),
               child: Text(
                 'Drag and pinch to adjust',
-                style: AppTheme.body(color: Colors.white),
+                style: AppTypography.body(color: Colors.white),
               ),
             ),
             Expanded(child: LayoutBuilder(builder: _buildCropArea)),
@@ -168,14 +169,14 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen> {
                         _isSaving ? null : () => Navigator.of(context).pop(),
                     child: Text(
                       'Cancel',
-                      style: AppTheme.button(color: Colors.white, fontSize: 14),
+                      style: AppTypography.buttonLarge(color: Colors.white),
                     ),
                   ),
                   TextButton(
                     onPressed: _isSaving ? null : _save,
                     child: Text(
                       _isSaving ? 'Saving...' : 'Done',
-                      style: AppTheme.button(color: AppTheme.primaryOrange, fontSize: 14),
+                      style: AppTypography.buttonLarge(color: AppTheme.primaryOrange),
                     ),
                   ),
                 ],

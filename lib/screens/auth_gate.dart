@@ -4,6 +4,7 @@ import '../models/traveller_registration_data.dart';
 import '../services/auth_scope.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import 'screen0_onboarding.dart';
 import 'screen5_dashboard.dart';
 import 'traveller_screen2_profile.dart';
@@ -80,14 +81,13 @@ class _AuthLoadingScreen extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: 'Travel ',
-                      style: AppTheme.destinationTitle(
-                        fontSize: 25,
+                      style: AppTypography.headingLarge(
                         color: AppTheme.primaryOrange,
                       ),
                     ),
                     TextSpan(
                       text: 'Buddy',
-                      style: AppTheme.destinationTitle(fontSize: 25, color: AppTheme.darkNavy),
+                      style: AppTypography.headingLarge(color: AppTheme.darkNavy),
                     ),
                   ],
                 ),

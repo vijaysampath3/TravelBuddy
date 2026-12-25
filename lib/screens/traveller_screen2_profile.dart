@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
 import '../services/auth_scope.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import 'screen1_login.dart';
 import 'traveller_screen3_preferences.dart';
 
@@ -132,7 +133,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
         SnackBar(
           content: Text(
             message,
-            style: AppTheme.body(color: Colors.white, fontSize: 12.5),
+            style: AppTypography.notification(color: Colors.white),
           ),
           backgroundColor: AppTheme.darkNavy,
         ),
@@ -184,14 +185,14 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
             ),
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Text('Select Nationality', style: AppTheme.sectionHeading()),
+              child: Text('Select Nationality', style: AppTypography.sectionTitle()),
             ),
             Expanded(
               child: ListView.builder(
                 controller: controller,
                 itemCount: _countries.length,
                 itemBuilder: (_, i) => ListTile(
-                  title: Text(_countries[i], style: AppTheme.body()),
+                  title: Text(_countries[i], style: AppTypography.input()),
                   trailing: _nationality == _countries[i]
                       ? const Icon(Icons.check_rounded, color: AppTheme.primaryOrange)
                       : null,
@@ -226,11 +227,11 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
           text: TextSpan(children: [
             TextSpan(
               text: label,
-              style: AppTheme.label(),
+              style: AppTypography.label(),
             ),
             TextSpan(
               text: ' *',
-              style: AppTheme.label(color: AppTheme.primaryOrange),
+              style: AppTypography.label(color: AppTheme.primaryOrange),
             ),
           ]),
         ),
@@ -254,10 +255,10 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
             readOnly: readOnly,
             onTap: onTap,
             keyboardType: keyboardType,
-            style: AppTheme.body(),
+            style: AppTypography.input(),
             decoration: InputDecoration(
               hintText: hint ?? 'Enter ${label.toLowerCase()}',
-              hintStyle: AppTheme.body(color: AppTheme.lightSlate),
+              hintStyle: AppTypography.input(color: AppTheme.lightSlate),
               prefixIcon: Icon(icon, color: AppTheme.primaryOrange, size: 20),
               suffixIcon: suffix,
               border: InputBorder.none,
@@ -385,7 +386,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                         color: AppTheme.primaryOrange,
                       ),
                       Text('TRAVEL BUDDY',
-                          style: AppTheme.label(color: Colors.white, letterSpacing: 1.2)),
+                          style: AppTypography.label(color: Colors.white, letterSpacing: 1.2)),
                     ],
                   ),
                 ),
@@ -397,16 +398,14 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                     text: TextSpan(children: [
                       TextSpan(
                         text: 'Create Your\n',
-                        style: AppTheme.destinationTitle(
-                          fontSize: 25,
+                        style: AppTypography.headingLarge(
                           color: Colors.white,
                           height: 1.2,
                         ),
                       ),
                       TextSpan(
                         text: 'Traveller Profile',
-                        style: AppTheme.destinationTitle(
-                          fontSize: 25,
+                        style: AppTypography.headingLarge(
                           color: AppTheme.primaryOrange,
                           height: 1.2,
                         ),
@@ -448,9 +447,9 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('Basic Information',
-                              style: AppTheme.cardTitle()),
+                              style: AppTypography.cardTitle()),
                             Text('Help us know you better',
-                              style: AppTheme.body(fontSize: 11.5, color: AppTheme.slateText)),
+                              style: AppTypography.caption(color: AppTheme.slateText)),
                           ],
                         ),
                       ],
@@ -501,11 +500,11 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                         text: TextSpan(children: [
                           TextSpan(
                             text: 'Nationality / Country',
-                            style: AppTheme.label(),
+                            style: AppTypography.label(),
                           ),
                           TextSpan(
                             text: ' *',
-                            style: AppTheme.label(color: AppTheme.primaryOrange),
+                            style: AppTypography.label(color: AppTheme.primaryOrange),
                           ),
                         ]),
                       ),
@@ -533,7 +532,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                               Expanded(
                                 child: Text(
                                   _nationality.isEmpty ? 'Select your country' : _nationality,
-                                  style: AppTheme.body(color: _nationality.isEmpty ? AppTheme.lightSlate : AppTheme.darkNavy),
+                                  style: AppTypography.input(color: _nationality.isEmpty ? AppTheme.lightSlate : AppTheme.darkNavy),
                                 ),
                               ),
                               const Icon(Icons.keyboard_arrow_down_rounded, color: AppTheme.slateText),
@@ -558,11 +557,11 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                               text: TextSpan(children: [
                                 TextSpan(
                                   text: 'Date of Birth',
-                                  style: AppTheme.label(),
+                                  style: AppTypography.label(),
                                 ),
                                 TextSpan(
                                   text: ' *',
-                                  style: AppTheme.label(color: AppTheme.primaryOrange),
+                                  style: AppTypography.label(color: AppTheme.primaryOrange),
                                 ),
                               ]),
                             ),
@@ -592,8 +591,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                                         _dob == null
                                             ? 'Select date'
                                             : '${_dob!.day}/${_dob!.month}/${_dob!.year}',
-                                        style: AppTheme.body(
-                                          fontSize: 12.5,
+                                        style: AppTypography.input(
                                           color: _dob == null ? AppTheme.lightSlate : AppTheme.darkNavy,
                                         ),
                                         overflow: TextOverflow.ellipsis,
@@ -616,11 +614,11 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                               text: TextSpan(children: [
                                 TextSpan(
                                   text: 'Phone Number',
-                                  style: AppTheme.label(),
+                                  style: AppTypography.label(),
                                 ),
                                 TextSpan(
                                   text: ' *',
-                                  style: AppTheme.label(color: AppTheme.primaryOrange),
+                                  style: AppTypography.label(color: AppTheme.primaryOrange),
                                 ),
                               ]),
                             ),
@@ -653,7 +651,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                                           const Icon(Icons.phone_outlined, color: AppTheme.primaryOrange, size: 16),
                                           const SizedBox(width: 3),
                                           Text(_countryCode,
-                                            style: AppTheme.body(fontSize: 12)),
+                                            style: AppTypography.input()),
                                           const Icon(Icons.arrow_drop_down, color: AppTheme.slateText, size: 16),
                                         ],
                                       ),
@@ -663,11 +661,10 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                                     child: TextField(
                                       controller: _phoneCtrl,
                                       keyboardType: TextInputType.phone,
-                                      style: AppTheme.body(),
+                                      style: AppTypography.input(),
                                       decoration: InputDecoration(
                                         hintText: 'Enter number',
-                                        hintStyle: AppTheme.body(
-                                          fontSize: 12.5,
+                                        hintStyle: AppTypography.input(
                                           color: AppTheme.lightSlate,
                                         ),
                                         border: InputBorder.none,
@@ -693,11 +690,11 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                         text: TextSpan(children: [
                           TextSpan(
                             text: 'Gender',
-                            style: AppTheme.label(),
+                            style: AppTypography.label(),
                           ),
                           TextSpan(
                             text: ' *',
-                            style: AppTheme.label(color: AppTheme.primaryOrange),
+                            style: AppTypography.label(color: AppTheme.primaryOrange),
                           ),
                         ]),
                       ),
@@ -739,23 +736,21 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                             text: TextSpan(children: [
                               TextSpan(
                                 text: 'I agree to the ',
-                                style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
+                                style: AppTypography.input(color: AppTheme.slateText),
                               ),
                               TextSpan(
                                 text: 'Terms & Conditions',
-                                style: AppTheme.button(
-                                  fontSize: 12,
+                                style: AppTypography.buttonSmall(
                                   color: AppTheme.primaryOrange,
                                 ),
                               ),
                               TextSpan(
                                 text: ' and ',
-                                style: AppTheme.body(fontSize: 12, color: AppTheme.slateText),
+                                style: AppTypography.input(color: AppTheme.slateText),
                               ),
                               TextSpan(
                                 text: 'Privacy Policy.',
-                                style: AppTheme.button(
-                                  fontSize: 12,
+                                style: AppTypography.buttonSmall(
                                   color: AppTheme.primaryOrange,
                                 ),
                               ),
@@ -801,7 +796,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text('Continue',
-                    style: AppTheme.button(fontSize: 14, color: Colors.white)),
+                    style: AppTypography.buttonLarge(color: Colors.white)),
                   const SizedBox(width: 8),
                   const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
                 ],
@@ -836,7 +831,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                 size: 20),
               const SizedBox(width: 6),
               Text(label,
-                style: AppTheme.label(color: selected ? AppTheme.primaryOrange : AppTheme.slateText)),
+                style: AppTypography.label(color: selected ? AppTheme.primaryOrange : AppTheme.slateText)),
             ],
           ),
         ),
@@ -856,7 +851,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
         child: ListView.builder(
           itemCount: _countryCodes.length,
           itemBuilder: (_, i) => ListTile(
-            title: Text(_countryCodes[i], style: AppTheme.body()),
+            title: Text(_countryCodes[i], style: AppTypography.input()),
             trailing: _countryCode == _countryCodes[i]
                 ? const Icon(Icons.check_rounded, color: AppTheme.primaryOrange)
                 : null,

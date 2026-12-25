@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 /// Reusable Onboarding Header with subtle warm cream gradient overlays,
 /// ensuring high contrast, excellent text legibility, and seamless image blending.
@@ -182,7 +183,7 @@ class OnboardingHeader extends StatelessWidget {
                             children: [
                               Text(
                                 'Skip',
-                                style: AppTheme.button(color: AppTheme.darkNavy),
+                                style: AppTypography.button(color: AppTheme.darkNavy),
                               ),
                               const SizedBox(width: 4),
                               const Icon(
@@ -214,7 +215,7 @@ class OnboardingHeader extends StatelessWidget {
                       ),
                       Text(
                         tag!,
-                        style: AppTheme.label(color: AppTheme.primaryOrange, letterSpacing: 1.2),
+                        style: AppTypography.label(color: AppTheme.primaryOrange, letterSpacing: 1.2),
                       ),
                     ],
                   ),
@@ -235,8 +236,7 @@ class OnboardingHeader extends StatelessWidget {
                     constraints: BoxConstraints(maxWidth: screenWidth * 0.72),
                     child: Text(
                       subtitle!,
-                      style: AppTheme.body(
-                        fontSize: 12,
+                      style: AppTypography.bodySmall(
                         color: AppTheme.slateText,
                         height: 1.35,
                       ),

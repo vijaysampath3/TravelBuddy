@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/home_content.dart';
 import '../models/map_content.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import 'app_image.dart';
 
 /// Shows everything the admin panel holds about a hotel or place.
@@ -68,27 +69,26 @@ class _PlaceDetails extends StatelessWidget {
                 Text(
                   '${place.images.length} photos. Swipe to see them all.',
                   style:
-                      AppTheme.body(fontSize: 11, color: AppTheme.slateText),
+                      AppTypography.caption(color: AppTheme.slateText),
                 ),
                 const SizedBox(height: 8),
               ],
               Text(
                 place.name,
-                style: AppTheme.destinationTitle(
-                  fontSize: 24,
+                style: AppTypography.headingLarge(
                   color: AppTheme.darkNavy,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 place.subtitle,
-                style: AppTheme.body(color: AppTheme.slateText),
+                style: AppTypography.body(color: AppTheme.slateText),
               ),
               if (nightly != null) ...[
                 const SizedBox(height: 10),
                 Text(
                   'From ${rupees(nightly)} per night',
-                  style: AppTheme.price(color: AppTheme.primaryOrange),
+                  style: AppTypography.price(color: AppTheme.primaryOrange),
                 ),
               ],
               const SizedBox(height: 14),
@@ -105,7 +105,7 @@ class _PlaceDetails extends StatelessWidget {
                         Flexible(
                           child: Text(
                             text,
-                            style: AppTheme.label(color: AppTheme.darkNavy),
+                            style: AppTypography.label(color: AppTheme.darkNavy),
                           ),
                         ),
                       ],
@@ -116,14 +116,14 @@ class _PlaceDetails extends StatelessWidget {
                 const SizedBox(height: 18),
                 Text(
                   place.description,
-                  style: AppTheme.body(color: AppTheme.darkBlue),
+                  style: AppTypography.body(color: AppTheme.darkBlue),
                 ),
               ],
               if (place.amenities.isNotEmpty) ...[
                 const SizedBox(height: 18),
                 Text(
                   'Amenities',
-                  style: AppTheme.sectionHeading(color: AppTheme.darkNavy),
+                  style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -142,7 +142,7 @@ class _PlaceDetails extends StatelessWidget {
                         ),
                         child: Text(
                           amenity,
-                          style: AppTheme.label(color: AppTheme.darkNavy),
+                          style: AppTypography.label(color: AppTheme.darkNavy),
                         ),
                       ),
                   ],
