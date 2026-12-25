@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/traveller_registration_data.dart';
+import '../services/sos_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 
@@ -9,10 +12,14 @@ class TravellerSosScreen extends StatefulWidget {
   final TravellerRegistrationData data;
   final VoidCallback? onBackToHome;
 
+  /// Defaults to the app-wide [SosService.instance].
+  final SosService? service;
+
   const TravellerSosScreen({
     super.key,
     required this.data,
     this.onBackToHome,
+    this.service,
   });
 
   @override
@@ -23,7 +30,12 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
     with SingleTickerProviderStateMixin {
   static const MethodChannel _sosChannel = MethodChannel('travelbuddy/sos_sound');
 
-  bool _isAlertActive = false;
+  late final SosService _sos = widget.service ?? SosService.instance;
+  // Kept so a change can be noticed, for example when the team closes the alert.
+  late bool _wasActive = _sos.isActive;
+  bool get _isAlertActive => _sos.isActive;
+  bool get _isDelivered => _sos.isActive && _sos.code != null;
+
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnimation;
   Timer? _soundRepeatTimer;
@@ -31,6 +43,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
   @override
   void initState() {
     super.initState();
+    _sos.addListener(_onSosChanged);
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
@@ -42,6 +55,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
 
   @override
   void dispose() {
+    _sos.removeListener(_onSosChanged);
     _soundRepeatTimer?.cancel();
     _stopEmergencySound();
     _pulseController.dispose();
@@ -66,7 +80,17 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
     }
   }
 
+  void _onSosChanged() {
+    if (_wasActive && !_sos.isActive) {
+      _soundRepeatTimer?.cancel();
+      _stopEmergencySound();
+    }
+    _wasActive = _sos.isActive;
+    setState(() {});
+  }
+
   void _onSosPressed() {
+    if (_sos.isCancelling) return;
     if (_isAlertActive) {
       _cancelAlert();
     } else {
@@ -75,7 +99,16 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
   }
 
   void _triggerAlert() {
-    setState(() => _isAlertActive = true);
+    final data = widget.data;
+    final phone = data.phoneNumber.trim();
+    _sos.start(SosContact(
+      name: data.fullName,
+      phone: phone.isEmpty || phone.startsWith('+')
+          ? phone
+          : '${data.countryCode} $phone',
+      emergencyName: data.emergencyContactName,
+      emergencyPhone: data.emergencyContactPhone,
+    ));
     _playEmergencySound();
 
     // Repeat alert chime briefly while active (3 pulses) so it's unmistakable
@@ -90,36 +123,144 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
       _playEmergencySound();
     });
 
-    _showHelpArrivingDialog();
+    _showAlertDialog();
   }
 
-  void _cancelAlert() {
+  Future<void> _cancelAlert() async {
     _soundRepeatTimer?.cancel();
     _stopEmergencySound();
     HapticFeedback.mediumImpact();
-    setState(() => _isAlertActive = false);
+    final result = await _sos.cancel();
+    if (!mounted) return;
+    _showMessage(switch (result) {
+      SosCancelResult.cancelled => 'Emergency SOS Alert Cancelled',
+      SosCancelResult.stoppedUnconfirmed =>
+        'SOS stopped. We could not reach our team to confirm it.',
+      SosCancelResult.failed =>
+        'Not cancelled: we could not reach our team. Check your connection and try again.',
+    });
+  }
 
+  void _showMessage(String message) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Emergency SOS Alert Cancelled',
+          message,
           style: AppTypography.notification(color: Colors.white),
         ),
         backgroundColor: AppTheme.darkNavy,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         margin: const EdgeInsets.only(bottom: 100, left: 32, right: 32),
-        duration: const Duration(seconds: 2),
+        duration: const Duration(seconds: 4),
       ),
     );
   }
 
-  void _showHelpArrivingDialog() {
+  Future<void> _open(Uri uri, String failure) async {
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (error) {
+      debugPrint('$uri could not be opened: $error');
+    }
+    if (!opened && mounted) _showMessage(failure);
+  }
+
+  Future<void> _callEmergencyNumber() => _open(
+        Uri(scheme: 'tel', path: '112'),
+        'Your phone could not start the call. Please dial 112 yourself.',
+      );
+
+  /// Opens the map, or the settings that stop the phone from being located.
+  Future<void> _onLocationAction() async {
+    final position = _sos.position;
+    if (_sos.locationIssue == SosLocationIssue.turnedOff) {
+      await Geolocator.openLocationSettings();
+    } else if (_sos.locationIssue == SosLocationIssue.denied) {
+      await Geolocator.openAppSettings();
+    } else if (position != null) {
+      await _open(
+        Uri.https('www.google.com', '/maps/search/', {
+          'api': '1',
+          'query': '${position.latitude},${position.longitude}',
+        }),
+        'The map could not be opened.',
+      );
+    }
+  }
+
+  // What the screen says. Only ever what has really happened.
+
+  String get _dialogTitle => switch (_sos.phase) {
+        SosPhase.sending =>
+          _sos.lastSendFailed ? 'Not Sent Yet' : 'Sending Your SOS',
+        SosPhase.sent => 'SOS Sent',
+        SosPhase.acknowledged => 'Our Team Has Seen It',
+        SosPhase.resolved => 'SOS Closed',
+        SosPhase.idle => 'SOS Not Active',
+      };
+
+  String get _dialogMessage => switch (_sos.phase) {
+        SosPhase.sending => _sos.lastSendFailed
+            ? 'We could not reach the Travel Buddy team. We keep trying while the app is open. If you are in danger, call 112 now.'
+            : 'Contacting the Travel Buddy team. If you are in danger, call 112 now.',
+        SosPhase.sent =>
+          'The Travel Buddy team has your alert ${_sos.code}. Keep the app open so they can follow your location. If you are in danger, call 112 now.',
+        SosPhase.acknowledged =>
+          'Someone on the Travel Buddy team is looking at your alert ${_sos.code}. Keep the app open. If you are in danger, call 112 now.',
+        SosPhase.resolved =>
+          'The Travel Buddy team closed your alert ${_sos.code}. Send a new SOS if you still need help.',
+        SosPhase.idle => 'No alert is being sent.',
+      };
+
+  String get _locationSummary {
+    if (!_sos.isActive) return 'Location is not being shared';
+    final issue = _sos.locationIssue;
+    if (_sos.position == null || issue == SosLocationIssue.denied) {
+      return switch (issue) {
+        SosLocationIssue.turnedOff => 'Location is turned off',
+        SosLocationIssue.denied => 'Location is not allowed',
+        SosLocationIssue.unavailable => 'Still looking for your location',
+        null => 'Finding your location',
+      };
+    }
+    return _sos.positionDelivered
+        ? 'Location shared with our team'
+        : 'Location found, sending it';
+  }
+
+  String get _coordinates {
+    final position = _sos.position;
+    if (position == null) return 'Live Location';
+    final lat = position.latitude, lng = position.longitude;
+    return '${lat.abs().toStringAsFixed(4)}° ${lat < 0 ? 'S' : 'N'}, '
+        '${lng.abs().toStringAsFixed(4)}° ${lng < 0 ? 'W' : 'E'}';
+  }
+
+  String get _locationDetail {
+    final position = _sos.position;
+    if (!_sos.isActive) return 'Shared only when you send an SOS';
+    if (position == null || _sos.locationIssue == SosLocationIssue.denied) {
+      return _locationSummary;
+    }
+    return '${TimeOfDay.fromDateTime(position.at.toLocal()).format(context)}'
+        ' • Accuracy: ±${position.accuracy.round()} m';
+  }
+
+  String? get _locationActionLabel => switch (_sos.locationIssue) {
+        SosLocationIssue.turnedOff || SosLocationIssue.denied => 'Turn On',
+        _ => _sos.position == null ? null : 'Open Map',
+      };
+
+  void _showAlertDialog() {
     showDialog(
       context: context,
       barrierDismissible: true,
-      builder: (ctx) => Dialog(
+      builder: (ctx) => ListenableBuilder(
+        listenable: _sos,
+        builder: (ctx, _) => Dialog(
         backgroundColor: Colors.transparent,
         insetPadding: const EdgeInsets.symmetric(horizontal: 24),
         child: Container(
@@ -166,13 +307,13 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
               ),
               const SizedBox(height: 16),
               Text(
-                'Help is Arriving!',
+                _dialogTitle,
                 textAlign: TextAlign.center,
                 style: AppTypography.headingMedium(color: const Color(0xFFB91C1C)),
               ),
               const SizedBox(height: 8),
               Text(
-                'Your SOS alert (#INC-714338) has been dispatched to the Main Emergency Server. Live GPS & 3 nearby verified Local Buddies in Vizag have been notified.',
+                _dialogMessage,
                 textAlign: TextAlign.center,
                 style: AppTypography.body(height: 1.45, color: AppTheme.darkNavy),
               ),
@@ -180,19 +321,37 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDCFCE7),
+                  color: _sos.positionDelivered
+                      ? const Color(0xFFDCFCE7)
+                      : const Color(0xFFFFF5EB),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFBBF7D0)),
+                  border: Border.all(
+                    color: _sos.positionDelivered
+                        ? const Color(0xFFBBF7D0)
+                        : AppTheme.softBorder,
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.verified_rounded, color: Color(0xFF15803D), size: 18),
+                    Icon(
+                      _sos.positionDelivered
+                          ? Icons.verified_rounded
+                          : Icons.location_searching_rounded,
+                      color: _sos.positionDelivered
+                          ? const Color(0xFF15803D)
+                          : AppTheme.slateText,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Live GPS Stream Active • ETA ~4 mins',
-                        style: AppTypography.label(color: const Color(0xFF15803D)),
+                        _locationSummary,
+                        style: AppTypography.label(
+                          color: _sos.positionDelivered
+                              ? const Color(0xFF15803D)
+                              : AppTheme.slateText,
+                        ),
                       ),
                     ),
                   ],
@@ -212,17 +371,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                       ),
                       onPressed: () {
                         Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Connecting to Emergency Helpline 112...',
-                              style: AppTypography.notification(color: Colors.white),
-                            ),
-                            backgroundColor: const Color(0xFFDC2626),
-                            behavior: SnackBarBehavior.floating,
-                            margin: const EdgeInsets.only(bottom: 100, left: 32, right: 32),
-                          ),
-                        );
+                        _callEmergencyNumber();
                       },
                       icon: const Icon(Icons.call_rounded, color: Color(0xFFDC2626), size: 18),
                       label: Text(
@@ -254,6 +403,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -358,9 +508,11 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    "You're Not Alone",
-                    style: AppTypography.headingLarge(color: AppTheme.darkNavy),
+                  Flexible(
+                    child: Text(
+                      "You're Not Alone",
+                      style: AppTypography.headingLarge(color: AppTheme.darkNavy),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   const Icon(
@@ -374,7 +526,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
-                  'Instant emergency server dispatch, live GPS broadcasting & optional nearby Local Buddy response in Vizag.',
+                  'Sends an alert with your live location to the Travel Buddy team. In immediate danger, call 112 first.',
                   textAlign: TextAlign.center,
                   style: AppTypography.bodySmall(height: 1.4, color: AppTheme.slateText),
                 ),
@@ -472,7 +624,11 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
-                                  _isAlertActive ? 'TAP TO CANCEL' : 'TAP FOR SOS',
+                                  _sos.isCancelling
+                                      ? 'CANCELLING...'
+                                      : _isAlertActive
+                                          ? 'TAP TO CANCEL'
+                                          : 'TAP FOR SOS',
                                   style: AppTypography.labelSmall(
                                     color: Colors.white,
                                     letterSpacing: 0.5,
@@ -528,14 +684,20 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                           ),
                           children: [
                             TextSpan(
-                              text: _isAlertActive
-                                  ? 'EMERGENCY ALERT SENT • '
-                                  : '24/7 SAFETY READY • ',
+                              text: switch (_sos.phase) {
+                                SosPhase.idle => 'SOS READY • ',
+                                SosPhase.sending => _sos.lastSendFailed
+                                    ? 'NOT SENT YET • '
+                                    : 'SENDING ALERT • ',
+                                SosPhase.sent => 'ALERT SENT • ',
+                                SosPhase.acknowledged => 'SEEN BY OUR TEAM • ',
+                                SosPhase.resolved => 'CLOSED BY OUR TEAM • ',
+                              },
                             ),
                             TextSpan(
                               text: _isAlertActive
-                                  ? 'Live GPS location stream active'
-                                  : 'Tap SOS for instant dispatch',
+                                  ? _locationSummary
+                                  : 'Tap SOS to alert our team',
                             ),
                           ],
                         ),
@@ -587,13 +749,19 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Incident #INC-714338',
+                                _sos.code == null ? 'SOS Alert' : 'Alert ${_sos.code}',
                                 style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                               ),
                               Text(
-                                _isAlertActive
-                                    ? 'Reported just now'
-                                    : 'Standby • Pre-registered',
+                                switch (_sos.phase) {
+                                  SosPhase.idle => 'No alert sent',
+                                  SosPhase.sending => _sos.lastSendFailed
+                                      ? 'Not sent yet, trying again'
+                                      : 'Sending to our team',
+                                  SosPhase.sent => 'Waiting for our team',
+                                  SosPhase.acknowledged => 'Our team is on it',
+                                  SosPhase.resolved => 'Closed by our team',
+                                },
                                 style: AppTypography.label(color: AppTheme.slateText),
                               ),
                             ],
@@ -605,7 +773,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: _isAlertActive
+                            color: _isDelivered
                                 ? const Color(0xFFDCFCE7)
                                 : const Color(0xFFF3F4F6),
                             borderRadius: BorderRadius.circular(12),
@@ -614,19 +782,23 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                _isAlertActive
+                                _isDelivered
                                     ? Icons.check_circle_rounded
                                     : Icons.shield_outlined,
                                 size: 13,
-                                color: _isAlertActive
+                                color: _isDelivered
                                     ? const Color(0xFF15803D)
                                     : AppTheme.slateText,
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                _isAlertActive ? 'SERVER CONFIRMED' : 'READY',
+                                _isDelivered
+                                    ? 'RECEIVED'
+                                    : _isAlertActive
+                                        ? 'SENDING'
+                                        : 'READY',
                                 style: AppTypography.labelSmall(
-                                  color: _isAlertActive
+                                  color: _isDelivered
                                       ? const Color(0xFF15803D)
                                       : AppTheme.slateText,
                                 ),
@@ -642,7 +814,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                       child: Divider(height: 1, color: AppTheme.softBorder),
                     ),
 
-                    // Row 2: Main Emergency Server
+                    // Row 2: Travel Buddy team
                     Row(
                       children: [
                         Container(
@@ -664,13 +836,11 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Main Emergency Server',
+                                'Travel Buddy Team',
                                 style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                               ),
                               Text(
-                                _isAlertActive
-                                    ? 'User: $userName • Dispatched'
-                                    : 'User: $userName • Connected',
+                                'User: $userName',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.caption(color: AppTheme.slateText),
@@ -679,8 +849,19 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                           ),
                         ),
                         Text(
-                          _isAlertActive ? 'Delivered ✓' : 'Online ✓',
-                          style: AppTypography.label(color: const Color(0xFF16A34A)),
+                          switch (_sos.phase) {
+                            SosPhase.idle => '',
+                            SosPhase.sending =>
+                              _sos.lastSendFailed ? 'Retrying' : 'Sending',
+                            SosPhase.sent => 'Delivered ✓',
+                            SosPhase.acknowledged => 'Seen ✓',
+                            SosPhase.resolved => 'Closed',
+                          },
+                          style: AppTypography.label(
+                            color: _isDelivered
+                                ? const Color(0xFF16A34A)
+                                : AppTheme.slateText,
+                          ),
                         ),
                       ],
                     ),
@@ -712,7 +893,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Live GPS: 17.7102° N, 83.3184° E',
+                                _coordinates,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.itemTitleSmall(
@@ -720,7 +901,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                                 ),
                               ),
                               Text(
-                                'Updated just now • Accuracy: ±3.2m',
+                                _locationDetail,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.caption(color: AppTheme.slateText),
@@ -729,20 +910,9 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                           ),
                         ),
                         const SizedBox(width: 6),
+                        if (_locationActionLabel case final label?)
                         GestureDetector(
-                          onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Live GPS tracking active: 17.7102° N, 83.3184° E (Visakhapatnam)',
-                                  style: AppTypography.notification(color: Colors.white),
-                                ),
-                                backgroundColor: AppTheme.darkNavy,
-                                behavior: SnackBarBehavior.floating,
-                                margin: const EdgeInsets.only(bottom: 100, left: 24, right: 24),
-                              ),
-                            );
-                          },
+                          onTap: _onLocationAction,
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 9,
@@ -763,7 +933,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  'Track Live',
+                                  label,
                                   style: AppTypography.buttonSmall(
                                     color: const Color(0xFFC2410C),
                                   ),
@@ -780,21 +950,9 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
 
               const SizedBox(height: 10),
 
-              // 6. NEARBY SUPPORT CARD
+              // 6. EMERGENCY NUMBER CARD
               GestureDetector(
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        '3 verified Local Buddies within 1.5 km notified!',
-                        style: AppTypography.notification(color: Colors.white),
-                      ),
-                      backgroundColor: AppTheme.darkNavy,
-                      behavior: SnackBarBehavior.floating,
-                      margin: const EdgeInsets.only(bottom: 100, left: 24, right: 24),
-                    ),
-                  );
-                },
+                onTap: _callEmergencyNumber,
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -820,7 +978,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Icon(
-                          Icons.people_alt_rounded,
+                          Icons.call_rounded,
                           color: AppTheme.primaryOrange,
                           size: 19,
                         ),
@@ -831,13 +989,11 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Nearby Support',
+                              'Call Emergency Services',
                               style: AppTypography.itemTitle(color: AppTheme.darkNavy),
                             ),
                             Text(
-                              _isAlertActive
-                                  ? 'Local Buddies in your area are being notified.'
-                                  : '3 verified Local Buddies available nearby.',
+                              'Police, fire and ambulance',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.caption(color: AppTheme.slateText),
@@ -846,7 +1002,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                         ),
                       ),
                       Container(
-                        width: 32,
+                        width: 40,
                         height: 28,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
@@ -854,7 +1010,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          '3',
+                          '112',
                           style: AppTypography.label(color: const Color(0xFF9A3412)),
                         ),
                       ),
@@ -875,7 +1031,7 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
               GestureDetector(
                 onTap: () {
                   if (_isAlertActive) {
-                    _showHelpArrivingDialog();
+                    _showAlertDialog();
                   } else {
                     _triggerAlert();
                   }
@@ -911,9 +1067,11 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _isAlertActive
+                              _isDelivered
                                   ? 'SOS EMERGENCY ALERT SENT!'
-                                  : 'TAP TO SEND EMERGENCY SOS!',
+                                  : _isAlertActive
+                                      ? 'SENDING EMERGENCY SOS...'
+                                      : 'TAP TO SEND EMERGENCY SOS!',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.itemTitle(
@@ -924,8 +1082,8 @@ class _TravellerSosScreenState extends State<TravellerSosScreen>
                             const SizedBox(height: 2),
                             Text(
                               _isAlertActive
-                                  ? 'Main server notified & live GPS active.'
-                                  : 'Sounds alert & notifies emergency server.',
+                                  ? _locationSummary
+                                  : 'Sounds an alert & shares your location.',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.caption(

@@ -14,6 +14,7 @@ import '../widgets/reels_icon.dart';
 import 'traveller_ai_assistant.dart';
 import 'traveller_booking_step1_complete.dart';
 import 'traveller_explore_map_screen.dart';
+import 'traveller_home_section_screen.dart';
 import 'traveller_place_options_screen.dart';
 import 'traveller_plan_trip_screen.dart';
 import 'traveller_reels_view.dart';
@@ -361,6 +362,23 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
       childPrice: item.childPrice ?? price,
       duration: item.duration,
       rating: item.rating,
+    );
+  }
+
+  /// Opens the full list behind a section's "See all".
+  void _openSection(
+    String key,
+    Widget Function(HomeItem item) cardBuilder, {
+    int columns = 1,
+  }) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TravellerHomeSectionScreen(
+          sectionKey: key,
+          columns: columns,
+          cardBuilder: cardBuilder,
+        ),
+      ),
     );
   }
 
@@ -890,9 +908,8 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                         ),
                       ),
                       GestureDetector(
-                        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Viewing all experiences', style: AppTypography.notification(color: Colors.white))),
-                        ),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _openSection('featured_experience', _buildExperienceCard, columns: 2),
                         child: Row(
                           children: [
                             Text(
@@ -932,9 +949,8 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                         ),
                       ),
                       GestureDetector(
-                        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Viewing trending destinations', style: AppTypography.notification(color: Colors.white))),
-                        ),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _openSection('destination', _buildExperienceCard, columns: 2),
                         child: Row(
                           children: [
                             Text(
@@ -980,9 +996,8 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                         ],
                       )),
                       GestureDetector(
-                        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Viewing all AI suggestions', style: AppTypography.notification(color: Colors.white))),
-                        ),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _openSection('recommendation', _buildRecommendationCard),
                         child: Row(
                           children: [
                             Text(
@@ -999,7 +1014,11 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
                 ),
                 const SizedBox(height: 10),
 
-                for (final item in recommendations) _buildRecommendationCard(item),
+                for (final item in recommendations)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    child: _buildRecommendationCard(item),
+                  ),
                 const SizedBox(height: 10),
               ],
 
@@ -1570,95 +1589,92 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
   }
 
   Widget _buildRecommendationCard(HomeItem item) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      child: GestureDetector(
-        onTap: () => _openItem(item),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppTheme.offWhite,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppTheme.softBorder),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFFDC9566).withValues(alpha: 0.08),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
+    return GestureDetector(
+      onTap: () => _openItem(item),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppTheme.offWhite,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppTheme.softBorder),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFDC9566).withValues(alpha: 0.08),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            // Left Image
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: AppImage(
+                item.image,
+                width: 80,
+                height: 80,
               ),
-            ],
-          ),
-          child: Row(
-            children: [
-              // Left Image
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: AppImage(
-                  item.image,
-                  width: 80,
-                  height: 80,
-                ),
-              ),
-              const SizedBox(width: 12),
+            ),
+            const SizedBox(width: 12),
 
-              // Center content
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.recommendationTitle(color: AppTheme.darkNavy),
-                    ),
-                    const SizedBox(height: 5),
+            // Center content
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.recommendationTitle(color: AppTheme.darkNavy),
+                  ),
+                  const SizedBox(height: 5),
 
-                    // Category tags
-                    Wrap(
-                      spacing: 4,
-                      runSpacing: 4,
-                      children: item.tags.map((tag) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF3ECE4),
-                            borderRadius: BorderRadius.circular(6),
+                  // Category tags
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: item.tags.map((tag) {
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3ECE4),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          tag,
+                          style: AppTypography.labelSmall(
+                            color: AppTheme.slateText,
                           ),
-                          child: Text(
-                            tag,
-                            style: AppTypography.labelSmall(
-                              color: AppTheme.slateText,
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 5),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 5),
 
-                    Text(
-                      item.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption(color: AppTheme.slateText),
-                    ),
-                  ],
-                ),
+                  Text(
+                    item.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption(color: AppTheme.slateText),
+                  ),
+                ],
               ),
-              const SizedBox(width: 6),
+            ),
+            const SizedBox(width: 6),
 
-              // Right Action Circle Button
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  gradient: AppTheme.primaryGradient,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
+            // Right Action Circle Button
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                gradient: AppTheme.primaryGradient,
+                shape: BoxShape.circle,
               ),
-            ],
-          ),
+              child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
+            ),
+          ],
         ),
       ),
     );

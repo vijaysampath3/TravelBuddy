@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../firebase/firebase_config.dart';
 import 'role_sync_service.dart';
+import 'sos_service.dart';
 import 'supabase_service.dart';
 
 /// The two portals that a Firebase account can enter.
@@ -688,6 +689,7 @@ class AuthService extends AuthController {
 
   @override
   Future<void> signOut() async {
+    SosService.instance.stop();
     if (!_initialized) await initialize();
     _setBusy(true);
     try {
