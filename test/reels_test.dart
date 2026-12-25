@@ -7,12 +7,12 @@ import 'package:travelbuddy/screens/traveller_reels_view.dart';
 void main() {
   testWidgets('every reel has its video and poster bundled', (tester) async {
     for (final reel in vizagReels) {
-      for (final asset in [reel.imageUrl, reel.videoAsset!]) {
+      for (final asset in [reel.imageUrl, reel.video!]) {
         final data = await tester.runAsync(() => rootBundle.load(asset));
         expect(data!.lengthInBytes, greaterThan(0), reason: asset);
       }
     }
-    expect(vizagReels.map((r) => r.id).toSet().length, vizagReels.length);
+    expect(vizagReels.map((r) => r.key).toSet().length, vizagReels.length);
   });
 
   testWidgets('Thotlakonda reel shows its details and can join a trip',

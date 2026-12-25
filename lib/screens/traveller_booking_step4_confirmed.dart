@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../models/traveller_registration_data.dart';
 import '../models/trip_cart_item.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_image.dart';
 
 class TravellerBookingConfirmedScreen extends StatelessWidget {
   final TripCartItem item;
@@ -291,11 +292,10 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
+                          child: AppImage(
                             item.imagePath,
                             width: 102,
                             height: 68,
-                            fit: BoxFit.cover,
                           ),
                         ),
                         const SizedBox(width: 12),

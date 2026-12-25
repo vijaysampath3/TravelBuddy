@@ -7,11 +7,34 @@ class ReelFact {
   final String value;
 
   const ReelFact(this.icon, this.label, this.value);
+
+  /// The icons the admin panel offers. Keep the names in step with
+  /// `src/lib/factIcons.ts` in the panel.
+  static const icons = <String, IconData>{
+    'distance': Icons.route_rounded,
+    'time': Icons.wb_twilight_rounded,
+    'hours': Icons.schedule_rounded,
+    'season': Icons.calendar_month_rounded,
+    'ticket': Icons.confirmation_number_rounded,
+    'warning': Icons.warning_amber_rounded,
+    'dress': Icons.checkroom_rounded,
+    'festival': Icons.celebration_rounded,
+    'parking': Icons.local_parking_rounded,
+    'bus': Icons.directions_bus_rounded,
+    'food': Icons.restaurant_rounded,
+    'camera': Icons.photo_camera_rounded,
+    'info': Icons.info_rounded,
+  };
+
+  factory ReelFact.fromJson(Map<String, dynamic> json) => ReelFact(
+        icons[json['icon']] ?? Icons.info_rounded,
+        json['label'] as String,
+        json['value'] as String,
+      );
 }
 
 /// Data Model for Vizag Tourist Destinations in Reels Feed
 class Destination {
-  final int id;
   final String location;
   final String title;
   final String description;
@@ -19,41 +42,83 @@ class Destination {
   /// Poster shown until the video plays. A URL or a bundled asset path.
   final String imageUrl;
 
-  /// Bundled video. Without one the reel is a still image.
-  final String? videoAsset;
+  /// A URL or a bundled asset path. Without one the reel is a still image.
+  final String? video;
   final bool isAnimatedReel;
   final List<String> tags;
   final List<ReelFact> facts;
   final List<String> highlights;
   final List<String> tips;
+  final DateTime? endsAt;
   int likes;
   bool liked;
   bool saved;
   bool addedToTrip;
 
   Destination({
-    required this.id,
     required this.location,
     required this.title,
     required this.description,
     required this.imageUrl,
-    this.videoAsset,
+    this.video,
     this.isAnimatedReel = false,
     required this.tags,
     this.facts = const [],
     this.highlights = const [],
     this.tips = const [],
+    this.endsAt,
     this.likes = 0,
     this.liked = false,
     this.saved = false,
     this.addedToTrip = false,
   });
+
+  /// Reads a row of the `reels` table. Files that are also bundled with the
+  /// app are played from there, which is faster and uses no data.
+  factory Destination.fromJson(
+    Map<String, dynamic> json, {
+    required String mediaBase,
+  }) {
+    List<String> list(String key) =>
+        [...(json[key] as List? ?? const []).cast<String>()];
+    final image = json['image_path'] as String;
+    final video = json['video_path'] as String?;
+    final bundledImage = 'assets/images/$image';
+    final bundledVideo = 'assets/videos/$video';
+    return Destination(
+      title: json['title'] as String,
+      location: json['location'] as String,
+      description: json['description'] as String,
+      imageUrl: vizagReels.any((r) => r.imageUrl == bundledImage)
+          ? bundledImage
+          : '$mediaBase$image',
+      video: video == null
+          ? null
+          : vizagReels.any((r) => r.video == bundledVideo)
+              ? bundledVideo
+              : '$mediaBase$video',
+      tags: list('tags'),
+      facts: [
+        for (final fact in json['facts'] as List)
+          ReelFact.fromJson(fact as Map<String, dynamic>),
+      ],
+      highlights: list('highlights'),
+      tips: list('tips'),
+      endsAt: DateTime.tryParse(json['ends_at'] as String? ?? ''),
+    );
+  }
+
+  /// Tells whether two versions of a reel play the same thing.
+  String get key => '$title|$video|$imageUrl';
+  bool get hasVideoToDownload => video?.startsWith('http') ?? false;
+  bool get hasDetails =>
+      facts.isNotEmpty || highlights.isNotEmpty || tips.isNotEmpty;
 }
 
-/// Reels shown in the feed. Likes are kept only while the app is running.
+/// The reels bundled with the app, shown until it has loaded the ones managed
+/// in the admin panel. Likes are kept only while the app is running.
 final List<Destination> vizagReels = [
   Destination(
-    id: 1,
     location: 'Bheemili Beach Road, Visakhapatnam',
     title: 'Thotlakonda Beach',
     description:
@@ -62,7 +127,7 @@ final List<Destination> vizagReels = [
         'head down to a quiet, rocky shore known for its natural sea arch. An '
         'ancient Buddhist monastery shares the same hill.',
     imageUrl: 'assets/images/reel_thotlakonda.jpg',
-    videoAsset: 'assets/videos/reel_thotlakonda.mp4',
+    video: 'assets/videos/reel_thotlakonda.mp4',
     tags: [
       'Sea View',
       'Hilltop Park',
@@ -97,7 +162,6 @@ final List<Destination> vizagReels = [
     ],
   ),
   Destination(
-    id: 2,
     location: 'Appughar, Beach Road, Visakhapatnam',
     title: 'Lumbini Park',
     description:
@@ -106,7 +170,7 @@ final List<Destination> vizagReels = [
         'with the Bay of Bengal just beyond the park wall. Come for a gentle '
         'walk, a family picnic or a quiet hour in the sea breeze.',
     imageUrl: 'assets/images/reel_lumbini_park.jpg',
-    videoAsset: 'assets/videos/reel_lumbini_park.mp4',
+    video: 'assets/videos/reel_lumbini_park.mp4',
     tags: [
       'Buddha Statue',
       'Flower Gardens',
@@ -144,7 +208,6 @@ final List<Destination> vizagReels = [
     ],
   ),
   Destination(
-    id: 3,
     location: 'Yarada, Visakhapatnam',
     title: 'Yarada Beach',
     description:
@@ -153,7 +216,7 @@ final List<Destination> vizagReels = [
         'rolling surf, far from the bustle of the city. Stay for the golden '
         'hour, when the whole bay glows.',
     imageUrl: 'assets/images/reel_yarada_beach.jpg',
-    videoAsset: 'assets/videos/reel_yarada_beach.mp4',
+    video: 'assets/videos/reel_yarada_beach.mp4',
     tags: [
       'Hidden Gem',
       'Golden Hour',
@@ -188,7 +251,6 @@ final List<Destination> vizagReels = [
     ],
   ),
   Destination(
-    id: 4,
     location: 'Simhachalam Hill, Visakhapatnam',
     title: 'Simhachalam Temple',
     description:
@@ -197,7 +259,7 @@ final List<Destination> vizagReels = [
         'Swamy, whose carved stone tower rises against the green slopes. The '
         'present temple dates from the 13th century.',
     imageUrl: 'assets/images/reel_simhachalam.jpg',
-    videoAsset: 'assets/videos/reel_simhachalam.mp4',
+    video: 'assets/videos/reel_simhachalam.mp4',
     tags: [
       'Temple',
       'Spiritual',
@@ -248,7 +310,6 @@ final List<Destination> vizagReels = [
     ],
   ),
   Destination(
-    id: 5,
     location: 'Jodugullapalem, Beach Road, Visakhapatnam',
     title: 'Tenneti Park',
     description:
@@ -257,7 +318,7 @@ final List<Destination> vizagReels = [
         'to the sand, and the stranded cargo ship MV Maa rests on the shore '
         'below.',
     imageUrl: 'assets/images/reel_tenneti_park.jpg',
-    videoAsset: 'assets/videos/reel_tenneti_park.mp4',
+    video: 'assets/videos/reel_tenneti_park.mp4',
     tags: [
       'Sea View',
       'MV Maa Ship',

@@ -1,16 +1,27 @@
 import 'package:flutter/material.dart';
 import '../models/vizag_reels.dart';
+import '../services/remote_content.dart';
 import '../theme/app_theme.dart';
+import 'place_details_sheet.dart';
 
-/// Opens the details of the reel called [title] from outside the feed.
+/// Opens the details of the reel called [title] from outside the feed, or of
+/// the place on the map if it has no reel.
 /// [showMessage] reports adding it to, or removing it from, the trip.
 Future<void> openPlaceGuide(
   BuildContext context, {
   required String title,
   required ValueChanged<String> showMessage,
 }) async {
-  final reel = vizagReels.where((r) => r.title == title).firstOrNull;
-  if (reel == null) return;
+  final reel = RemoteContent.reels.content.value
+      .where((r) => r.title == title)
+      .firstOrNull;
+  if (reel == null) {
+    final place = RemoteContent.map.content.value.places
+        .where((p) => p.name == title)
+        .firstOrNull;
+    if (place != null) await showPlaceDetailsSheet(context, place);
+    return;
+  }
   await showReelDetailsSheet(
     context,
     destination: reel,

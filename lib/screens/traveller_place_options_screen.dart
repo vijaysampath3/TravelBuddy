@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/trip_cart_item.dart';
 import '../models/wishlist_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_image.dart';
 
 class TravellerPlaceOptionsScreen extends StatefulWidget {
   final String title;
@@ -23,10 +24,10 @@ class TravellerPlaceOptionsScreen extends StatefulWidget {
     this.childPrice = 299,
     this.duration = '2 – 3 hours',
     this.suitableFor = 'All Ages',
-    this.description =
-        'Explore one of Visakhapatnam\'s most iconic coastal experiences with curated local insights, scenic viewpoints, and flexible guided timing.',
+    String? description,
     this.rating = '4.8 (2.1K)',
-  });
+  }) : description = description ??
+            'Explore one of Visakhapatnam\'s most iconic coastal experiences with curated local insights, scenic viewpoints, and flexible guided timing.';
 
   @override
   State<TravellerPlaceOptionsScreen> createState() =>
@@ -463,21 +464,10 @@ class _TravellerPlaceOptionsScreenState
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(
+                  child: AppImage(
                     widget.imagePath,
                     width: 112,
                     height: 88,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      width: 112,
-                      height: 88,
-                      color: AppTheme.iconBoxBg,
-                      child: const Icon(
-                        Icons.landscape_rounded,
-                        color: AppTheme.primaryOrange,
-                        size: 32,
-                      ),
-                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -505,14 +495,16 @@ class _TravellerPlaceOptionsScreenState
                       const SizedBox(height: 10),
                       Row(
                         children: [
-                          Expanded(
-                            child: _buildMiniMeta(
-                              Icons.schedule_rounded,
-                              'Duration',
-                              widget.duration,
+                          if (widget.duration.isNotEmpty) ...[
+                            Expanded(
+                              child: _buildMiniMeta(
+                                Icons.schedule_rounded,
+                                'Duration',
+                                widget.duration,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
+                            const SizedBox(width: 6),
+                          ],
                           Expanded(
                             child: _buildMiniMeta(
                               Icons.people_outline_rounded,
@@ -942,45 +934,41 @@ class _TravellerPlaceOptionsScreenState
             borderRadius: BorderRadius.circular(20),
             child: Stack(
               children: [
-                Image.asset(
+                AppImage(
                   widget.imagePath,
                   height: 200,
                   width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    height: 200,
-                    color: AppTheme.iconBoxBg,
-                  ),
                 ),
-                Positioned(
-                  top: 12,
-                  right: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.star_rounded,
-                          color: Color(0xFFF59E0B),
-                          size: 15,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          widget.rating,
-                          style: AppTheme.label(color: AppTheme.darkNavy),
-                        ),
-                      ],
+                if (widget.rating.isNotEmpty)
+                  Positioned(
+                    top: 12,
+                    right: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.star_rounded,
+                            color: Color(0xFFF59E0B),
+                            size: 15,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            widget.rating,
+                            style: AppTheme.label(color: AppTheme.darkNavy),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),

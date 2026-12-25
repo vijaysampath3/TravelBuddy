@@ -1,8 +1,13 @@
+import 'dart:math' show max;
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import '../models/vizag_reels.dart';
 import '../models/wishlist_store.dart';
+import '../services/reel_videos.dart';
+import '../services/remote_content.dart';
 import '../theme/app_theme.dart';
 import '../widgets/reel_details_sheet.dart';
 
@@ -23,15 +28,50 @@ class _TravellerReelsViewState extends State<TravellerReelsView> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<Destination> _destinations = vizagReels;
+  List<Destination> _destinations = const [];
   bool _muted = true;
 
   @override
   void initState() {
     super.initState();
+    _readReels();
+    RemoteContent.reels.content.addListener(_onReelsChanged);
+    RemoteContent.reels.refresh();
+  }
+
+  void _readReels() {
+    final now = DateTime.now();
+    _destinations = [
+      for (final d in RemoteContent.reels.content.value)
+        if (d.endsAt == null || d.endsAt!.isAfter(now)) d,
+    ];
     // The wishlist can change on other tabs, so it decides what is saved.
     for (final d in _destinations) {
       d.saved = WishlistStore.instance.contains(d.title);
+    }
+    _preloadNext();
+  }
+
+  /// Stays on the reel being watched if it is still in the feed.
+  void _onReelsChanged() {
+    final watching = _destinations.elementAtOrNull(_currentPage)?.key;
+    setState(() {
+      _readReels();
+      final index = _destinations.indexWhere((d) => d.key == watching);
+      _currentPage = index >= 0
+          ? index
+          : _currentPage.clamp(0, max(0, _destinations.length - 1));
+    });
+    if (_pageController.hasClients &&
+        _pageController.page?.round() != _currentPage) {
+      _pageController.jumpToPage(_currentPage);
+    }
+  }
+
+  void _preloadNext() {
+    final next = _destinations.elementAtOrNull(_currentPage + 1);
+    if (next != null && next.hasVideoToDownload) {
+      ReelVideos.preload(next.video!);
     }
   }
 
@@ -79,6 +119,7 @@ class _TravellerReelsViewState extends State<TravellerReelsView> {
 
   @override
   void dispose() {
+    RemoteContent.reels.content.removeListener(_onReelsChanged);
     _pageController.dispose();
     super.dispose();
   }
@@ -98,10 +139,12 @@ class _TravellerReelsViewState extends State<TravellerReelsView> {
             itemCount: _destinations.length,
             onPageChanged: (index) {
               setState(() => _currentPage = index);
+              _preloadNext();
             },
             itemBuilder: (context, index) {
               final destination = _destinations[index];
               return DestinationFeedCard(
+                key: ValueKey(destination.key),
                 destination: destination,
                 isActive: _currentPage == index,
                 showSwipeHint: index == 0 && _destinations.length > 1,
@@ -247,6 +290,7 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
 
   VideoPlayerController? _video;
   bool _videoReady = false;
+  bool _loadingVideo = false;
   bool _userPaused = false;
   bool _endHandled = false;
   bool _detailsOpen = false;
@@ -296,15 +340,27 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
 
   /// Loads the reel's video. The poster image stays up if it can't be played.
   Future<void> _loadVideo() async {
-    final asset = widget.destination.videoAsset;
-    if (asset == null) return;
-    final controller = VideoPlayerController.asset(
-      asset,
-      // Don't stop the traveller's own music for a muted reel.
-      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-    );
-    _video = controller;
+    final path = widget.destination.video;
+    if (path == null || _loadingVideo || _videoReady) return;
+    _loadingVideo = true;
+    // Don't stop the traveller's own music for a muted reel.
+    final options = VideoPlayerOptions(mixWithOthers: true);
+    VideoPlayerController? controller;
     try {
+      if (path.startsWith('http')) {
+        final file = await ReelVideos.file(path);
+        if (!mounted) return;
+        controller = VideoPlayerController.file(
+          file,
+          videoPlayerOptions: options,
+        );
+      } else {
+        controller = VideoPlayerController.asset(
+          path,
+          videoPlayerOptions: options,
+        );
+      }
+      _video = controller;
       await controller.initialize();
       if (!mounted) return;
       await controller.setVolume(widget.muted ? 0 : 1);
@@ -314,6 +370,14 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
       _syncPlayback();
     } catch (e) {
       debugPrint('Reel video failed to load: $e');
+      // Free it, so swiping back to this reel can try again.
+      if (mounted) {
+        _video = null;
+        controller?.dispose();
+      }
+    } finally {
+      _loadingVideo = false;
+      if (mounted) setState(() {});
     }
   }
 
@@ -366,6 +430,7 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
     if (oldWidget.isActive != widget.isActive) {
       _userPaused = false;
       _syncPlayback();
+      if (widget.isActive) _loadVideo();
     }
     if (widget.destination.isAnimatedReel) {
       if (widget.isActive && !_reelMotionController.isAnimating) {
@@ -416,10 +481,13 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
           ),
         );
     final Widget poster = item.imageUrl.startsWith('http')
-        ? Image.network(
-            item.imageUrl,
+        ? CachedNetworkImage(
+            imageUrl: item.imageUrl,
             fit: BoxFit.cover,
-            errorBuilder: imageError,
+            memCacheWidth: 1200,
+            placeholder: (_, _) => const ColoredBox(color: Color(0xFF1C1917)),
+            errorWidget: (context, _, error) =>
+                imageError(context, error, null),
           )
         : Image.asset(
             item.imageUrl,
@@ -475,6 +543,21 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
             onDoubleTap: _triggerDoubleTapLike,
           ),
         ),
+
+        // Shown while a new video downloads
+        if (_loadingVideo && item.hasVideoToDownload)
+          const IgnorePointer(
+            child: Center(
+              child: SizedBox(
+                width: 34,
+                height: 34,
+                child: CircularProgressIndicator(
+                  color: Colors.white70,
+                  strokeWidth: 2.5,
+                ),
+              ),
+            ),
+          ),
 
         // Paused indicator
         if (_videoReady && _userPaused)
@@ -760,6 +843,7 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
               const SizedBox(height: 12),
 
               // Horizontal Category Tag Chips with clean right fade
+              if (item.tags.isNotEmpty)
               SizedBox(
                 height: 32,
                 child: ShaderMask(
@@ -820,7 +904,7 @@ class _DestinationFeedCardState extends State<DestinationFeedCard>
                 ),
               ),
 
-              if (item.facts.isNotEmpty) ...[
+              if (item.hasDetails) ...[
                 const SizedBox(height: 12),
                 _ExplorePlaceButton(onTap: _openDetails),
               ],

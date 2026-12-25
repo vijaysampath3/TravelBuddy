@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
 import '../models/trip_cart_item.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_image.dart';
 import 'traveller_booking_step4_confirmed.dart';
 
 class TravellerPaymentScreen extends StatefulWidget {
@@ -208,16 +209,10 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(14),
-                                child: Image.asset(
+                                child: AppImage(
                                   item.imagePath,
                                   width: 108,
                                   height: 84,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
-                                    width: 108,
-                                    height: 84,
-                                    color: AppTheme.iconBoxBg,
-                                  ),
                                 ),
                               ),
                               const SizedBox(width: 12),

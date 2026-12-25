@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/trip_cart_item.dart';
 import '../models/wishlist_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_image.dart';
 import '../widgets/reel_details_sheet.dart';
 import 'traveller_place_options_screen.dart';
 
@@ -12,37 +13,6 @@ class TravellerWishlistScreen extends StatelessWidget {
     super.key,
     this.onBackToHome,
   });
-
-  Widget _buildImage(String imagePath) {
-    if (imagePath.startsWith('http')) {
-      return Image.network(
-        imagePath,
-        width: 88,
-        height: 88,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
-          width: 88,
-          height: 88,
-          color: AppTheme.iconBoxBg,
-          child: const Icon(Icons.landscape_rounded,
-              color: AppTheme.primaryOrange),
-        ),
-      );
-    }
-    return Image.asset(
-      imagePath,
-      width: 88,
-      height: 88,
-      fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Container(
-        width: 88,
-        height: 88,
-        color: AppTheme.iconBoxBg,
-        child: const Icon(Icons.landscape_rounded,
-            color: AppTheme.primaryOrange),
-      ),
-    );
-  }
 
   Future<void> _openPlace(
     BuildContext context,
@@ -75,9 +45,7 @@ class TravellerWishlistScreen extends StatelessWidget {
         builder: (_) => TravellerPlaceOptionsScreen(
           title: dest.title,
           categorySubtitle: dest.subtitle,
-          imagePath: dest.imagePath.startsWith('http')
-              ? 'assets/images/booking_rushikonda.png'
-              : dest.imagePath,
+          imagePath: dest.imagePath,
           adultPrice: dest.adultPrice,
           childPrice: dest.childPrice,
           duration: dest.duration,
@@ -275,7 +243,7 @@ class TravellerWishlistScreen extends StatelessWidget {
                                   children: [
                                     ClipRRect(
                                       borderRadius: BorderRadius.circular(12),
-                                      child: _buildImage(dest.imagePath),
+                                      child: AppImage(dest.imagePath, width: 88, height: 88),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(

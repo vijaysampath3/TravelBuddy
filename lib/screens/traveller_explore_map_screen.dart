@@ -1,74 +1,16 @@
-import 'dart:math';
+import 'dart:math' show Point;
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
+import '../models/home_content.dart' show rupees;
+import '../models/map_content.dart';
 import '../models/trip_cart_item.dart';
-import '../models/vizag_hotels.dart';
 import '../models/wishlist_store.dart';
+import '../services/remote_content.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_image.dart';
+import '../widgets/place_details_sheet.dart';
 import '../widgets/reel_details_sheet.dart';
 import 'traveller_place_options_screen.dart';
-
-class _MapPlace {
-  final String id;
-  final String name;
-  final String category;
-  final String subtitle;
-  final String imagePath;
-  final LatLng position;
-  final String rating;
-  final String distance;
-  final String duration;
-  final int adultPrice;
-  final int childPrice;
-
-  const _MapPlace({
-    required this.id,
-    required this.name,
-    required this.category,
-    required this.subtitle,
-    required this.imagePath,
-    required this.position,
-    required this.rating,
-    required this.distance,
-    required this.duration,
-    required this.adultPrice,
-    required this.childPrice,
-  });
-
-  /// A place we have a reel for but sell no tickets to, so it has no rating or
-  /// price. [name] must match the reel's title.
-  const _MapPlace.guide({
-    required this.id,
-    required this.name,
-    required this.category,
-    required this.subtitle,
-    required this.imagePath,
-    required this.position,
-    required this.distance,
-  })  : rating = '',
-        duration = '',
-        adultPrice = 0,
-        childPrice = 0;
-
-  /// Hotels have no photo, rating or price data, so those are left empty.
-  _MapPlace.hotel(VizagHotel hotel, {required this.distance})
-      : id = hotel.id,
-        name = hotel.name,
-        category = hotelCategory,
-        subtitle =
-            hotel.street.isEmpty ? 'Hotel • Visakhapatnam' : hotel.street,
-        imagePath = '',
-        position = hotel.position,
-        rating = '',
-        duration = '',
-        adultPrice = 0,
-        childPrice = 0;
-
-  static const String hotelCategory = 'Hotels';
-
-  bool get isHotel => category == hotelCategory;
-  bool get isGuide => !isHotel && adultPrice == 0;
-}
 
 class TravellerExploreMapScreen extends StatefulWidget {
   /// The filter chip selected when the map opens, e.g. 'Hotels'.
@@ -82,8 +24,6 @@ class TravellerExploreMapScreen extends StatefulWidget {
 }
 
 class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
-  static const LatLng _vizagCenter = LatLng(17.7231, 83.3185);
-
   /// Free, API-key-less OpenStreetMap vector tile style hosted by OpenFreeMap
   /// (avoids OSM volunteer tile server 403 blocks on mobile apps).
   static const String _osmStyleUrl =
@@ -93,7 +33,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
   final PageController _cardPageCtrl = PageController(viewportFraction: 0.86);
 
   MapLibreMapController? _mapController;
-  final Map<String, _MapPlace> _circleToPlace = {};
+  final Map<String, MapPlace> _circleToPlace = {};
   final Map<String, Circle> _placeIdToCircle = {};
 
   late String _selectedFilter = widget.initialFilter;
@@ -104,169 +44,27 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
   bool _mapReady = false;
   double _currentZoom = 12.2;
 
-  final List<String> _filters = const [
-    'All',
-    _MapPlace.hotelCategory,
-    'Beaches',
-    'Viewpoints',
-    'Heritage',
-    'Nature',
-  ];
+  MapContent get _content => RemoteContent.map.content.value;
 
-  final List<_MapPlace> _allPlaces = const [
-    _MapPlace(
-      id: 'rushikonda',
-      name: 'Rushikonda Beach',
-      category: 'Beaches',
-      subtitle: 'Blue Flag Beach • Water Sports',
-      imagePath: 'assets/images/booking_rushikonda.png',
-      position: LatLng(17.7825, 83.3851),
-      rating: '4.8 (2.4K)',
-      distance: '12 km',
-      duration: '2 – 3 hours',
-      adultPrice: 499,
-      childPrice: 299,
-    ),
-    _MapPlace(
-      id: 'rk_beach',
-      name: 'RK Beach Experience',
-      category: 'Beaches',
-      subtitle: 'Promenade • Street Food • Sunset',
-      imagePath: 'assets/images/booking_rk_beach.png',
-      position: LatLng(17.7143, 83.3236),
-      rating: '4.7 (3.9K)',
-      distance: '3.2 km',
-      duration: '2 – 3 hours',
-      adultPrice: 399,
-      childPrice: 249,
-    ),
-    _MapPlace(
-      id: 'kailasagiri',
-      name: 'Kailasagiri Hill Park',
-      category: 'Viewpoints',
-      subtitle: 'Ropeway • 360° Coastal View',
-      imagePath: 'assets/images/booking_kailasagiri.png',
-      position: LatLng(17.7492, 83.3422),
-      rating: '4.7 (1.9K)',
-      distance: '8.5 km',
-      duration: '2 hours',
-      adultPrice: 299,
-      childPrice: 199,
-    ),
-    _MapPlace(
-      id: 'submarine',
-      name: 'INS Kursura Museum',
-      category: 'Heritage',
-      subtitle: 'Decommissioned Submarine • RK Beach',
-      imagePath: 'assets/images/booking_submarine.png',
-      position: LatLng(17.7176, 83.3301),
-      rating: '4.6 (1.8K)',
-      distance: '4.1 km',
-      duration: '1.5 hours',
-      adultPrice: 249,
-      childPrice: 149,
-    ),
-    _MapPlace(
-      id: 'yarada',
-      name: 'Yarada Beach',
-      category: 'Beaches',
-      subtitle: 'Golden Sands • Hidden Cove',
-      imagePath: 'assets/images/booking_yarada.png',
-      position: LatLng(17.6527, 83.2633),
-      rating: '4.8 (2.1K)',
-      distance: '15 km',
-      duration: '3 hours',
-      adultPrice: 699,
-      childPrice: 399,
-    ),
-    _MapPlace(
-      id: 'dolphins_nose',
-      name: "Dolphin's Nose & Lighthouse",
-      category: 'Viewpoints',
-      subtitle: 'Cliffside Beacon • Harbor View',
-      imagePath: 'assets/images/booking_dolphins_nose.png',
-      position: LatLng(17.6766, 83.2939),
-      rating: '4.6 (1.5K)',
-      distance: '12.3 km',
-      duration: '2 hours',
-      adultPrice: 250,
-      childPrice: 150,
-    ),
-    _MapPlace(
-      id: 'simhachalam',
-      name: 'Simhachalam Temple',
-      category: 'Heritage',
-      subtitle: '13th Century Kalinga Architecture',
-      imagePath: 'assets/images/booking_simhachalam.png',
-      position: LatLng(17.7664, 83.2505),
-      rating: '4.9 (4.2K)',
-      distance: '16 km',
-      duration: '2.5 hours',
-      adultPrice: 349,
-      childPrice: 199,
-    ),
-    _MapPlace.guide(
-      id: 'lumbini_park',
-      name: 'Lumbini Park',
-      category: 'Nature',
-      subtitle: 'Buddha Statue • Seaside Gardens',
-      imagePath: 'assets/images/reel_lumbini_park.jpg',
-      position: LatLng(17.7412, 83.3442),
-      distance: '3.4 km',
-    ),
-    _MapPlace.guide(
-      id: 'tenneti_park',
-      name: 'Tenneti Park',
-      category: 'Viewpoints',
-      subtitle: 'Sea Views • MV Maa Ship',
-      imagePath: 'assets/images/reel_tenneti_park.jpg',
-      position: LatLng(17.7476, 83.3499),
-      distance: '4.3 km',
-    ),
-    _MapPlace.guide(
-      id: 'thotlakonda',
-      name: 'Thotlakonda Beach',
-      category: 'Beaches',
-      subtitle: 'Hilltop Views • Natural Arch',
-      imagePath: 'assets/images/reel_thotlakonda.jpg',
-      position: LatLng(17.8261, 83.4160),
-      distance: '15 km',
-    ),
-    _MapPlace(
-      id: 'araku',
-      name: 'Araku Valley & Coffee Hills',
-      category: 'Nature',
-      subtitle: 'Waterfalls • Borra Caves • Misty Hills',
-      imagePath: 'assets/images/booking_araku_hq.png',
-      position: LatLng(18.3273, 82.8775),
-      rating: '4.9 (3.8K)',
-      distance: '114 km',
-      duration: 'Full Day',
-      adultPrice: 1299,
-      childPrice: 899,
-    ),
-  ];
-
-  static final List<_MapPlace> _hotels = [
-    for (final hotel in vizagHotels)
-      _MapPlace.hotel(hotel, distance: _distanceFromCenter(hotel.position)),
-  ];
-
-  static String _distanceFromCenter(LatLng p) {
-    const degToRad = pi / 180;
-    final dLat = (p.latitude - _vizagCenter.latitude) * degToRad;
-    final dLng = (p.longitude - _vizagCenter.longitude) * degToRad;
-    final a = pow(sin(dLat / 2), 2) +
-        cos(_vizagCenter.latitude * degToRad) *
-            cos(p.latitude * degToRad) *
-            pow(sin(dLng / 2), 2);
-    final km = 2 * 6371 * asin(sqrt(a));
-    return '${km.toStringAsFixed(1)} km from centre';
+  @override
+  void initState() {
+    super.initState();
+    RemoteContent.map.content.addListener(_onContentChanged);
+    RemoteContent.map.refresh();
   }
 
-  List<_MapPlace> get _filteredPlaces {
+  void _onContentChanged() {
+    setState(() {
+      if (!_content.filters.contains(_selectedFilter)) _selectedFilter = 'All';
+      _selectedIndex = 0;
+    });
+    if (_cardPageCtrl.hasClients) _cardPageCtrl.jumpToPage(0);
+    _syncMarkers();
+  }
+
+  List<MapPlace> get _filteredPlaces {
     final query = _searchCtrl.text.trim().toLowerCase();
-    return [..._allPlaces, ..._hotels].where((place) {
+    return [..._content.places, ..._content.hotels].where((place) {
       // Hotels would crowd out the sights under 'All', so there they only
       // appear when searched for.
       final matchesFilter = _selectedFilter == 'All'
@@ -282,6 +80,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
 
   @override
   void dispose() {
+    RemoteContent.map.content.removeListener(_onContentChanged);
     _searchCtrl.dispose();
     _cardPageCtrl.dispose();
     super.dispose();
@@ -335,7 +134,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     if (!_syncRequested) await _highlightMarker(_selectedIndex);
   }
 
-  CircleOptions _markerOptions(_MapPlace place, bool isSelected) {
+  CircleOptions _markerOptions(MapPlace place, bool isSelected) {
     return CircleOptions(
       geometry: place.position,
       circleRadius: isSelected ? 12.5 : (place.isHotel ? 7.5 : 9.0),
@@ -391,10 +190,10 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     }
   }
 
-  Future<void> _focusOnPlace(_MapPlace place) async {
+  Future<void> _focusOnPlace(MapPlace place) async {
     final controller = _mapController;
     if (controller == null) return;
-    final targetZoom = place.id == 'araku'
+    final targetZoom = MapPlace.kmFromCenter(place.position) > 50
         ? 10.0
         : place.isHotel
             ? 15.5
@@ -421,7 +220,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     if (controller == null) return;
     _currentZoom = 12.2;
     await controller.animateCamera(
-      CameraUpdate.newLatLngZoom(_vizagCenter, _currentZoom),
+      CameraUpdate.newLatLngZoom(MapPlace.cityCenter, _currentZoom),
       duration: const Duration(milliseconds: 500),
     );
   }
@@ -437,7 +236,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
       if (_cardPageCtrl.hasClients) {
         _cardPageCtrl.jumpToPage(0);
       }
-      if (filter == _MapPlace.hotelCategory) {
+      if (filter == MapPlace.hotelCategory) {
         _recenterVizag(); // Show the hotels across the city.
       } else {
         _focusOnPlace(places.first);
@@ -464,7 +263,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     );
   }
 
-  Future<void> _openPlaceOptions(_MapPlace place) async {
+  Future<void> _openPlaceOptions(MapPlace place) async {
     if (place.isGuide) {
       await openPlaceGuide(
         context,
@@ -474,20 +273,25 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
       return;
     }
     if (place.isHotel) {
-      // The options screen sells timed activity tickets, not rooms.
-      await _focusOnPlace(place);
+      if (place.hasHotelDetails) {
+        await showPlaceDetailsSheet(context, place);
+      } else {
+        await _focusOnPlace(place);
+      }
       return;
     }
+    final price = place.adultPrice!;
     final added = await Navigator.of(context).push<TripCartItem>(
       MaterialPageRoute(
         builder: (_) => TravellerPlaceOptionsScreen(
           title: place.name,
-          categorySubtitle: '${place.category} • Visakhapatnam',
-          imagePath: place.imagePath,
-          adultPrice: place.adultPrice,
-          childPrice: place.childPrice,
+          categorySubtitle: '${place.category} • ${place.city}',
+          imagePath: place.cover,
+          adultPrice: price,
+          childPrice: place.childPrice ?? price,
           duration: place.duration,
           rating: place.rating,
+          description: place.description.isEmpty ? null : place.description,
         ),
       ),
     );
@@ -513,6 +317,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     final topPad = MediaQuery.of(context).padding.top;
     final bottomPad = MediaQuery.of(context).padding.bottom;
     final places = _filteredPlaces;
+    final filters = _content.filters;
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAEEE2),
@@ -522,7 +327,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
           MapLibreMap(
             styleString: _osmStyleUrl,
             initialCameraPosition: const CameraPosition(
-              target: _vizagCenter,
+              target: MapPlace.cityCenter,
               zoom: 12.2,
             ),
             onMapCreated: _onMapCreated,
@@ -658,10 +463,10 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
-                    itemCount: _filters.length,
+                    itemCount: filters.length,
                     separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (_, i) {
-                      final f = _filters[i];
+                      final f = filters[i];
                       final selected = _selectedFilter == f;
                       return GestureDetector(
                         onTap: () => _applyFilter(f),
@@ -761,7 +566,9 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                   border: Border.all(color: AppTheme.softBorder),
                 ),
                 child: Text(
-                  'No places match "${_searchCtrl.text}". Try another search or select All.',
+                  _searchCtrl.text.isEmpty
+                      ? 'There is nothing here yet.'
+                      : 'No places match "${_searchCtrl.text}". Try another search or select All.',
                   textAlign: TextAlign.center,
                   style: AppTheme.body(color: AppTheme.slateText),
                 ),
@@ -803,7 +610,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
     );
   }
 
-  Widget _buildPlaceCard(_MapPlace place, bool isActive) {
+  Widget _buildPlaceCard(MapPlace place, bool isActive) {
     return GestureDetector(
       onTap: () => _openPlaceOptions(place),
       child: AnimatedContainer(
@@ -835,7 +642,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  child: place.isHotel
+                  child: place.isHotel && place.images.isEmpty
                       ? Container(
                           width: 102,
                           color: const Color(0xFFE8F0FE),
@@ -845,16 +652,11 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                             color: Color(0xFF3B82F6),
                           ),
                         )
-                      : Image.asset(
-                        place.imagePath,
-                        width: 102,
-                        height: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                      : AppImage(
+                          place.cover,
                           width: 102,
-                          color: AppTheme.iconBoxBg,
+                          height: double.infinity,
                         ),
-                      ),
                 ),
                 if (!place.isHotel)
                   Positioned(
@@ -871,18 +673,20 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                                   ? WishlistDestination.guide(
                                       title: place.name,
                                       subtitle:
-                                          '${place.category} • Visakhapatnam',
-                                      imagePath: place.imagePath,
+                                          '${place.category} • ${place.city}',
+                                      imagePath: place.cover,
                                     )
                                   : WishlistDestination(
-                                title: place.name,
-                                subtitle: '${place.category} • Visakhapatnam',
-                                imagePath: place.imagePath,
-                                adultPrice: place.adultPrice,
-                                childPrice: place.childPrice,
-                                duration: place.duration,
-                                rating: place.rating,
-                              ),
+                                      title: place.name,
+                                      subtitle:
+                                          '${place.category} • ${place.city}',
+                                      imagePath: place.cover,
+                                      adultPrice: place.adultPrice!,
+                                      childPrice: place.childPrice ??
+                                          place.adultPrice!,
+                                      duration: place.duration,
+                                      rating: place.rating,
+                                    ),
                             );
                             ScaffoldMessenger.of(context).hideCurrentSnackBar();
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -974,10 +778,12 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                     children: [
                       Text(
                         place.isHotel
-                            ? 'Hotel'
+                            ? (place.pricePerNight == null
+                                ? 'Hotel'
+                                : '${rupees(place.pricePerNight!)} / night')
                             : place.isGuide
                                 ? 'Travel guide'
-                                : 'From ₹${place.adultPrice}',
+                                : 'From ${rupees(place.adultPrice!)}',
                         style: AppTheme.price(color: AppTheme.primaryOrange),
                       ),
                       Container(
@@ -988,7 +794,9 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Text(
-                          place.isHotel ? 'Locate' : 'View →',
+                          place.isHotel && !place.hasHotelDetails
+                              ? 'Locate'
+                              : 'View →',
                           style: AppTheme.button(fontSize: 12, color: Colors.white),
                         ),
                       ),
