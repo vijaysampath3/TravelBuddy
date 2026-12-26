@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
+import '../models/trip_booking.dart';
 import '../models/trip_cart_item.dart';
+import '../services/booking_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 import '../widgets/app_image.dart';
@@ -11,7 +13,7 @@ class TravellerPaymentScreen extends StatefulWidget {
   final TravellerRegistrationData registrationData;
   final int finalAmount;
   final List<String> selectedAddons;
-  final String contactName;
+  final BookingContact contact;
 
   const TravellerPaymentScreen({
     super.key,
@@ -19,7 +21,7 @@ class TravellerPaymentScreen extends StatefulWidget {
     required this.registrationData,
     required this.finalAmount,
     required this.selectedAddons,
-    required this.contactName,
+    required this.contact,
   });
 
   @override
@@ -30,6 +32,9 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
   final TextEditingController _promoCtrl = TextEditingController();
   int _discount = 0;
   String? _appliedCode;
+  // Kept for the life of the screen, so paying again never books twice.
+  final String _bookingId = newUuid();
+  bool _saving = false;
   int _selectedMethod = 0; // 0 = UPI, 1 = Card, 2 = Net Banking, 3 = Wallets
 
   final List<String> _methodNames = const [
@@ -127,17 +132,75 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
     );
   }
 
-  void _paySecurely() {
+  static String? _day(DateTime? date) => date == null
+      ? null
+      : '${date.year}-${'${date.month}'.padLeft(2, '0')}-'
+          '${'${date.day}'.padLeft(2, '0')}';
+
+  // There is no payment gateway yet, so no money is taken here and the server
+  // records the booking as "not collected". Charge the traveller, and check it
+  // on the server, before saving the booking as paid.
+  Future<void> _paySecurely() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    final item = widget.item;
+    final contact = widget.contact;
+    final method = _methodNames[_selectedMethod];
+    final TripBooking booking;
+    try {
+      booking = await BookingService.instance.create({
+        'id': _bookingId,
+        'contact_name': contact.name,
+        'contact_email': contact.email,
+        'contact_phone': contact.phone,
+        // Banner titles are written over two lines.
+        'title': item.title.replaceAll('\n', ' '),
+        'subtitle': item.subtitle.replaceAll('\n', ' '),
+        'image': item.imagePath,
+        'date_label': item.dateLabel,
+        'start_date': _day(item.startDate),
+        'end_date': _day(item.endDate),
+        'timeslot': item.timeslot,
+        'adults': item.adults,
+        'children': item.children,
+        'infants': item.infants,
+        'travellers': [
+          for (final t in contact.travellers) {'type': t.type, 'name': t.name},
+        ],
+        'addons': widget.selectedAddons,
+        'amount': widget.finalAmount,
+        'discount': widget.finalAmount - _payableAmount,
+        'promo_code': _appliedCode,
+        'payment_method': method,
+      });
+    } catch (error) {
+      debugPrint('Booking could not be saved: $error');
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Your trip is not booked yet. Check your connection and try again.',
+            style: AppTypography.notification(color: Colors.white),
+          ),
+          backgroundColor: AppTheme.primaryRed,
+        ),
+      );
+      return;
+    }
     // Remove item from cart upon completing payment
-    TripCartStore.instance.removeItem(widget.item.id);
+    TripCartStore.instance.removeItem(item.id);
+    if (!mounted) return;
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => TravellerBookingConfirmedScreen(
-          item: widget.item,
+          item: item,
           registrationData: widget.registrationData,
-          paidAmount: _payableAmount,
-          paymentMethod: _methodNames[_selectedMethod],
+          bookingCode: booking.code,
+          paidAmount: booking.total,
+          paymentMethod: method,
         ),
       ),
     );
@@ -594,11 +657,19 @@ class _TravellerPaymentScreenState extends State<TravellerPaymentScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.lock_outline_rounded,
-                        color: Colors.white, size: 17),
+                    if (_saving)
+                      const SizedBox(
+                        width: 17,
+                        height: 17,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white),
+                      )
+                    else
+                      const Icon(Icons.lock_outline_rounded,
+                          color: Colors.white, size: 17),
                     const SizedBox(width: 7),
                     Text(
-                      'Pay Securely',
+                      _saving ? 'Booking...' : 'Pay Securely',
                       style: AppTypography.buttonLarge(color: Colors.white),
                     ),
                     const SizedBox(width: 6),

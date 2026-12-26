@@ -12,6 +12,10 @@ class TripCartItem {
   final int infants;
   final int totalPrice;
 
+  /// The trip's days, for sorting and reports; [dateLabel] is what is shown.
+  final DateTime? startDate;
+  final DateTime? endDate;
+
   const TripCartItem({
     required this.id,
     required this.title,
@@ -23,6 +27,8 @@ class TripCartItem {
     required this.children,
     required this.infants,
     required this.totalPrice,
+    this.startDate,
+    this.endDate,
   });
 
   int get totalGuests => adults + children + infants;

@@ -317,6 +317,9 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
   Widget build(BuildContext context) {
     final topPad = MediaQuery.of(context).padding.top;
     final bottomPad = MediaQuery.of(context).padding.bottom;
+    // The cards grow with the phone's text size, so nothing is cut off.
+    final textScale = MediaQuery.textScalerOf(context).scale(100) / 100;
+    final cardHeight = 138 + 84 * (textScale - 1).clamp(0.0, 2.0);
     final places = _filteredPlaces;
     final filters = _content.filters;
 
@@ -509,7 +512,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
           // 3. RIGHT-SIDE MAP CONTROLS (ZOOM + / - & RECENTER)
           Positioned(
             right: 16,
-            bottom: bottomPad + 168,
+            bottom: bottomPad + cardHeight + 30,
             child: Column(
               children: [
                 _mapControlBtn(Icons.add_rounded, () => _zoomBy(1.0)),
@@ -532,7 +535,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
               right: 0,
               bottom: bottomPad + 14,
               child: SizedBox(
-                height: 138,
+                height: cardHeight,
                 child: PageView.builder(
                   controller: _cardPageCtrl,
                   physics: const BouncingScrollPhysics(),
@@ -753,9 +756,14 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                         const Icon(Icons.star_rounded,
                             size: 14, color: Color(0xFFF59E0B)),
                         const SizedBox(width: 2),
-                        Text(
-                          place.rating,
-                          style: AppTypography.label(color: AppTheme.darkNavy),
+                        Flexible(
+                          child: Text(
+                            place.rating,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                AppTypography.label(color: AppTheme.darkNavy),
+                          ),
                         ),
                         const SizedBox(width: 8),
                       ],
@@ -776,16 +784,28 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        place.isHotel
-                            ? (place.pricePerNight == null
-                                ? 'Hotel'
-                                : '${rupees(place.pricePerNight!)} / night')
-                            : place.isGuide
-                                ? 'Travel guide'
-                                : 'From ${rupees(place.adultPrice!)}',
-                        style: AppTypography.price(color: AppTheme.primaryOrange),
+                      // Shrinks to fit, so the button always has room.
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              place.isHotel
+                                  ? (place.pricePerNight == null
+                                      ? 'Hotel'
+                                      : '${rupees(place.pricePerNight!)} / night')
+                                  : place.isGuide
+                                      ? 'Travel guide'
+                                      : 'From ${rupees(place.adultPrice!)}',
+                              maxLines: 1,
+                              style: AppTypography.price(
+                                  color: AppTheme.primaryOrange),
+                            ),
+                          ),
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 5),
@@ -797,6 +817,7 @@ class _TravellerExploreMapScreenState extends State<TravellerExploreMapScreen> {
                           place.isHotel && !place.hasHotelDetails
                               ? 'Locate'
                               : 'View →',
+                          maxLines: 1,
                           style: AppTypography.buttonSmall(color: Colors.white),
                         ),
                       ),

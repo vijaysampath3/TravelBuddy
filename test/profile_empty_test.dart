@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:travelbuddy/models/traveller_registration_data.dart';
 import 'package:travelbuddy/models/wishlist_store.dart';
 import 'package:travelbuddy/screens/traveller_screen_profile.dart';
+import 'package:travelbuddy/services/booking_service.dart';
 
 Future<void> _pumpProfile(
   WidgetTester tester,
@@ -19,6 +20,10 @@ Future<void> _pumpProfile(
 
 void main() {
   testWidgets('a new profile shows no made-up data', (tester) async {
+    final original = BookingService.instance;
+    BookingService.instance =
+        BookingService(send: (_) async => {'bookings': <Object>[]});
+    addTearDown(() => BookingService.instance = original);
     await _pumpProfile(tester, TravellerRegistrationData());
 
     for (final dummy in [

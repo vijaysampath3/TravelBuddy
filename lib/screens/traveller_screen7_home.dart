@@ -16,6 +16,7 @@ import 'traveller_booking_step1_complete.dart';
 import 'traveller_explore_map_screen.dart';
 import 'traveller_home_section_screen.dart';
 import 'traveller_place_options_screen.dart';
+import 'traveller_my_plans_screen.dart';
 import 'traveller_plan_trip_screen.dart';
 import 'traveller_reels_view.dart';
 import 'traveller_screen_profile.dart';
@@ -1529,6 +1530,8 @@ class _TravellerHomeScreenState extends State<TravellerHomeScreen>
     final Widget page;
     if (item.link == 'plan_trip') {
       page = TravellerPlanTripScreen(data: widget.data);
+    } else if (item.link == 'my_plans') {
+      page = const TravellerMyPlansScreen();
     } else if (item.link == 'hotels') {
       page = const TravellerExploreMapScreen(
         initialFilter: MapPlace.hotelCategory,

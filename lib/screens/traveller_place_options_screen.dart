@@ -173,6 +173,8 @@ class _TravellerPlaceOptionsScreenState
       children: _children,
       infants: _infants,
       totalPrice: _totalPrice,
+      startDate: _selectedDate,
+      endDate: _selectedDate,
     );
 
     TripCartStore.instance.addItem(item);

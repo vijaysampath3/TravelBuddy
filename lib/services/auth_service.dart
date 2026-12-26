@@ -7,6 +7,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../firebase/firebase_config.dart';
+import 'booking_service.dart';
 import 'role_sync_service.dart';
 import 'sos_service.dart';
 import 'supabase_service.dart';
@@ -690,6 +691,7 @@ class AuthService extends AuthController {
   @override
   Future<void> signOut() async {
     SosService.instance.stop();
+    BookingService.instance.clear();
     if (!_initialized) await initialize();
     _setBusy(true);
     try {

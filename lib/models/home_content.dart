@@ -153,6 +153,12 @@ class HomeContent {
         link: 'hotels',
       ),
       HomeItem(
+        title: 'My Plans',
+        icon: 'calendar',
+        color: '#EC4899',
+        link: 'my_plans',
+      ),
+      HomeItem(
         title: 'Transport',
         icon: 'bus',
         color: '#10B981',

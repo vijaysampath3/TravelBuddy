@@ -1,13 +1,11 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:math';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
 
-import '../supabase/supabase_config.dart';
+import '../models/trip_booking.dart' show newUuid;
+import 'app_functions.dart';
 
 enum SosPhase {
   idle,
@@ -152,7 +150,7 @@ class SosService extends ChangeNotifier {
         _uid = uid;
 
   static final SosService instance = SosService(
-    send: _postToServer,
+    send: (body) => AppFunctions.post('app-sos', body),
     locator: SosLocator.new,
     uid: _firebaseUid,
   );
@@ -203,7 +201,7 @@ class SosService extends ChangeNotifier {
   void start(SosContact contact) {
     if (isActive) return;
     _reset(SosPhase.sending);
-    _id = _newUuid();
+    _id = newUuid();
     _startedBy = _uid();
     _contact = contact;
     notifyListeners();
@@ -360,50 +358,11 @@ class SosService extends ChangeNotifier {
     if (!_positionDelivered) _report();
   }
 
-  static String _newUuid() {
-    final random = Random.secure();
-    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    final hex = [
-      for (final byte in bytes) byte.toRadixString(16).padLeft(2, '0'),
-    ].join();
-    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
-        '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
-  }
-
   static String? _firebaseUid() {
     try {
       return FirebaseAuth.instance.currentUser?.uid;
     } catch (_) {
       return null;
     }
-  }
-
-  static Future<Map<String, dynamic>> _postToServer(
-    Map<String, Object> body,
-  ) async {
-    if (!SupabaseEnvConfig.isConfigured) {
-      throw StateError('Supabase is not configured.');
-    }
-    const limit = Duration(seconds: 15);
-    final token =
-        await FirebaseAuth.instance.currentUser?.getIdToken().timeout(limit);
-    if (token == null) throw StateError('Not signed in.');
-    final response = await http
-        .post(
-          Uri.parse('${SupabaseEnvConfig.url}/functions/v1/app-sos'),
-          headers: {
-            'apikey': SupabaseEnvConfig.anonKey,
-            'Authorization': 'Bearer $token',
-            'Content-Type': 'application/json',
-          },
-          body: jsonEncode(body),
-        )
-        .timeout(limit);
-    if (response.statusCode != 200) {
-      throw http.ClientException('app-sos returned ${response.statusCode}');
-    }
-    return jsonDecode(response.body) as Map<String, dynamic>;
   }
 }

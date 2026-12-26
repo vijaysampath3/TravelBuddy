@@ -958,6 +958,8 @@ class _TravellerPlanTripScreenState extends State<TravellerPlanTripScreen> {
                   registrationData: widget.data,
                   destination: _destination,
                   dateLabel: _formatRange(_startDate, _endDate),
+                  startDate: _startDate,
+                  endDate: _endDate,
                   initialCategory: _selectedCategory,
                 ),
               ),

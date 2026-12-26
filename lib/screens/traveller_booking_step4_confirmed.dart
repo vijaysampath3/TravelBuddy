@@ -5,10 +5,12 @@ import '../models/trip_cart_item.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 import '../widgets/app_image.dart';
+import 'traveller_my_plans_screen.dart';
 
 class TravellerBookingConfirmedScreen extends StatelessWidget {
   final TripCartItem item;
   final TravellerRegistrationData registrationData;
+  final String bookingCode;
   final int paidAmount;
   final String paymentMethod;
 
@@ -16,6 +18,7 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
     super.key,
     required this.item,
     required this.registrationData,
+    required this.bookingCode,
     required this.paidAmount,
     required this.paymentMethod,
   });
@@ -37,7 +40,7 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'E-Ticket #TB-849201',
+                'E-Ticket #$bookingCode',
                 style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
               ),
             ),
@@ -74,6 +77,17 @@ class TravellerBookingConfirmedScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context)
+                ..popUntil((route) => route.isFirst)
+                ..push(MaterialPageRoute<void>(
+                  builder: (_) => const TravellerMyPlansScreen(),
+                ));
+            },
+            child: Text('My Plans',
+                style: AppTypography.button(color: AppTheme.primaryOrange)),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryOrange,

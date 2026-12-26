@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 import 'profile_photo_screens.dart';
 import 'screen1_login.dart';
+import 'traveller_my_plans_screen.dart';
 
 class TravellerProfileScreen extends StatefulWidget {
   final TravellerRegistrationData data;
@@ -1055,43 +1056,9 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
     );
   }
 
-  void _openBookingsSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-        decoration: const BoxDecoration(
-          color: Color(0xFFFFFBF7),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppTheme.softBorder,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'My Trips & Bookings',
-              style: AppTypography.sectionTitle(color: AppTheme.darkNavy),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'No trips yet. Your bookings will appear here.',
-              style: AppTypography.bodySmall(color: AppTheme.slateText),
-            ),
-          ],
-        ),
-      ),
+  void _openMyPlans() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const TravellerMyPlansScreen()),
     );
   }
 
@@ -1190,7 +1157,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                       value: '0',
                       label: 'My Trips',
                       icon: Icons.luggage_rounded,
-                      onTap: _openBookingsSheet,
+                      onTap: _openMyPlans,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1522,7 +1489,7 @@ class _TravellerProfileScreenState extends State<TravellerProfileScreen> {
                       icon: Icons.confirmation_number_outlined,
                       title: 'My Bookings & Trips',
                       subtitle: 'View upcoming & past bookings',
-                      onTap: _openBookingsSheet,
+                      onTap: _openMyPlans,
                     ),
                     _menuDivider(),
                     _buildMenuTile(

@@ -37,6 +37,8 @@ class TravellerPlanTripResultsScreen extends StatefulWidget {
   final TravellerRegistrationData registrationData;
   final String destination;
   final String dateLabel;
+  final DateTime? startDate;
+  final DateTime? endDate;
   final String initialCategory;
 
   const TravellerPlanTripResultsScreen({
@@ -44,6 +46,8 @@ class TravellerPlanTripResultsScreen extends StatefulWidget {
     required this.registrationData,
     required this.destination,
     required this.dateLabel,
+    this.startDate,
+    this.endDate,
     this.initialCategory = 'Anything',
   });
 
@@ -205,6 +209,8 @@ class _TravellerPlanTripResultsScreenState
       children: 0,
       infants: 0,
       totalPrice: exp.price,
+      startDate: widget.startDate,
+      endDate: widget.endDate,
     );
     TripCartStore.instance.addItem(item);
     ScaffoldMessenger.of(context).hideCurrentSnackBar();

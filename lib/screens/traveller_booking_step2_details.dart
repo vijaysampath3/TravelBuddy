@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/traveller_registration_data.dart';
+import '../models/trip_booking.dart';
 import '../models/trip_cart_item.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
@@ -37,54 +38,27 @@ class _TravellerDetailsBookingScreenState
   void initState() {
     super.initState();
     final reg = widget.registrationData;
-    _contactNameCtrl = TextEditingController(
-      text: reg.fullName.isNotEmpty ? reg.fullName : 'Arjun Mehta',
-    );
-    _contactEmailCtrl = TextEditingController(
-      text: reg.email.isNotEmpty ? reg.email : 'arjun.mehta@example.com',
-    );
-    _contactPhoneCtrl = TextEditingController(
-      text: reg.phoneNumber.isNotEmpty ? reg.phoneNumber : '98765 43210',
-    );
+    _contactNameCtrl = TextEditingController(text: reg.fullName);
+    _contactEmailCtrl = TextEditingController(text: reg.email);
+    _contactPhoneCtrl = TextEditingController(text: reg.phoneNumber);
     _countryCode = reg.countryCode.isNotEmpty ? reg.countryCode : '+91';
 
-    _travellers = [];
-    for (int i = 0; i < widget.item.adults; i++) {
-      _travellers.add(_TravellerFormEntry(
-        label: 'Adult ${i + 1}',
-        title: i == 0 ? 'Mr' : 'Ms',
-        firstName: i == 0 ? 'Rohan' : 'Ananya',
-        lastName: i == 0 ? 'Kapoor' : 'Singh',
-        dob: i == 0 ? DateTime(1992, 8, 12) : DateTime(1995, 2, 24),
-      ));
-    }
-    for (int i = 0; i < widget.item.children; i++) {
-      _travellers.add(_TravellerFormEntry(
-        label: 'Child ${i + 1}',
-        title: 'Ms',
-        firstName: 'Aarav',
-        lastName: 'Mehta',
-        dob: DateTime(2017, 6, 10),
-      ));
-    }
-    for (int i = 0; i < widget.item.infants; i++) {
-      _travellers.add(_TravellerFormEntry(
-        label: 'Infant ${i + 1}',
-        title: 'Ms',
-        firstName: 'Diya',
-        lastName: 'Mehta',
-        dob: DateTime(2024, 3, 5),
-      ));
-    }
+    final item = widget.item;
+    _travellers = [
+      for (int i = 1; i <= item.adults; i++)
+        _TravellerFormEntry(label: 'Adult $i'),
+      for (int i = 1; i <= item.children; i++)
+        _TravellerFormEntry(label: 'Child $i'),
+      for (int i = 1; i <= item.infants; i++)
+        _TravellerFormEntry(label: 'Infant $i'),
+    ];
     if (_travellers.isEmpty) {
-      _travellers.add(_TravellerFormEntry(
-        label: 'Adult 1',
-        title: 'Mr',
-        firstName: 'Rohan',
-        lastName: 'Kapoor',
-        dob: DateTime(1992, 8, 12),
-      ));
+      _travellers.add(_TravellerFormEntry(label: 'Adult 1'));
     }
+    // The person booking is usually the first traveller.
+    final names = reg.fullName.trim().split(RegExp(r'\s+'));
+    _travellers.first.firstCtrl.text = names.first;
+    _travellers.first.lastCtrl.text = names.skip(1).join(' ');
   }
 
   @override
@@ -108,13 +82,21 @@ class _TravellerDetailsBookingScreenState
   }
 
   void _continueToPayment() {
-    if (_contactNameCtrl.text.trim().isEmpty ||
+    final contactMissing = _contactNameCtrl.text.trim().isEmpty ||
         _contactEmailCtrl.text.trim().isEmpty ||
-        _contactPhoneCtrl.text.trim().isEmpty) {
+        _contactPhoneCtrl.text.trim().isEmpty;
+    final nameless = _travellers
+        .where((t) =>
+            t.firstCtrl.text.trim().isEmpty || t.lastCtrl.text.trim().isEmpty)
+        .firstOrNull;
+    if (contactMissing || nameless != null) {
+      ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Please fill in all required Contact Information fields.',
+            contactMissing
+                ? 'Please fill in all required Contact Information fields.'
+                : 'Please fill in the first and last name for ${nameless!.label}.',
             style: AppTypography.notification(color: Colors.white),
           ),
           backgroundColor: AppTheme.primaryRed,
@@ -130,7 +112,19 @@ class _TravellerDetailsBookingScreenState
           registrationData: widget.registrationData,
           finalAmount: widget.finalAmount,
           selectedAddons: widget.selectedAddons,
-          contactName: _contactNameCtrl.text.trim(),
+          contact: BookingContact(
+            name: _contactNameCtrl.text.trim(),
+            email: _contactEmailCtrl.text.trim(),
+            phone: '$_countryCode ${_contactPhoneCtrl.text.trim()}',
+            travellers: [
+              for (final t in _travellers)
+                (
+                  type: t.label,
+                  name: '${t.title} ${t.firstCtrl.text.trim()} '
+                      '${t.lastCtrl.text.trim()}',
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -663,19 +657,12 @@ class _TravellerDetailsBookingScreenState
 
 class _TravellerFormEntry {
   final String label;
-  String title;
-  final TextEditingController firstCtrl;
-  final TextEditingController lastCtrl;
+  String title = 'Mr';
+  final TextEditingController firstCtrl = TextEditingController();
+  final TextEditingController lastCtrl = TextEditingController();
   DateTime? dob;
 
-  _TravellerFormEntry({
-    required this.label,
-    required this.title,
-    required String firstName,
-    required String lastName,
-    this.dob,
-  })  : firstCtrl = TextEditingController(text: firstName),
-        lastCtrl = TextEditingController(text: lastName);
+  _TravellerFormEntry({required this.label});
 
   void dispose() {
     firstCtrl.dispose();

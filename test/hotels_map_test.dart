@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 // The map plugin's own test seam; it comes with maplibre_gl.
 // ignore: depend_on_referenced_packages
@@ -199,5 +202,44 @@ void main() {
     await tester.tap(find.text('Home'));
     await tester.pump();
     expect(weight('Explore'), FontWeight.w500);
+  });
+
+  testWidgets('place cards fit narrow phones and large text', (tester) async {
+    // The real fonts, because the test font is far wider.
+    await tester.runAsync(() async {
+      final families =
+          jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
+      for (final family in families) {
+        final loader = FontLoader(family['family'] as String);
+        for (final font in family['fonts'] as List) {
+          loader.addFont(rootBundle.load(font['asset'] as String));
+        }
+        await loader.load();
+      }
+    });
+    MapLibrePlatform.createInstance = _FakeMap.new;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final width in [320.0, 360.0, 411.0]) {
+      for (final scale in [1.0, 1.3, 2.0]) {
+        tester.view.physicalSize = Size(width, 800);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pumpWidget(MaterialApp(
+          key: UniqueKey(),
+          home: const TravellerExploreMapScreen(),
+        ));
+        await tester.pump(const Duration(seconds: 1));
+        final cards = tester.widget<PageView>(find.byType(PageView));
+        final count = cards.childrenDelegate.estimatedChildCount!;
+        for (var i = 0; i < count; i++) {
+          cards.controller!.jumpToPage(i);
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(tester.takeException(), isNull,
+              reason: 'card $i at width $width, text size $scale');
+        }
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
   });
 }
